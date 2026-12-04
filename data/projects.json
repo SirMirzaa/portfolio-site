@@ -67,12 +67,13 @@
     "points": [
       "Built an IoT water bottle that measures water level with a VL53L0X time-of-flight sensor (7-sample median filter, calibrated empty/full distance mapped to 0–700 mL) and shows fill status on a 12-LED WS2812B ring.",
       "Wrote ESP32-C3 firmware that hosts its own WiFi access point and serves a gzipped Expo web app from LittleFS, with a JSON API and a captive-portal DNS so phones (including iPhones) stay connected without internet.",
-      "Designed a ring-shaped PCB in KiCad with a TP4056 LiPo charger, buzzer, and JST connectors, and a 3D-printed lid to house the electronics. Tuned firmware (80 MHz CPU, 8.5 dBm TX, capped LED brightness, 1 KB chunked transfers) to prevent brownouts on battery."
+      "Designed a ring-shaped PCB in KiCad with a TP4056 LiPo charger, buzzer, and JST connectors, and modeled the bottle body and the electronics lid for 3D printing. Tuned firmware (80 MHz CPU, 8.5 dBm TX, capped LED brightness, 1 KB chunked transfers) to prevent brownouts on battery."
     ],
     "image": "assets/images/h2o-halo-pcb-top.png",
     "media": [
       { "type": "image", "label": "PCB top", "src": "assets/images/h2o-halo-pcb-top.png" },
       { "type": "image", "label": "PCB bottom", "src": "assets/images/h2o-halo-pcb-bottom.png" },
+      { "type": "stl", "label": "3D bottle", "src": "assets/models/h2o-halo-bottle.stl" },
       { "type": "stl", "label": "3D lid", "src": "assets/models/h2o-halo-lid.stl" }
     ],
     "links": {}

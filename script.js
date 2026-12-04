@@ -254,8 +254,11 @@ function mountSTL(frame, src) {
       rim.position.set(-2, -1, -1.5);
       scene.add(rim);
 
-      const camera = new THREE.PerspectiveCamera(35, 4 / 3, size / 100, size * 10);
-      camera.position.set(size * 0.85, size * 0.7, size * 0.85);
+      // Back the camera off until the model's bounding sphere fits the vertical field of view
+      const fov = 35;
+      const fitDistance = (size / 2) / Math.sin((fov / 2) * Math.PI / 180) * 1.05;
+      const camera = new THREE.PerspectiveCamera(fov, 4 / 3, size / 100, size * 10);
+      camera.position.set(1, 0.75, 1).normalize().multiplyScalar(fitDistance);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
@@ -330,12 +333,18 @@ function mediaVisual(p) {
   const frame = el("div", "visual-frame");
   const tabs = el("div", "media-tabs");
   let cleanup = null;
+  let dl = null;
 
   const show = (m, btn) => {
     if (cleanup) { cleanup(); cleanup = null; }
     frame.replaceChildren();
     frame.classList.toggle("is-3d", m.type === "stl");
     tabs.querySelectorAll(".media-tab").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    if (dl) {
+      // The download link follows the open 3D tab
+      dl.hidden = m.type !== "stl";
+      if (m.type === "stl") dl.href = m.src;
+    }
     if (m.type === "stl") {
       cleanup = mountSTL(frame, m.src);
     } else {
@@ -353,10 +362,8 @@ function mediaVisual(p) {
     btn.addEventListener("click", () => show(m, btn));
     tabs.append(btn);
   });
-  const stl = p.media.find((m) => m.type === "stl");
-  if (stl) {
-    const dl = el("a", "media-download", "Download .stl");
-    dl.href = stl.src;
+  if (p.media.some((m) => m.type === "stl")) {
+    dl = el("a", "media-download", "Download .stl");
     dl.download = "";
     tabs.append(dl);
   }

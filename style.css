@@ -272,6 +272,7 @@ img { display: block; max-width: 100%; }
 .media-tab:focus-visible, .media-download:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .media-download { margin-left: auto; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 1px; color: var(--text-3); transition: color .25s; }
 .media-download:hover { color: var(--accent); }
+.media-download[hidden] { display: none; }
 
 .visual-frame.is-3d {
   background:

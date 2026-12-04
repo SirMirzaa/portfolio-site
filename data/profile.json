@@ -5,7 +5,7 @@
   "photo": "assets/images/ME.jpg",
   "tagline": "I build hardware that thinks — from custom PCBs and embedded firmware to robots and control systems.",
   "stats": [
-    { "value": "3.82", "label": "GPA / 4.00" },
+    { "value": "3.78", "label": "GPA / 4.00" },
     { "value": "3+", "label": "Custom PCBs" },
     { "value": "2", "label": "Robotics & UAV teams" }
   ],
@@ -20,7 +20,7 @@
     {
       "school": "Gadjah Mada University",
       "degree": "Bachelor of Applied Science, Instrumentation and Control Engineering Technology",
-      "gpa": "3.82/4.00",
+      "gpa": "3.78/4.00",
       "location": "Yogyakarta, Indonesia",
       "period": "2025 – Present"
     },
@@ -46,7 +46,7 @@
     },
     {
       "category": "Languages",
-      "items": ["English (Intermediate)", "Bahasa Indonesia (Native)"]
+      "items": ["Indonesian: Native", "English: Intermediate"]
     }
   ]
 }

@@ -7,12 +7,13 @@
     "points": [
       "Managed the event inventory, making sure every piece of equipment was ready, in place, and accounted for throughout the event.",
       "Built the entrance gate and the symbolic props used on stage.",
-      "Served as PIC for handheld transceivers (HT/walkie-talkies), handling distribution, channel setup, and return for the committee."
+      "Served as PIC for handheld transceivers (HT), handling distribution, channel setup, and return for the committee."
     ],
     "photos": [
       "assets/images/POVVAF/3.jpg",
       "assets/images/POVVAF/2.jpg",
-      "assets/images/POVVAF/1.jpg"
+      "assets/images/POVVAF/1.jpg",
+      "assets/images/POVVAF/4.jpg"
     ]
   },
   {
@@ -28,13 +29,12 @@
       "assets/images/KulinArea/1.jpg",
       "assets/images/KulinArea/4.jpg",
       "assets/images/KulinArea/2.jpg",
-      "assets/images/KulinArea/3.jpg",
-      "assets/images/KulinArea/5.jpg"
+      "assets/images/KulinArea/3.jpg"
     ]
   },
   {
     "organization": "Micro Club UGM",
-    "role": "Electrician Staff",
+    "role": "President",
     "location": "Yogyakarta, Indonesia",
     "period": "2025 – Present",
     "points": [
@@ -59,15 +59,6 @@
     "points": [
       "Led the planning and execution of event programs, coordinating team members for smooth and timely implementation.",
       "Managed documentation, including photo and video production, and produced an official aftermovie."
-    ]
-  },
-  {
-    "organization": "SMART (Scratch Mathematics Of Arts)",
-    "role": "Volunteer",
-    "location": "Yogyakarta, Indonesia",
-    "period": "Sep 2024",
-    "points": [
-      "Developed Scratch-based interactive learning modules for high school mathematics, enhancing students' logical thinking and problem-solving skills."
     ]
   }
 ]
