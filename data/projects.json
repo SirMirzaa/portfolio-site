@@ -40,21 +40,35 @@
   {
     "id": "gimbal-stabilizer",
     "title": "3-Axis Gimbal Stabilizer",
-    "context": "Academic Project, Sensor & Actuator",
+    "context": "Academic Project, Sensor & Actuator (Team of 4)",
     "date": "Jun 2026",
     "featured": true,
-    "tags": ["Arduino Nano", "MPU6050", "KiCad", "Processing"],
-    "highlights": [],
-    "points": [
-      "Built a 3-axis gimbal stabilizer using Arduino Nano, MPU6050 IMU, and SG90 servos with an OLED status display.",
-      "Designed a custom PCB in KiCad and developed a 3D orientation visualization in Processing."
+    "tags": ["Arduino Nano", "MPU6050 DMP", "C++", "KiCad", "CNC Milling", "Processing"],
+    "highlights": [
+      { "label": "Axes", "value": "Roll, pitch, yaw" },
+      { "label": "PCB", "value": "Single-sided, CNC-milled" },
+      { "label": "Display", "value": "128×64 OLED" }
     ],
-    "image": "",
+    "points": [
+      "Built a self-stabilizing 3-axis gimbal with an Arduino Nano, MPU6050 IMU, three MG90S servos, and an SSD1306 OLED, powered by two 18650 cells through a 5 V buck converter.",
+      "Wrote the firmware (my role: software and control): MPU6050 DMP quaternion to yaw/pitch/roll, yaw zeroing over the first 300 samples, angle-to-servo mapping with clamping, and a non-blocking OLED refresh. Compared it against a complementary filter and kept the DMP for its smoother output.",
+      "Designed a single-sided PCB in KiCad with wide tracks and a ground pour, milled it in-house on a CNC and soldered it, and built a 3D orientation visualizer in Processing.",
+      "Tested each axis: roll tracked well, while pitch still drifted. Identified PID control per axis and an IMU with a magnetometer as the next improvements."
+    ],
+    "image": "assets/images/gimbal/pcb-3d.jpg",
+    "media": [
+      { "type": "image", "label": "Assembled", "src": "assets/images/gimbal/assembled-front.jpg", "fit": "contain" },
+      { "type": "image", "label": "PCB 3D", "src": "assets/images/gimbal/pcb-3d.jpg" },
+      { "type": "image", "label": "PCB copper", "src": "assets/images/gimbal/pcb-copper-bottom.jpg" },
+      { "type": "video", "label": "CNC milling", "src": "assets/videos/gimbal-cnc-milling.mp4" },
+      { "type": "video", "label": "Soldering", "src": "assets/videos/gimbal-soldering.mp4" },
+      { "type": "image", "label": "OLED", "src": "assets/images/gimbal/oled-running.jpg" }
+    ],
     "links": {}
   },
   {
     "id": "smart-hydration-bottle",
-    "title": "H2O Halo: Smart Hydration Bottle",
+    "title": "Smart Hydration Bottle",
     "context": "Freelance Project",
     "date": "2026",
     "featured": true,

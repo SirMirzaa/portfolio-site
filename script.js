@@ -339,6 +339,8 @@ function mediaVisual(p) {
     if (cleanup) { cleanup(); cleanup = null; }
     frame.replaceChildren();
     frame.classList.toggle("is-3d", m.type === "stl");
+    // Portrait media sits whole on a grid backdrop instead of being cropped
+    frame.classList.toggle("is-video", m.type === "video" || m.fit === "contain");
     tabs.querySelectorAll(".media-tab").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
     if (dl) {
       // The download link follows the open 3D tab
@@ -347,6 +349,19 @@ function mediaVisual(p) {
     }
     if (m.type === "stl") {
       cleanup = mountSTL(frame, m.src);
+    } else if (m.type === "video") {
+      const video = el("video");
+      Object.assign(video, { src: m.src, muted: true, loop: true, playsInline: true, preload: "metadata" });
+      video.setAttribute("aria-label", `${p.title}: ${m.label}`);
+      frame.append(video);
+      // Play only while visible, and never autoplay for reduced-motion users
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        video.controls = true;
+      } else {
+        const io = new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause()));
+        io.observe(frame);
+        cleanup = () => io.disconnect();
+      }
     } else {
       const img = el("img");
       img.src = m.src;

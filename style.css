@@ -47,8 +47,12 @@ img { display: block; max-width: 100%; }
   padding: 0 1.5rem;
   display: flex; align-items: center; justify-content: space-between;
 }
-.logo { font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; }
-.logo-dot { color: var(--accent); }
+.logo {
+  font-family: "Great Vibes", cursive; font-weight: 400;
+  font-size: 1.9rem; line-height: 1; padding-top: 0.2rem;
+  transition: color .3s;
+}
+.logo:hover { color: var(--accent); }
 .nav-links { display: flex; gap: 2rem; }
 .nav-links a {
   font-size: 0.8rem; text-transform: uppercase; letter-spacing: 2px;
@@ -281,7 +285,17 @@ img { display: block; max-width: 100%; }
     linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px) 0 0 / 24px 24px,
     #0c0e10;
 }
-.visual-frame.is-3d::after { display: none; }
+.visual-frame.is-3d::after, .visual-frame.is-video::after { display: none; }
+/* Portrait phone clips sit centered on the same grid as the 3D viewer */
+.visual-frame.is-video {
+  background:
+    linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px) 0 0 / 24px 24px,
+    #0c0e10;
+}
+.visual-frame video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.visual-frame.is-video img { object-fit: contain; }
+.project:hover .visual-frame.is-video img { transform: none; }
 .visual-frame canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .visual-frame canvas:active { cursor: grabbing; }
 .viewer-status {
@@ -316,7 +330,7 @@ img { display: block; max-width: 100%; }
 
 /* ---------- Timeline ---------- */
 .timeline { position: relative; padding-left: 2.5rem; border-left: 1px solid var(--border); display: grid; gap: 3.5rem; }
-.timeline-entry { position: relative; }
+.timeline-entry { position: relative; min-width: 0; } /* lets the photo strip scroll instead of widening the page */
 .timeline-dot {
   position: absolute; left: calc(-2.5rem - 6.5px); top: 0.5rem;
   width: 12px; height: 12px; border-radius: 50%;
@@ -406,7 +420,9 @@ img { display: block; max-width: 100%; }
   .section { padding: 6rem 1.25rem; }
 }
 @media (max-width: 600px) {
-  .nav-links { gap: 1rem; }
-  .nav-links a { font-size: 0.65rem; letter-spacing: 1px; }
+  .nav { padding: 0 1rem; gap: 0.75rem; }
+  .logo { font-size: 1.5rem; flex-shrink: 0; }
+  .nav-links { gap: 0.8rem; }
+  .nav-links a { font-size: 0.62rem; letter-spacing: 0.5px; }
   .spec-panel { padding: 1.25rem; }
 }
