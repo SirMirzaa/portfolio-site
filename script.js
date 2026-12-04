@@ -84,8 +84,132 @@ function loadThree() {
     import("three"),
     import("three/addons/loaders/STLLoader.js"),
     import("three/addons/controls/OrbitControls.js"),
+    import("three/addons/loaders/GLTFLoader.js"),
+    import("three/addons/environments/RoomEnvironment.js"),
   ]);
   return threeModules;
+}
+
+// Hero: a floating PCB model (GLB exported from KiCad) that sways and follows the cursor
+function mountHeroModel(container) {
+  const src = container.dataset.src;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  loadThree()
+    .then(([THREE, , , { GLTFLoader }, { RoomEnvironment }]) =>
+      new GLTFLoader().loadAsync(src).then((gltf) => ({ THREE, RoomEnvironment, model: gltf.scene }))
+    )
+    .then(({ THREE, RoomEnvironment, model }) => {
+      // KiCad's GLB leaves metalness unset (glTF default = fully metallic), which washes
+      // everything out. Make parts matte, keep pins metallic, and make the soldermask solid green.
+      model.traverse((o) => {
+        if (!o.isMesh) return;
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+          const { r, g, b } = m.color;
+          const isSoldermask = m.transparent && m.opacity < 0.86 && g > r && g > b;
+          // FR4 board body (KiCad default tan); coplanar with the mask, so tint it to match
+          const isBoardBody = !m.transparent && Math.abs(r - 0.42) < 0.03 && Math.abs(g - 0.45) < 0.03 && Math.abs(b - 0.29) < 0.03;
+          if (isBoardBody) {
+            m.color.setHex(0x0c4a2c);
+            m.metalness = 0.05;
+            m.roughness = 0.5;
+            return;
+          }
+          const isGold = r > 0.6 && g > 0.4 && g < 0.6 && b < 0.3;
+          const isSilver = r > 0.6 && r < 0.95 && Math.abs(r - g) < 0.05 && Math.abs(g - b) < 0.2 && m.opacity === 1;
+          if (isSoldermask) {
+            m.transparent = false;
+            m.opacity = 1;
+            m.color.setHex(0x0f5a36);
+            m.metalness = 0.05;
+            m.roughness = 0.4;
+            m.polygonOffset = true; // draw just in front of the board body (no z-fighting)
+            m.polygonOffsetFactor = -1;
+            m.polygonOffsetUnits = -1;
+          } else if (isGold || isSilver) {
+            m.metalness = 0.9;
+            m.roughness = 0.3;
+          } else {
+            m.metalness = 0.05;
+            m.roughness = 0.55;
+          }
+        });
+      });
+
+      // Center the board and scale its longest side to 2 units
+      const box = new THREE.Box3().setFromObject(model);
+      const size = box.getSize(new THREE.Vector3());
+      model.position.sub(box.getCenter(new THREE.Vector3()));
+      const pivot = new THREE.Group();
+      pivot.add(model);
+      pivot.scale.setScalar(2 / Math.max(size.x, size.y, size.z));
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      container.prepend(renderer.domElement);
+
+      const scene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+      pmrem.dispose();
+      const key = new THREE.DirectionalLight(0xffffff, 1.2);
+      key.position.set(2, 4, 3);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0x2dd4bf, 1.5);
+      rim.position.set(-3, 1, -2);
+      scene.add(rim);
+      scene.add(pivot);
+
+      const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+      camera.position.set(0, 2.6, 3.4);
+      camera.lookAt(0, 0, 0);
+
+      const resize = () => {
+        const { clientWidth: w, clientHeight: h } = container;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      };
+      new ResizeObserver(resize).observe(container);
+      resize();
+
+      // Cursor parallax (eased)
+      const pointer = { x: 0, y: 0 };
+      const eased = { x: 0, y: 0 };
+      window.addEventListener("pointermove", (e) => {
+        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+      }, { passive: true });
+
+      const clock = new THREE.Clock();
+      let visible = true;
+      let raf = 0;
+      const tick = () => {
+        raf = 0;
+        if (!visible) return;
+        const t = clock.getElapsedTime();
+        eased.x += (pointer.x - eased.x) * 0.05;
+        eased.y += (pointer.y - eased.y) * 0.05;
+        pivot.rotation.y = Math.sin(t / 2) * 0.5 + eased.x * 0.35;
+        pivot.rotation.x = Math.sin(t / 3) * 0.12 + eased.y * 0.2;
+        pivot.rotation.z = Math.sin(t / 4) * 0.05;
+        pivot.position.y = Math.sin(t * 1.1) * 0.06;
+        renderer.render(scene, camera);
+        if (!reduceMotion) raf = requestAnimationFrame(tick);
+      };
+      new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !raf) tick();
+      }).observe(container);
+      tick();
+      container.classList.add("is-ready");
+    })
+    .catch((err) => {
+      console.error(err);
+      container.classList.add("is-failed");
+    });
 }
 
 // Renders an STL file into `frame`. Returns a cleanup function.
@@ -331,6 +455,8 @@ function setupReveal() {
 
 async function init() {
   document.getElementById("year").textContent = new Date().getFullYear();
+  const heroModel = document.getElementById("hero-model");
+  if (heroModel) mountHeroModel(heroModel);
   try {
     const [profile, projects, experience] = await Promise.all([
       loadJSON("data/profile.json"),
