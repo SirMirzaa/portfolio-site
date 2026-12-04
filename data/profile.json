@@ -2,6 +2,7 @@
   "name": "Mirza Pramiandra Bhirawa",
   "title": "Instrumentation & Control Engineering Student",
   "location": "Yogyakarta, Indonesia",
+  "photo": "assets/images/ME.jpg",
   "tagline": "I build hardware that thinks — from custom PCBs and embedded firmware to robots and control systems.",
   "stats": [
     { "value": "3.82", "label": "GPA / 4.00" },

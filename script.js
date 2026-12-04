@@ -28,6 +28,16 @@ function renderProfile(p, projectCount) {
   document.getElementById("hero-tagline").textContent = p.tagline || "";
   document.getElementById("about-summary").textContent = p.summary;
 
+  if (p.photo) {
+    const fig = document.getElementById("about-photo");
+    const img = el("img");
+    img.src = p.photo;
+    img.alt = p.name;
+    img.loading = "lazy";
+    fig.append(img);
+    fig.hidden = false;
+  }
+
   const stats = document.getElementById("stats");
   const statData = (p.stats || []).concat([{ value: `${projectCount}+`, label: "Projects" }]);
   statData.forEach((s) => {
@@ -433,7 +443,65 @@ function renderExperience(items) {
     const ul = el("ul");
     x.points.forEach((pt) => ul.append(el("li", null, pt)));
     entry.append(ul);
+
+    if (x.photos && x.photos.length) {
+      const strip = el("div", "timeline-photos");
+      x.photos.forEach((src, i) => {
+        const btn = el("button", "timeline-photo");
+        btn.type = "button";
+        btn.setAttribute("aria-label", `${x.organization}: photo ${i + 1} of ${x.photos.length}`);
+        const img = el("img");
+        img.src = src;
+        img.alt = "";
+        img.loading = "lazy";
+        btn.append(img);
+        btn.addEventListener("click", () => openLightbox(x.photos, i, x.organization));
+        strip.append(btn);
+      });
+      entry.append(strip);
+    }
     list.append(entry);
+  });
+}
+
+/* ---------- Lightbox ---------- */
+const lightbox = { photos: [], index: 0, title: "" };
+
+function showLightboxPhoto() {
+  const dlg = document.getElementById("lightbox");
+  const { photos, index, title } = lightbox;
+  const img = dlg.querySelector(".lightbox-img");
+  img.src = photos[index];
+  img.alt = `${title}: photo ${index + 1}`;
+  dlg.querySelector(".lightbox-caption").textContent = `${title} · ${index + 1} / ${photos.length}`;
+  const multi = photos.length > 1;
+  dlg.querySelector(".lightbox-prev").hidden = !multi;
+  dlg.querySelector(".lightbox-next").hidden = !multi;
+}
+
+function stepLightbox(delta) {
+  const n = lightbox.photos.length;
+  lightbox.index = (lightbox.index + delta + n) % n;
+  showLightboxPhoto();
+}
+
+function openLightbox(photos, index, title) {
+  Object.assign(lightbox, { photos, index, title });
+  showLightboxPhoto();
+  document.getElementById("lightbox").showModal();
+}
+
+function setupLightbox() {
+  const dlg = document.getElementById("lightbox");
+  dlg.addEventListener("click", (e) => {
+    const action = e.target.closest("[data-action]")?.dataset.action;
+    if (action === "close" || e.target === dlg) dlg.close(); // click on backdrop closes
+    else if (action === "prev") stepLightbox(-1);
+    else if (action === "next") stepLightbox(1);
+  });
+  dlg.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowLeft") stepLightbox(-1);
+    if (e.key === "ArrowRight") stepLightbox(1);
   });
 }
 
@@ -457,6 +525,7 @@ async function init() {
   document.getElementById("year").textContent = new Date().getFullYear();
   const heroModel = document.getElementById("hero-model");
   if (heroModel) mountHeroModel(heroModel);
+  setupLightbox();
   try {
     const [profile, projects, experience] = await Promise.all([
       loadJSON("data/profile.json"),

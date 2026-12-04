@@ -49,8 +49,11 @@
     <section id="about" class="section">
       <h2 class="section-title reveal"><span class="dim">About</span> Me</h2>
       <div class="about-layout">
-        <p id="about-summary" class="about-summary reveal"></p>
-        <div id="stats" class="stats"></div>
+        <figure id="about-photo" class="about-photo reveal" hidden></figure>
+        <div class="about-text">
+          <p id="about-summary" class="about-summary reveal"></p>
+          <div id="stats" class="stats"></div>
+        </div>
       </div>
       <h3 class="label reveal">Education</h3>
       <div id="education-list" class="edu-grid"></div>
@@ -79,6 +82,15 @@
       <ul id="contact-list" class="contact-list"></ul>
     </section>
   </main>
+
+  <!-- Photo lightbox (used by experience galleries) -->
+  <dialog id="lightbox" class="lightbox" aria-label="Photo viewer">
+    <button type="button" class="lightbox-btn lightbox-close" data-action="close" aria-label="Close">✕</button>
+    <button type="button" class="lightbox-btn lightbox-prev" data-action="prev" aria-label="Previous photo">‹</button>
+    <img class="lightbox-img" alt="">
+    <button type="button" class="lightbox-btn lightbox-next" data-action="next" aria-label="Next photo">›</button>
+    <p class="lightbox-caption meta"></p>
+  </dialog>
 
   <footer class="footer">
     <p>&copy; <span id="year"></span> Mirza Pramiandra Bhirawa</p>
