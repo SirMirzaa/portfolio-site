@@ -76,8 +76,164 @@ function renderProfile(p, projectCount) {
     });
 }
 
+/* ---------- 3D model viewer (three.js, loaded only when needed) ---------- */
+let threeModules;
+function loadThree() {
+  // "three" and "three/addons/" are resolved by the import map in index.html
+  threeModules ||= Promise.all([
+    import("three"),
+    import("three/addons/loaders/STLLoader.js"),
+    import("three/addons/controls/OrbitControls.js"),
+  ]);
+  return threeModules;
+}
+
+// Renders an STL file into `frame`. Returns a cleanup function.
+function mountSTL(frame, src) {
+  let disposed = false;
+  let stop = () => {};
+  const status = el("div", "viewer-status", "Loading 3D model…");
+  frame.append(status);
+
+  loadThree()
+    .then(([THREE, { STLLoader }, { OrbitControls }]) =>
+      new STLLoader().loadAsync(src).then((geo) => ({ THREE, OrbitControls, geo }))
+    )
+    .then(({ THREE, OrbitControls, geo }) => {
+      if (disposed) { geo.dispose(); return; }
+      geo.computeVertexNormals();
+      geo.center();
+      geo.computeBoundingBox();
+      const size = geo.boundingBox.getSize(new THREE.Vector3()).length();
+
+      const scene = new THREE.Scene();
+      const mesh = new THREE.Mesh(
+        geo,
+        new THREE.MeshStandardMaterial({ color: 0x2dd4bf, roughness: 0.5, metalness: 0.1 })
+      );
+      scene.add(mesh);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x0c0e10, 1.4));
+      const key = new THREE.DirectionalLight(0xffffff, 2.2);
+      key.position.set(1, 2, 1.5);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0xf5a524, 0.8);
+      rim.position.set(-2, -1, -1.5);
+      scene.add(rim);
+
+      const camera = new THREE.PerspectiveCamera(35, 4 / 3, size / 100, size * 10);
+      camera.position.set(size * 0.85, size * 0.7, size * 0.85);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      frame.append(renderer.domElement);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.enableZoom = false; // keep the mouse wheel for page scrolling
+      controls.enablePan = false;
+      controls.autoRotate = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      controls.autoRotateSpeed = 1.5;
+      renderer.domElement.style.touchAction = "pan-y"; // let phones still scroll the page
+
+      const resize = () => {
+        const { clientWidth: w, clientHeight: h } = frame;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      };
+      const ro = new ResizeObserver(resize);
+      ro.observe(frame);
+      resize();
+
+      // Only animate while the viewer is on screen
+      let visible = true;
+      let raf = 0;
+      const tick = () => {
+        raf = 0;
+        if (!visible || disposed) return;
+        controls.update();
+        renderer.render(scene, camera);
+        raf = requestAnimationFrame(tick);
+      };
+      const io = new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !raf) tick();
+      });
+      io.observe(frame);
+      tick();
+
+      status.textContent = "Drag to rotate";
+      status.classList.add("is-hint");
+
+      stop = () => {
+        cancelAnimationFrame(raf);
+        ro.disconnect();
+        io.disconnect();
+        controls.dispose();
+        geo.dispose();
+        mesh.material.dispose();
+        renderer.dispose();
+      };
+    })
+    .catch((err) => {
+      console.error(err);
+      if (disposed) return;
+      status.textContent = "3D preview unavailable. ";
+      const a = el("a", null, "Download STL");
+      a.href = src;
+      a.download = "";
+      status.append(a);
+    });
+
+  return () => { disposed = true; stop(); };
+}
+
 /* ---------- Projects ---------- */
+// Image/3D switcher for projects that define a `media` list
+function mediaVisual(p) {
+  const wrap = el("div", "media");
+  const frame = el("div", "visual-frame");
+  const tabs = el("div", "media-tabs");
+  let cleanup = null;
+
+  const show = (m, btn) => {
+    if (cleanup) { cleanup(); cleanup = null; }
+    frame.replaceChildren();
+    frame.classList.toggle("is-3d", m.type === "stl");
+    tabs.querySelectorAll(".media-tab").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    if (m.type === "stl") {
+      cleanup = mountSTL(frame, m.src);
+    } else {
+      const img = el("img");
+      img.src = m.src;
+      img.alt = `${p.title}: ${m.label}`;
+      img.loading = "lazy";
+      frame.append(img);
+    }
+  };
+
+  p.media.forEach((m) => {
+    const btn = el("button", "media-tab", m.label);
+    btn.type = "button";
+    btn.addEventListener("click", () => show(m, btn));
+    tabs.append(btn);
+  });
+  const stl = p.media.find((m) => m.type === "stl");
+  if (stl) {
+    const dl = el("a", "media-download", "Download .stl");
+    dl.href = stl.src;
+    dl.download = "";
+    tabs.append(dl);
+  }
+
+  wrap.append(frame, tabs);
+  show(p.media[0], tabs.querySelector(".media-tab"));
+  return wrap;
+}
+
 function projectVisual(p) {
+  if (p.media && p.media.length) return mediaVisual(p);
   const frame = el("div", "visual-frame");
   if (p.image) {
     const img = el("img");
