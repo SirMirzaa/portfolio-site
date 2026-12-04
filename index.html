@@ -11,6 +11,15 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <!-- Boot screen: hidden by script.js once data, fonts and the hero model are in.
+       The CSS fallback animation removes it even if the script never runs. -->
+  <div id="loader" class="loader" role="status" aria-label="Loading">
+    <div class="loader-inner">
+      <p class="loader-mark">SirMirzaa</p>
+      <div class="loader-bar"><span></span></div>
+      <div class="loader-meta"><span class="loader-step">POWER ON</span><span class="loader-pct">0%</span></div>
+    </div>
+  </div>
   <header class="site-header">
     <nav class="nav">
       <a href="#top" class="logo" aria-label="SirMirzaa, back to top">SirMirzaa</a>
@@ -80,6 +89,7 @@
       <h2 class="section-title reveal"><span class="dim">Let's</span> Connect</h2>
       <p class="contact-intro reveal">Open to internships, collaborations, and robotics/embedded projects.</p>
       <ul id="contact-list" class="contact-list"></ul>
+      <a id="contact-email" class="contact-email reveal"></a>
     </section>
   </main>
 
@@ -91,6 +101,9 @@
     <button type="button" class="lightbox-btn lightbox-next" data-action="next" aria-label="Next photo">›</button>
     <p class="lightbox-caption meta"></p>
   </dialog>
+
+  <!-- Fixed social rail (wide screens only) -->
+  <aside id="social-rail" class="social-rail" aria-label="Social links"></aside>
 
   <footer class="footer">
     <p>&copy; <span id="year"></span> Mirza Pramiandra Bhirawa</p>

@@ -396,18 +396,90 @@ img { display: block; max-width: 100%; }
 .contact-section { text-align: center; }
 .contact-section .section-title { margin-bottom: 1.5rem; }
 .contact-intro { color: var(--text-2); margin-bottom: 3rem; }
-.contact-list { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
-.contact-list a {
-  position: relative; font-size: clamp(1.1rem, 2.5vw, 1.75rem); font-weight: 500;
-  color: var(--text-2); transition: color .3s; padding: 0.25rem 0;
+.contact-list { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.25rem; }
+.social-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 0.6rem;
+  color: var(--text-2); transition: color .3s;
 }
-.contact-list a::after {
-  content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 0;
-  background: var(--accent); transition: width .35s var(--ease);
+.social-btn svg {
+  width: 64px; height: 64px; padding: 18px; border-radius: 50%;
+  border: 1px solid var(--border); background: var(--surface);
+  transition: border-color .3s, background .3s, transform .4s var(--ease);
 }
-.contact-list a:hover { color: var(--text); }
-.contact-list a:hover::after { width: 100%; }
-.contact-list .meta { display: block; margin-bottom: 0.1rem; }
+.social-btn:hover { color: var(--accent); }
+.social-btn:hover svg { border-color: rgba(45,212,191,0.5); background: var(--accent-soft); transform: translateY(-4px); }
+.social-btn:focus-visible { outline: none; }
+.social-btn:focus-visible svg { outline: 2px solid var(--accent); outline-offset: 3px; }
+.social-label { font-family: var(--mono); font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase; }
+.contact-email {
+  display: inline-block; margin-top: 2.5rem; font-family: var(--mono); font-size: 0.9rem;
+  color: var(--text-3); transition: color .3s;
+}
+.contact-email:hover { color: var(--accent); }
+.social-btn svg, .rail-link svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Fixed social rail, bottom-left, only where it clears the content column */
+.social-rail { display: none; }
+@media (min-width: 1360px) {
+  .social-rail {
+    position: fixed; left: 2.5rem; bottom: 0; z-index: 40;
+    display: flex; flex-direction: column; align-items: center; gap: 1.25rem;
+  }
+  .social-rail::after { content: ""; width: 1px; height: 80px; background: var(--border); }
+  .rail-link { color: var(--text-3); transition: color .3s, transform .3s var(--ease); }
+  .rail-link svg { width: 20px; height: 20px; display: block; }
+  .rail-link:hover { color: var(--accent); transform: translateY(-3px); }
+}
+
+/* ---------- Boot screen ---------- */
+.loader {
+  position: fixed; inset: 0; z-index: 10000;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 50% 50%, #0c1214, var(--bg) 70%);
+  transition: opacity .7s var(--ease), visibility .7s;
+  /* Fallback if script.js never runs: hide after 6 s */
+  animation: loader-fallback 0s 6s forwards;
+}
+.loader.is-scripted { animation: none; }
+.loader.is-done { opacity: 0; visibility: hidden; }
+@keyframes loader-fallback { to { opacity: 0; visibility: hidden; } }
+html.is-loading { overflow: hidden; }
+.loader-inner { width: min(260px, 70vw); }
+.loader-mark {
+  font-family: "Great Vibes", cursive; font-size: 2.6rem; line-height: 1;
+  text-align: center; margin-bottom: 1.4rem; color: var(--text);
+  animation: loader-in 1s var(--ease) both;
+}
+.loader-bar { height: 1px; background: var(--border); overflow: hidden; }
+.loader-bar span {
+  display: block; height: 100%; background: var(--accent);
+  transform: scaleX(0); transform-origin: left; box-shadow: 0 0 12px var(--accent);
+}
+.loader-meta {
+  display: flex; justify-content: space-between; margin-top: 0.7rem;
+  font-family: var(--mono); font-size: 0.62rem; letter-spacing: 1.5px; color: var(--text-3);
+}
+.loader-pct { color: var(--text-2); font-variant-numeric: tabular-nums; }
+@keyframes loader-in { from { opacity: 0; transform: translateY(8px); } }
+
+/* ---------- Custom cursor ---------- */
+html.has-cursor, html.has-cursor * { cursor: none !important; }
+html.has-cursor dialog[open], html.has-cursor dialog[open] * { cursor: auto !important; }
+html.has-cursor dialog[open] button { cursor: pointer !important; }
+.cursor-dot, .cursor-ring {
+  position: fixed; top: 0; left: 0; z-index: 10001; pointer-events: none;
+  border-radius: 50%; opacity: 0; transition: opacity .3s;
+}
+html.cursor-on .cursor-dot, html.cursor-on .cursor-ring { opacity: 1; }
+.cursor-dot { width: 8px; height: 8px; margin: -4px 0 0 -4px; background: var(--accent); }
+.cursor-ring {
+  width: 38px; height: 38px; margin: -19px 0 0 -19px;
+  border: 1px solid rgba(45,212,191,0.5);
+}
+.cursor-ring { transition: opacity .3s, width .3s var(--ease), height .3s var(--ease), margin .3s var(--ease), border-color .3s, background .3s; }
+.cursor-ring.is-link { width: 60px; height: 60px; margin: -30px 0 0 -30px; background: rgba(45,212,191,0.08); border-color: rgba(45,212,191,0.8); }
+.cursor-ring.is-drag { width: 70px; height: 70px; margin: -35px 0 0 -35px; border-style: dashed; }
+.cursor-ring.is-down { width: 28px; height: 28px; margin: -14px 0 0 -14px; }
 
 .footer { text-align: center; padding: 2.5rem 1.5rem; border-top: 1px solid var(--border); color: var(--text-3); font-size: 0.8rem; }
 

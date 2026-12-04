@@ -66,24 +66,140 @@ function renderProfile(p, projectCount) {
     skills.append(card);
   });
 
-  const contact = document.getElementById("contact-list");
   const c = p.contact;
-  [
-    c.email && { label: "Email", href: `mailto:${c.email}`, text: c.email },
-    c.linkedin && { label: "LinkedIn", href: c.linkedin, text: "Mirza Pramiandra Bhirawa" },
-    c.github && { label: "GitHub", href: c.github, text: "@" + c.github.split("/").pop() },
-    c.instagram && { label: "Instagram", href: c.instagram, text: "@" + c.instagram.split("/").pop() },
-  ]
-    .filter(Boolean)
-    .forEach((l) => {
-      const li = el("li", "reveal");
-      li.append(el("span", "meta", l.label));
-      const a = el("a", null, l.text);
-      a.href = l.href;
-      if (!l.href.startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; }
-      li.append(a);
-      contact.append(li);
-    });
+  const links = [
+    c.instagram && { key: "instagram", label: "Instagram", href: c.instagram },
+    c.github && { key: "github", label: "GitHub", href: c.github },
+    c.email && { key: "gmail", label: "Gmail", href: `mailto:${c.email}` },
+    c.linkedin && { key: "linkedin", label: "LinkedIn", href: c.linkedin },
+  ].filter(Boolean);
+
+  const socialLink = (l, className) => {
+    const a = el("a", className);
+    a.href = l.href;
+    a.setAttribute("aria-label", l.label);
+    a.innerHTML = ICONS[l.key];
+    if (!l.href.startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; }
+    return a;
+  };
+
+  const contact = document.getElementById("contact-list");
+  links.forEach((l) => {
+    const li = el("li", "reveal");
+    const a = socialLink(l, "social-btn");
+    a.append(el("span", "social-label", l.label));
+    li.append(a);
+    contact.append(li);
+  });
+  const email = document.getElementById("contact-email");
+  if (c.email) { email.href = `mailto:${c.email}`; email.textContent = c.email; } else email.remove();
+
+  const rail = document.getElementById("social-rail");
+  links.forEach((l) => rail.append(socialLink(l, "rail-link")));
+}
+
+// Line icons (24px grid, stroke = currentColor) so they pick up hover colors
+const ICONS = {
+  instagram: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="0.6" fill="currentColor"/></svg>',
+  github: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>',
+  gmail: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h-.5A1.5 1.5 0 0 1 2 18.5V6.8a1.8 1.8 0 0 1 2.9-1.4L12 11l7.1-5.6A1.8 1.8 0 0 1 22 6.8v11.7a1.5 1.5 0 0 1-1.5 1.5H20"/><path d="M4 20V9.4l8 6.1 8-6.1V20"/></svg>',
+  linkedin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>',
+};
+
+/* ---------- Boot screen ---------- */
+// Progress follows real milestones; the bar eases toward the latest target
+function setupLoader() {
+  const loader = document.getElementById("loader");
+  const noop = { step() {}, finish: () => Promise.resolve() };
+  if (!loader) return noop;
+  const root = document.documentElement;
+  root.classList.add("is-loading");
+  loader.classList.add("is-scripted"); // cancels the CSS fallback timeout
+
+  const bar = loader.querySelector(".loader-bar span");
+  const pct = loader.querySelector(".loader-pct");
+  const stepEl = loader.querySelector(".loader-step");
+  const seen = sessionStorage.getItem("booted") === "1";
+  const minTime = seen ? 300 : 1400; // first visit gets the full boot sequence
+  const start = performance.now();
+  // The label follows the bar, so it never says READY at 20%
+  const LABELS = [[0, "POWER ON"], [15, "FETCHING DATA"], [30, "LOADING FONTS"], [55, "CALIBRATING IMU"], [80, "RENDERING PCB"], [100, "READY"]];
+  let target = 0, shown = 0, raf = 0, last = 0, onFull = null;
+
+  const draw = (now) => {
+    raf = 0;
+    const dt = Math.min(0.05, (now - (last || now)) / 1000);
+    last = now;
+    // Ease toward the target, but never slower than 45 %/s
+    shown = Math.min(target, shown + Math.max((target - shown) * 5, 45) * dt);
+    bar.style.transform = `scaleX(${shown / 100})`;
+    pct.textContent = `${Math.floor(shown)}%`;
+    stepEl.textContent = LABELS.filter(([v]) => shown >= v).pop()[1];
+    if (shown < target) raf = requestAnimationFrame(draw);
+    else { last = 0; if (shown >= 100 && onFull) onFull(); }
+  };
+  const step = (value) => {
+    if (value <= target) return;
+    target = value;
+    if (!raf) raf = requestAnimationFrame(draw);
+  };
+
+  const finish = () => new Promise((resolve) => {
+    const wait = Math.max(0, minTime - (performance.now() - start));
+    setTimeout(() => {
+      onFull = () => {
+        onFull = null;
+        setTimeout(() => {
+          loader.classList.add("is-done");
+          root.classList.remove("is-loading");
+          sessionStorage.setItem("booted", "1");
+          setTimeout(() => loader.remove(), 900);
+          resolve();
+        }, 250);
+      };
+      step(100);
+      if (shown >= 100) onFull();
+    }, wait);
+  });
+
+  return { step, finish };
+}
+
+/* ---------- Custom cursor (mouse and trackpad only) ---------- */
+function setupCursor() {
+  if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const dot = el("div", "cursor-dot");
+  const ring = el("div", "cursor-ring");
+  dot.setAttribute("aria-hidden", "true");
+  ring.setAttribute("aria-hidden", "true");
+  document.body.append(dot, ring);
+  const root = document.documentElement;
+  root.classList.add("has-cursor");
+
+  let x = -100, y = -100, rx = x, ry = y, raf = 0;
+  const follow = () => {
+    raf = 0;
+    rx += (x - rx) * 0.18;
+    ry += (y - ry) * 0.18;
+    ring.style.transform = `translate(${rx}px, ${ry}px)`;
+    if (Math.abs(x - rx) > 0.1 || Math.abs(y - ry) > 0.1) raf = requestAnimationFrame(follow);
+  };
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    x = e.clientX; y = e.clientY;
+    dot.style.transform = `translate(${x}px, ${y}px)`;
+    root.classList.add("cursor-on");
+    if (!raf) raf = requestAnimationFrame(follow);
+  }, { passive: true });
+  document.addEventListener("pointerover", (e) => {
+    const t = e.target;
+    ring.classList.toggle("is-link", !!t.closest("a, button, .timeline-photo"));
+    ring.classList.toggle("is-drag", t.tagName === "CANVAS");
+  });
+  document.addEventListener("pointerdown", () => ring.classList.add("is-down"));
+  document.addEventListener("pointerup", () => ring.classList.remove("is-down"));
+  document.documentElement.addEventListener("pointerleave", () => root.classList.remove("cursor-on"));
 }
 
 /* ---------- 3D model viewer (three.js, loaded only when needed) ---------- */
@@ -561,12 +677,30 @@ function setupReveal() {
   document.querySelectorAll(".reveal").forEach((n) => observer.observe(n));
 }
 
+// Resolves once the hero model has loaded or failed (mountHeroModel sets the class)
+function heroSettled(container) {
+  if (!container) return Promise.resolve();
+  const done = () => container.classList.contains("is-ready") || container.classList.contains("is-failed");
+  if (done()) return Promise.resolve();
+  return new Promise((resolve) => {
+    const mo = new MutationObserver(() => { if (done()) { mo.disconnect(); resolve(); } });
+    mo.observe(container, { attributes: true, attributeFilter: ["class"] });
+  });
+}
+
 async function init() {
+  const boot = setupLoader();
+  boot.step(8);
+  setupCursor();
   document.getElementById("year").textContent = new Date().getFullYear();
   const heroModel = document.getElementById("hero-model");
   if (heroModel) mountHeroModel(heroModel);
   setupLightbox();
+
+  const fonts = document.fonts.ready.then(() => boot.step(35));
+  const hero = heroSettled(heroModel).then(() => boot.step(92));
   try {
+    boot.step(18);
     const [profile, projects, experience] = await Promise.all([
       loadJSON("data/profile.json"),
       loadJSON("data/projects.json"),
@@ -575,11 +709,15 @@ async function init() {
     renderProfile(profile, projects.length);
     renderProjects(projects);
     renderExperience(experience);
+    boot.step(60);
   } catch (err) {
     console.error(err);
     document.getElementById("hero-name").textContent =
       "Gagal memuat data. Jalankan lewat local server (mis. Live Server).";
   }
+  // Never hold the page longer than 6 s for a slow 3D model
+  await Promise.race([Promise.all([fonts, hero]), new Promise((r) => setTimeout(r, 6000))]);
+  await boot.finish();
   setupReveal();
 }
 
