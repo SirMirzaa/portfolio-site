@@ -50,7 +50,7 @@
       { "label": "Display", "value": "128×64 OLED" }
     ],
     "points": [
-      "Built a self-stabilizing 3-axis gimbal with an Arduino Nano, MPU6050 IMU, three MG90S servos, and an SSD1306 OLED, powered by two 18650 cells through a 5 V buck converter.",
+      "Built a self-stabilizing 3-axis gimbal with an Arduino Nano, MPU6050 IMU, three MG90S servos, and an SSD1306 OLED, powered by two 18650 cells through a 5 V buck converter, in a 3D-printed frame designed by a teammate in Autodesk Inventor.",
       "Wrote the firmware (my role: software and control): MPU6050 DMP quaternion to yaw/pitch/roll, yaw zeroing over the first 300 samples, angle-to-servo mapping with clamping, and a non-blocking OLED refresh. Compared it against a complementary filter and kept the DMP for its smoother output.",
       "Designed a single-sided PCB in KiCad with wide tracks and a ground pour, milled it in-house on a CNC and soldered it, and built a 3D orientation visualizer in Processing.",
       "Tested each axis: roll tracked well, while pitch still drifted. Identified PID control per axis and an IMU with a magnetometer as the next improvements."
@@ -58,6 +58,13 @@
     "image": "assets/images/gimbal/pcb-3d.jpg",
     "media": [
       { "type": "image", "label": "Assembled", "src": "assets/images/gimbal/assembled-front.jpg", "fit": "contain" },
+      { "type": "stl", "label": "3D frame", "parts": [
+        { "label": "Top platform", "src": "assets/models/gimbal/top-platform.stl" },
+        { "label": "Pitch base", "src": "assets/models/gimbal/pitch-servo-base.stl" },
+        { "label": "Roll base", "src": "assets/models/gimbal/roll-servo-base.stl" },
+        { "label": "Yaw mount", "src": "assets/models/gimbal/yaw-servo-mount.stl" },
+        { "label": "Bottom cover", "src": "assets/models/gimbal/bottom-cover.stl" }
+      ] },
       { "type": "image", "label": "PCB 3D", "src": "assets/images/gimbal/pcb-3d.jpg" },
       { "type": "image", "label": "PCB copper", "src": "assets/images/gimbal/pcb-copper-bottom.jpg" },
       { "type": "video", "label": "CNC milling", "src": "assets/videos/gimbal-cnc-milling.mp4" },

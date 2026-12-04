@@ -345,9 +345,27 @@ function mediaVisual(p) {
     if (dl) {
       // The download link follows the open 3D tab
       dl.hidden = m.type !== "stl";
-      if (m.type === "stl") dl.href = m.src;
+      if (m.type === "stl" && m.src) dl.href = m.src;
     }
-    if (m.type === "stl") {
+    if (m.type === "stl" && m.parts) {
+      // Several parts in one tab: chips inside the frame switch between them
+      const chips = el("div", "part-chips");
+      const showPart = (part, chip) => {
+        if (cleanup) cleanup();
+        frame.querySelectorAll("canvas, .viewer-status").forEach((n) => n.remove());
+        cleanup = mountSTL(frame, part.src);
+        chips.querySelectorAll(".part-chip").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
+        if (dl) dl.href = part.src;
+      };
+      m.parts.forEach((part) => {
+        const chip = el("button", "part-chip", part.label);
+        chip.type = "button";
+        chip.addEventListener("click", () => showPart(part, chip));
+        chips.append(chip);
+      });
+      frame.append(chips);
+      showPart(m.parts[0], chips.firstChild);
+    } else if (m.type === "stl") {
       cleanup = mountSTL(frame, m.src);
     } else if (m.type === "video") {
       const video = el("video");

@@ -302,6 +302,19 @@ img { display: block; max-width: 100%; }
   position: absolute; left: 1.25rem; bottom: 1rem; z-index: 2;
   font-family: var(--mono); font-size: 0.7rem; letter-spacing: 1px; color: var(--text-2);
 }
+.part-chips {
+  position: absolute; top: 0.9rem; left: 0.9rem; right: 0.9rem; z-index: 3;
+  display: flex; flex-wrap: wrap; gap: 0.4rem;
+}
+.part-chip {
+  font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.5px;
+  padding: 0.3rem 0.65rem; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--border); background: rgba(6,7,8,0.7); color: var(--text-2);
+  backdrop-filter: blur(6px); transition: all .25s var(--ease);
+}
+.part-chip:hover { color: var(--text); border-color: var(--border-hover); }
+.part-chip[aria-pressed="true"] { color: var(--accent); border-color: rgba(45,212,191,0.5); }
+.part-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .viewer-status.is-hint { color: var(--text-3); pointer-events: none; }
 .viewer-status a { color: var(--accent); text-decoration: underline; }
 
