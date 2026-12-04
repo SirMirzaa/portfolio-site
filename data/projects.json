@@ -1,0 +1,116 @@
+[
+  {
+    "id": "buck-converter-pid",
+    "title": "Buck Converter with Closed-Loop PID Control",
+    "context": "Academic Project, Power Electronics (Team of 4)",
+    "date": "Sep 2026",
+    "featured": true,
+    "tags": ["MATLAB/Simulink", "PID Control", "Power Electronics"],
+    "highlights": [
+      { "label": "Steady-state error", "value": "0.062 V → 0.007 V" },
+      { "label": "Overshoot", "value": "0.58%" },
+      { "label": "Settling time", "value": "2 ms" }
+    ],
+    "points": [
+      "Designed and simulated a 24 V to 12 V, 72 W, 20 kHz buck converter in MATLAB/Simulink, including inductor and capacitor sizing for continuous conduction mode.",
+      "Tuned a PID voltage controller across six parameter sets, reducing steady-state error from 0.062 V (open-loop) to 0.007 V, with 0.58% overshoot and 2 ms settling time.",
+      "Verified output regulation across 20–28 V input and 1–4 Ω load, and recovery within 1.5 ms from a 2 Ω to 1 Ω load disturbance."
+    ],
+    "image": "",
+    "links": {}
+  },
+  {
+    "id": "digital-wattmeter",
+    "title": "Digital Wattmeter",
+    "context": "Micro Club UGM",
+    "date": "2026",
+    "featured": true,
+    "tags": ["ESP32-C3", "C++", "KiCad", "CNC Milling", "INA219"],
+    "highlights": [
+      { "label": "Competition", "value": "Energy Treasure, IARC XII" }
+    ],
+    "points": [
+      "Built a wattmeter for a robot energy-efficiency competition (Energy Treasure, IARC XII) that measures voltage, current, power, and cumulative energy (mWh) using an INA219 sensor and an ESP32-C3.",
+      "Developed non-blocking C++ firmware (Arduino framework) with automatic run start and finish detection from current baseline or an external trigger from the robot controller, and a score display on an SSD1306 OLED with push-button navigation.",
+      "Designed the PCB in KiCad with a MINI560 buck regulator, JST-XH connectors, and a buzzer driver, and fabricated it in-house using CNC milling."
+    ],
+    "image": "",
+    "links": {}
+  },
+  {
+    "id": "gimbal-stabilizer",
+    "title": "3-Axis Gimbal Stabilizer",
+    "context": "Academic Project, Sensor & Actuator",
+    "date": "Jun 2026",
+    "featured": true,
+    "tags": ["Arduino Nano", "MPU6050", "KiCad", "Processing"],
+    "highlights": [],
+    "points": [
+      "Built a 3-axis gimbal stabilizer using Arduino Nano, MPU6050 IMU, and SG90 servos with an OLED status display.",
+      "Designed a custom PCB in KiCad and developed a 3D orientation visualization in Processing."
+    ],
+    "image": "",
+    "links": {}
+  },
+  {
+    "id": "smart-hydration-bottle",
+    "title": "Smart Hydration Bottle",
+    "context": "Freelance Project",
+    "date": "2026",
+    "featured": true,
+    "tags": ["ESP32-C3", "IoT", "PWA", "VL53L0X", "WS2812B"],
+    "highlights": [],
+    "points": [
+      "Developed an IoT water bottle prototype using ESP32-C3, VL53L0X time-of-flight sensor, and WS2812B LED ring, with calibrated water-level measurement and a 7-sample median filter for noise reduction.",
+      "Built a companion progressive web app and an ESP32 HTTP/JSON server over local WiFi for hydration tracking and reminders."
+    ],
+    "image": "",
+    "links": {}
+  },
+  {
+    "id": "robotics-development",
+    "title": "Robotics Development",
+    "context": "Micro Club UGM",
+    "date": "2025",
+    "featured": false,
+    "tags": ["Line Follower", "PCB Design", "Soccer Robot"],
+    "highlights": [],
+    "points": [
+      "Designed and developed an analog line follower robot.",
+      "Created PCB layouts for a soccer robot system, covering circuit design, component integration, and hardware testing to ensure stable and efficient performance."
+    ],
+    "image": "",
+    "links": {}
+  },
+  {
+    "id": "uav-electronics",
+    "title": "UAV Electronics Integration",
+    "context": "Gamaforce UGM",
+    "date": "2025",
+    "featured": false,
+    "tags": ["UAV", "Flight Controller", "Mission Planner"],
+    "highlights": [],
+    "points": [
+      "Contributed to UAV electronic system integration by wiring and configuring the flight controller (FC), receiver, servo, and ESC.",
+      "Used Mission Planner Ground Control Station (GCS) to support autonomous flight configuration, calibration, and system testing."
+    ],
+    "image": "",
+    "links": {}
+  },
+  {
+    "id": "python-ai",
+    "title": "Python & AI Projects",
+    "context": "Kodland",
+    "date": "2023 & 2024",
+    "featured": false,
+    "tags": ["Python", "Discord Bot", "API", "Teachable Machine"],
+    "highlights": [],
+    "points": [
+      "Developed Python-based projects, including Discord bot automation and Weather API integration.",
+      "Built dynamic web applications using Python and HTML.",
+      "Created an AI-based image classification system using Teachable Machine."
+    ],
+    "image": "",
+    "links": {}
+  }
+]

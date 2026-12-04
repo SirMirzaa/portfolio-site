@@ -1,0 +1,7 @@
+# CV contains phone number — keep it out of the public repo
+CV/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.vscode/

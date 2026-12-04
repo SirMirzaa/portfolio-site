@@ -1,0 +1,51 @@
+{
+  "name": "Mirza Pramiandra Bhirawa",
+  "title": "Instrumentation & Control Engineering Student",
+  "location": "Yogyakarta, Indonesia",
+  "tagline": "I build hardware that thinks — from custom PCBs and embedded firmware to robots and control systems.",
+  "stats": [
+    { "value": "3.82", "label": "GPA / 4.00" },
+    { "value": "3+", "label": "Custom PCBs" },
+    { "value": "2", "label": "Robotics & UAV teams" }
+  ],
+  "summary": "Instrumentation and Control Engineering student with a strong interest in robotics, embedded systems, and automation. Experienced in building integrated hardware–software projects, including PCB design and AI-based applications. Analytical, adaptable, and committed to continuous improvement.",
+  "contact": {
+    "email": "firstmirza472@gmail.com",
+    "github": "https://github.com/SirMirzaa",
+    "linkedin": "",
+    "instagram": "https://instagram.com/mirzaapb"
+  },
+  "education": [
+    {
+      "school": "Gadjah Mada University",
+      "degree": "Bachelor of Applied Science, Instrumentation and Control Engineering Technology",
+      "gpa": "3.82/4.00",
+      "location": "Yogyakarta, Indonesia",
+      "period": "2025 – Present"
+    },
+    {
+      "school": "State Senior High School 11 Yogyakarta",
+      "degree": "Major in Natural Science",
+      "location": "Yogyakarta, Indonesia",
+      "period": "2022 – 2025"
+    }
+  ],
+  "skills": [
+    {
+      "category": "Programming & Software",
+      "items": ["Python", "C++ (Arduino IDE, VSCode)", "MATLAB/Simulink", "API Integration", "HTML", "CSS"]
+    },
+    {
+      "category": "Electronics & Hardware",
+      "items": ["PCB Design (KiCad)", "PCB CNC Milling", "Circuit Wiring & Integration", "Embedded Systems (ESP32, Arduino)"]
+    },
+    {
+      "category": "Engineering Tools",
+      "items": ["Autodesk Inventor", "Mission Planner GCS", "KiCad", "Proteus"]
+    },
+    {
+      "category": "Languages",
+      "items": ["English (Intermediate)", "Bahasa Indonesia (Native)"]
+    }
+  ]
+}
