@@ -21,6 +21,21 @@ function tagList(items) {
   return wrap;
 }
 
+function projectLinks(links) {
+  if (!links || !Object.keys(links).length) return null;
+  const wrap = el("div", "project-links");
+  const labels = { github: "View on GitHub", demo: "Open demo", report: "Read report" };
+  Object.entries(links).forEach(([key, href]) => {
+    if (!href) return;
+    const a = el("a", "project-link", labels[key] || key);
+    a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
+    wrap.append(a);
+  });
+  return wrap;
+}
+
 /* ---------- Profile / About ---------- */
 function renderProfile(p, projectCount) {
   document.getElementById("hero-title").textContent = p.title;
@@ -120,18 +135,21 @@ function setupLoader() {
   const pct = loader.querySelector(".loader-pct");
   const stepEl = loader.querySelector(".loader-step");
   const seen = sessionStorage.getItem("booted") === "1";
-  const minTime = seen ? 300 : 1400; // first visit gets the full boot sequence
+  // Keep the boot screen short. Heavy WebGL work is deliberately allowed to
+  // finish after the first paint instead of holding the whole page hostage.
+  const minTime = seen ? 180 : 850;
   const start = performance.now();
   // The label follows the bar, so it never says READY at 20%
-  const LABELS = [[0, "POWER ON"], [15, "FETCHING DATA"], [30, "LOADING FONTS"], [55, "CALIBRATING IMU"], [80, "RENDERING PCB"], [100, "READY"]];
+  const LABELS = [[0, "POWER ON"], [15, "FETCHING DATA"], [35, "LOADING FONTS"], [70, "PREPARING INTERFACE"], [100, "READY"]];
   let target = 0, shown = 0, raf = 0, last = 0, onFull = null;
 
   const draw = (now) => {
     raf = 0;
     const dt = Math.min(0.05, (now - (last || now)) / 1000);
     last = now;
-    // Ease toward the target, but never slower than 45 %/s
-    shown = Math.min(target, shown + Math.max((target - shown) * 5, 45) * dt);
+    // Smooth but responsive progress; never spend several seconds easing a
+    // bar that is already ready.
+    shown = Math.min(target, shown + Math.max((target - shown) * 7, 90) * dt);
     bar.style.transform = `scaleX(${shown / 100})`;
     pct.textContent = `${Math.floor(shown)}%`;
     stepEl.textContent = LABELS.filter(([v]) => shown >= v).pop()[1];
@@ -203,26 +221,32 @@ function setupCursor() {
 }
 
 /* ---------- 3D model viewer (three.js, loaded only when needed) ---------- */
-let threeModules;
-function loadThree() {
-  // "three" and "three/addons/" are resolved by the import map in index.html
-  threeModules ||= Promise.all([
-    import("three"),
-    import("three/addons/loaders/STLLoader.js"),
-    import("three/addons/controls/OrbitControls.js"),
-    import("three/addons/loaders/GLTFLoader.js"),
-    import("three/addons/environments/RoomEnvironment.js"),
-  ]);
-  return threeModules;
-}
+// Keep the first WebGL payload small. The hero does not need STL or orbit
+// controls, and the birotor does not need GLTF/RoomEnvironment.
+let threeCore;
+const loadThreeCore = () => (threeCore ||= import("three"));
+const loadHeroThree = () => Promise.all([
+  loadThreeCore(),
+  import("three/addons/loaders/GLTFLoader.js"),
+  import("three/addons/environments/RoomEnvironment.js"),
+]);
+const loadSTLThree = () => Promise.all([
+  loadThreeCore(),
+  import("three/addons/loaders/STLLoader.js"),
+  import("three/addons/controls/OrbitControls.js"),
+]);
+const loadBirotorThree = () => Promise.all([
+  loadThreeCore(),
+  import("three/addons/controls/OrbitControls.js"),
+]);
 
 // Hero: a floating PCB model (GLB exported from KiCad) that sways and follows the cursor
 function mountHeroModel(container) {
   const src = container.dataset.src;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  loadThree()
-    .then(([THREE, , , { GLTFLoader }, { RoomEnvironment }]) =>
+  loadHeroThree()
+    .then(([THREE, { GLTFLoader }, { RoomEnvironment }]) =>
       new GLTFLoader().loadAsync(src).then((gltf) => ({ THREE, RoomEnvironment, model: gltf.scene }))
     )
     .then(({ THREE, RoomEnvironment, model }) => {
@@ -270,8 +294,13 @@ function mountHeroModel(container) {
       pivot.add(model);
       pivot.scale.setScalar(2 / Math.max(size.x, size.y, size.z));
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      const renderer = new THREE.WebGLRenderer({
+        antialias: window.devicePixelRatio <= 1.5,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       container.prepend(renderer.domElement);
 
@@ -312,12 +341,17 @@ function mountHeroModel(container) {
       const clock = new THREE.Clock();
       let visible = true;
       let raf = 0;
+      let lastFrame = 0;
       const tick = () => {
         raf = 0;
-        if (!visible) return;
+        if (!visible || document.hidden) return;
         const t = clock.getElapsedTime();
-        eased.x += (pointer.x - eased.x) * 0.05;
-        eased.y += (pointer.y - eased.y) * 0.05;
+        const now = performance.now();
+        const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 1 / 60;
+        lastFrame = now;
+        const smooth = 1 - Math.pow(0.001, dt);
+        eased.x += (pointer.x - eased.x) * smooth;
+        eased.y += (pointer.y - eased.y) * smooth;
         pivot.rotation.y = Math.sin(t / 2) * 0.5 + eased.x * 0.35;
         pivot.rotation.x = Math.sin(t / 3) * 0.12 + eased.y * 0.2;
         pivot.rotation.z = Math.sin(t / 4) * 0.05;
@@ -327,8 +361,14 @@ function mountHeroModel(container) {
       };
       new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;
-        if (visible && !raf) tick();
+        if (visible && !raf && !document.hidden) tick();
       }).observe(container);
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && visible && !raf) {
+          lastFrame = 0;
+          tick();
+        }
+      }, { passive: true });
       tick();
       container.classList.add("is-ready");
     })
@@ -345,7 +385,7 @@ function mountSTL(frame, src) {
   const status = el("div", "viewer-status", "Loading 3D model…");
   frame.append(status);
 
-  loadThree()
+  loadSTLThree()
     .then(([THREE, { STLLoader }, { OrbitControls }]) =>
       new STLLoader().loadAsync(src).then((geo) => ({ THREE, OrbitControls, geo }))
     )
@@ -440,6 +480,720 @@ function mountSTL(frame, src) {
     });
 
   return () => { disposed = true; stop(); };
+}
+
+/* ---------- Balancing Birotor interactive lab ---------- */
+// Plant + PID law ported from Balancing-Birotor-main/app/sim_backend.py, which
+// matches the ESP32 firmware (esp32_pid). Sliders and presets use the gains from
+// data/birotor-presets.json (dependent form: Ki = Kp / Ti, Kd = Kp * Td).
+const BIRO = {
+  L: 0.25, J0: 0.0140, b: 0.033, k: -0.05, kNegExtra: -0.04, c0: 0.013,
+  turb: 0.006, tau: 0.16, delay: 0.05, escDt: 0.02, KF: 0.1241, F0: 0.316,
+  Fmin: 8.0, Fmax: 15.0, slew: 40.0, izone: 6.0, iout: 0.5,
+  stopDeg: 33, dt: 0.005, noise: 0.15,
+};
+
+function biroThrust(pct) {
+  return pct >= BIRO.Fmin ? Math.max(0, BIRO.KF * pct - BIRO.F0) : 0;
+}
+
+// Small seeded PRNG + Box-Muller normal, so every reset replays the same noise
+function biroRng(seed) {
+  let s = seed >>> 0;
+  const rand = () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  let spare = null;
+  return (std) => {
+    if (spare !== null) {
+      const z = spare;
+      spare = null;
+      return z * std;
+    }
+    let u = 0;
+    while (u === 0) u = rand();
+    const v = rand();
+    const mag = Math.sqrt(-2 * Math.log(u));
+    spare = mag * Math.sin(2 * Math.PI * v);
+    return mag * Math.cos(2 * Math.PI * v) * std;
+  };
+}
+
+class BirotorSim {
+  constructor() {
+    this.kp = 3.0; this.ki = 2.0; this.kd = 1.0;
+    this.sp = 0;
+    this.loadM = 0; this.loadX = 0.10;
+    this.seed = 42;
+    this.reset();
+  }
+  reset() {
+    const p = BIRO;
+    this.normal = biroRng(this.seed);
+    this.t = 0; this.th = 0; this.w = 0;
+    this.bias = 0.5 * (p.Fmin + p.Fmax);
+    this.thrL = this.thrR = this.bias;
+    this.escL = this.escR = this.bias;
+    this.F1 = this.F2 = biroThrust(this.bias);
+    this.escT = 0; this.td = 0; this.tdT = 0;
+    const nd = Math.max(1, Math.round(p.delay / p.dt));
+    this.hist = Array.from({ length: nd }, () => [this.bias, this.bias]);
+    this.I = 0; this.prevMeas = 0; this.meas = 0; this.u = 0;
+    this.pTerm = 0; this.iTerm = 0; this.dTerm = 0;
+  }
+  setGains(kp, ki, kd) { this.kp = kp; this.ki = ki; this.kd = kd; }
+  setSetpoint(deg) { this.sp = deg; }
+  applyImpulse(dw = 2.5) { this.w += dw; }
+  get thetaDeg() { return (this.th * 180) / Math.PI; }
+  step() {
+    const p = BIRO, dt = p.dt;
+    this.meas = this.thetaDeg + this.normal(p.noise);
+    const rate = (this.w * 180) / Math.PI + this.normal(p.noise * 10);
+    const err = this.sp - this.meas;
+    this.pTerm = this.kp * err;
+    this.dTerm = -this.kd * rate;
+    const uRaw = this.pTerm + this.I + this.dTerm;
+    const u = Math.max(-100, Math.min(100, uRaw));
+    if (u === uRaw || uRaw * err < 0) {
+      const rateI = Math.abs(err) < p.izone ? 1.0 : p.iout;
+      this.I += rateI * this.ki * err * dt;
+    }
+    this.I = Math.max(-100, Math.min(100, this.I));
+    this.iTerm = this.I;
+    this.u = u;
+    const R = 0.5 * (p.Fmax - p.Fmin);
+    const d = (u / 100) * R;
+    const stp = p.slew * dt;
+    this.thrL += Math.max(-stp, Math.min(stp, this.bias - d - this.thrL));
+    this.thrR += Math.max(-stp, Math.min(stp, this.bias + d - this.thrR));
+    this.thrL = Math.max(0, Math.min(p.Fmax, this.thrL));
+    this.thrR = Math.max(0, Math.min(p.Fmax, this.thrR));
+    this.hist.push([this.thrL, this.thrR]);
+    const [cmdL, cmdR] = this.hist.shift();
+    this.escT += dt;
+    if (this.escT >= p.escDt) {
+      this.escT = 0;
+      this.escL = cmdL; this.escR = cmdR;
+    }
+    this.F1 += (biroThrust(this.escL) - this.F1) * dt / p.tau;
+    this.F2 += (biroThrust(this.escR) - this.F2) * dt / p.tau;
+    this.tdT += dt;
+    if (this.tdT >= 0.05) {
+      this.tdT = 0;
+      this.td = this.normal(p.turb);
+    }
+    const m = this.loadM, x = this.loadX;
+    const J = p.J0 + m * x * x;
+    const k = p.k + (this.th < 0 ? p.kNegExtra : 0);
+    const tauMotor = p.L * (this.F2 - this.F1);
+    const tauLoad = m * 9.81 * x * Math.cos(this.th);
+    const acc = (tauMotor + tauLoad + p.c0 + this.td - p.b * this.w - k * this.th) / J;
+    this.w += acc * dt;
+    this.th += this.w * dt;
+    const stop = (p.stopDeg * Math.PI) / 180;
+    if (Math.abs(this.th) > stop) {
+      this.th = Math.sign(this.th) * stop;
+      this.w = 0;
+    }
+    this.prevMeas = this.meas;
+    this.t += dt;
+  }
+}
+
+// Three.js model of the rig, rebuilt from viewer3d/BalancingPropellerIMU/ModelIMU.pde
+function mountBirotorScene(stage) {
+  return loadBirotorThree().then(([THREE, { OrbitControls }]) => {
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x0c0e10, 1.3));
+    const key = new THREE.DirectionalLight(0xffffff, 2.2);
+    key.position.set(280, 420, 520);
+    scene.add(key);
+    const rim = new THREE.DirectionalLight(0x2dd4bf, 1.6);
+    rim.position.set(-420, 120, -300);
+    scene.add(rim);
+    const amber = new THREE.DirectionalLight(0xf5a524, 0.9);
+    amber.position.set(320, -80, 260);
+    scene.add(amber);
+
+    const mats = {
+      wood: new THREE.MeshStandardMaterial({ color: 0xa0693a, roughness: 0.85, metalness: 0.02 }),
+      tower: new THREE.MeshStandardMaterial({ color: 0x3a3e46, roughness: 0.6, metalness: 0.35 }),
+      dark: new THREE.MeshStandardMaterial({ color: 0x34383f, roughness: 0.55, metalness: 0.45 }),
+      beam: new THREE.MeshStandardMaterial({ color: 0x2e3239, roughness: 0.5, metalness: 0.4 }),
+      hub: new THREE.MeshStandardMaterial({ color: 0x424750, roughness: 0.5, metalness: 0.45 }),
+      silver: new THREE.MeshStandardMaterial({ color: 0xd6dbe4, roughness: 0.3, metalness: 0.85 }),
+      yellow: new THREE.MeshStandardMaterial({ color: 0xf0c419, roughness: 0.45, metalness: 0.15 }),
+      blade: new THREE.MeshStandardMaterial({ color: 0x24272c, roughness: 0.45, metalness: 0.2 }),
+      tip: new THREE.MeshStandardMaterial({ color: 0xf5cd1e, roughness: 0.4, metalness: 0.1 }),
+      pcb: new THREE.MeshStandardMaterial({ color: 0x1e4fa3, roughness: 0.5, metalness: 0.15 }),
+      chip: new THREE.MeshStandardMaterial({ color: 0x16181b, roughness: 0.6 }),
+      wire: new THREE.MeshStandardMaterial({ color: 0x2550c8, roughness: 0.5 }),
+    };
+    const box = (w, h, d, mat, x = 0, y = 0, z = 0) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z);
+      return m;
+    };
+    const cyl = (rt, rb, h, seg, mat, x = 0, y = 0, z = 0) => {
+      const m = new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg), mat);
+      m.position.set(x, y, z);
+      return m;
+    };
+
+    // Base + twin tower plates (pivot sits at the origin, y up)
+    const world = new THREE.Group();
+    scene.add(world);
+    world.add(box(480, 20, 130, mats.wood, 0, -175, 0));
+    const towerShape = new THREE.Shape();
+    const hw = 37.5, hh = 90, ch = 16;
+    towerShape.moveTo(-hw, -hh); towerShape.lineTo(hw, -hh);
+    towerShape.lineTo(hw, hh - ch); towerShape.lineTo(hw - ch, hh);
+    towerShape.lineTo(-hw + ch, hh); towerShape.lineTo(-hw, hh - ch);
+    towerShape.closePath();
+    const towerGeo = new THREE.ExtrudeGeometry(towerShape, { depth: 8, bevelEnabled: false });
+    towerGeo.translate(0, 0, -4);
+    for (const z of [-24, 24]) {
+      const plate = new THREE.Mesh(towerGeo, mats.tower);
+      plate.position.set(0, -80, z);
+      world.add(plate);
+    }
+    world.add(box(65, 12, 40, mats.dark, 0, -115, 0));
+    world.add(box(65, 12, 40, mats.dark, 0, -160, 0));
+
+    // Axle along Z
+    const axle = cyl(5, 5, 62, 16, mats.silver);
+    axle.rotation.x = Math.PI / 2;
+    world.add(axle);
+
+    // Protractor arc + setpoint (amber) / actual angle (cyan) needles
+    const prot = new THREE.Group();
+    prot.position.set(0, 0, 30);
+    const arcPts = [];
+    for (let d = -33; d <= 33; d += 1) {
+      const r = (d * Math.PI) / 180;
+      arcPts.push(new THREE.Vector3(Math.sin(r) * 100, Math.cos(r) * 100, 0));
+    }
+    prot.add(new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(arcPts),
+      new THREE.LineBasicMaterial({ color: 0xc8d2e1, transparent: true, opacity: 0.4 })
+    ));
+    const tickPts = [];
+    for (let d = -30; d <= 30; d += 15) {
+      const r = (d * Math.PI) / 180;
+      tickPts.push(
+        new THREE.Vector3(Math.sin(r) * 94, Math.cos(r) * 94, 0),
+        new THREE.Vector3(Math.sin(r) * 106, Math.cos(r) * 106, 0)
+      );
+    }
+    prot.add(new THREE.LineSegments(
+      new THREE.BufferGeometry().setFromPoints(tickPts),
+      new THREE.LineBasicMaterial({ color: 0xdce6f5, transparent: true, opacity: 0.6 })
+    ));
+    const makeNeedle = (color, width, length, opacity) => {
+      const g = new THREE.Group();
+      const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(width, length, 1.6),
+        new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity })
+      );
+      mesh.position.y = length / 2;
+      g.add(mesh);
+      return g;
+    };
+    const spNeedle = makeNeedle(0xf5a524, 2, 108, 0.9);
+    const curNeedle = makeNeedle(0x2de2ff, 2.6, 112, 1);
+    const hubDot = new THREE.Mesh(new THREE.SphereGeometry(3.4, 12, 12), new THREE.MeshBasicMaterial({ color: 0x2de2ff }));
+    prot.add(spNeedle, curNeedle, hubDot);
+    world.add(prot);
+
+    // Beam (rotates with theta: positive = right side rises)
+    const beamGroup = new THREE.Group();
+    world.add(beamGroup);
+    beamGroup.add(box(432, 12, 26, mats.beam));
+    beamGroup.add(box(36, 16, 32, mats.hub));
+    // IMU GY-521 on the hub
+    beamGroup.add(box(22, 2, 16, mats.pcb, 0, 11, 0));
+    beamGroup.add(box(7, 2.4, 7, mats.chip, 0, 13.2, 0));
+    const led = new THREE.Mesh(new THREE.SphereGeometry(1.8, 10, 10), new THREE.MeshBasicMaterial({ color: 0x3cff78 }));
+    led.position.set(8, 14, 5);
+    beamGroup.add(led);
+    // ESCs + wires
+    beamGroup.add(box(36, 8, 18, mats.yellow, -104, 11, 0));
+    beamGroup.add(box(36, 8, 18, mats.yellow, 108, 11, 0));
+    for (const [x0, x1, dir] of [[-104, -200, -1], [108, 200, 1]]) {
+      const startX = x0 + dir * 18, endX = x1 - dir * 16;
+      const len = Math.abs(endX - startX), mid = (startX + endX) / 2;
+      beamGroup.add(box(len, 1.4, 1.4, mats.wire, mid, 8, 4));
+      beamGroup.add(box(len, 1.4, 1.4, mats.wire, mid, 8, -4));
+    }
+
+    // Motors + propellers + thrust arrows
+    const ARROW_MAX = 2.0; // N mapped to full arrow length
+    const makeMotor = (side) => {
+      const g = new THREE.Group();
+      g.position.set(side * 200, 6, 0);
+      g.add(box(30, 4, 30, mats.dark));
+      g.add(cyl(13, 13, 22, 20, mats.silver, 0, 14, 0));
+      g.add(cyl(4, 5, 8, 14, mats.silver, 0, 28, 0));
+      const spinner = new THREE.Mesh(new THREE.SphereGeometry(4.5, 12, 12), mats.silver);
+      spinner.position.set(0, 32, 0);
+      g.add(spinner);
+
+      const prop = new THREE.Group();
+      prop.position.y = 26.5;
+      const discOuterMat = new THREE.MeshBasicMaterial({ color: 0xf5cd1e, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false });
+      const discInnerMat = new THREE.MeshBasicMaterial({ color: 0x181a1f, transparent: true, opacity: 0.3, side: THREE.DoubleSide, depthWrite: false });
+      const discOuter = new THREE.Mesh(new THREE.CircleGeometry(101.6, 48), discOuterMat);
+      discOuter.rotation.x = -Math.PI / 2;
+      discOuter.position.y = 0.2;
+      const discInner = new THREE.Mesh(new THREE.CircleGeometry(81.3, 40), discInnerMat);
+      discInner.rotation.x = -Math.PI / 2;
+      discInner.position.y = 0.4;
+      prop.add(discOuter, discInner);
+
+      const blades = new THREE.Group();
+      for (let k = 0; k < 2; k++) {
+        const b = new THREE.Group();
+        b.rotation.y = k ? Math.PI : 0;
+        b.add(box(74, 1.8, 10, mats.blade, 42, 0, 0));
+        b.add(box(23, 1.6, 6.5, mats.tip, 90.5, 0, 0));
+        blades.add(b);
+      }
+      blades.add(cyl(6, 6, 4, 16, mats.dark));
+      prop.add(blades);
+      g.add(prop);
+
+      const arrowMat = new THREE.MeshBasicMaterial({ color: 0x2ed0ff, transparent: true, opacity: 0.95 });
+      const arrow = new THREE.Group();
+      arrow.position.y = 38;
+      const arrowShaft = new THREE.Mesh(new THREE.CylinderGeometry(1.6, 1.6, 1, 10), arrowMat);
+      const arrowHead = new THREE.Mesh(new THREE.ConeGeometry(6, 14, 12), arrowMat);
+      arrow.add(arrowShaft, arrowHead);
+      g.add(arrow);
+      // Motors belong to the moving beam, just like the Processing reference
+      // model. Keeping them on world made the beam rotate underneath them.
+      beamGroup.add(g);
+
+      const sign = side < 0 ? -1 : 1;
+      return {
+        group: g,
+        update(thrust, propDeg) {
+          const f = Math.max(0, thrust);
+          const t = Math.min(1, f / ARROW_MAX);
+          blades.rotation.y = (sign * propDeg * Math.PI) / 180;
+          discOuterMat.opacity = 0.06 + 0.3 * t;
+          discInnerMat.opacity = 0.22 + 0.28 * t;
+          const h = 14 + t * 105;
+          arrowShaft.scale.y = h;
+          arrowShaft.position.y = h / 2;
+          arrowHead.position.y = h + 7;
+          arrowMat.color.setRGB(0.18 + 0.82 * t, 0.84 - 0.29 * t, 1.0 - 0.84 * t, THREE.SRGBColorSpace);
+        },
+      };
+    };
+    const motorL = makeMotor(-1);
+    const motorR = makeMotor(1);
+    const target = { theta: 0, sp: 0, f1: 0, f2: 0, prop1: 0, prop2: 0 };
+    const visual = { theta: 0, sp: 0, f1: 0, f2: 0 };
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: window.devicePixelRatio <= 1.5,
+      alpha: true,
+      powerPreference: "high-performance",
+    });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.35));
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.domElement.style.touchAction = "pan-y";
+    stage.appendChild(renderer.domElement);
+
+    const camera = new THREE.PerspectiveCamera(32, 4 / 3, 10, 5000);
+    camera.position.set(340, 190, 800);
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, -35, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.08;
+    controls.enableZoom = false; // keep page scroll
+    controls.enablePan = false;
+    controls.minPolarAngle = 0.35;
+    controls.maxPolarAngle = Math.PI * 0.62;
+    controls.rotateSpeed = 0.8;
+    controls.update();
+
+    const resize = () => {
+      const { clientWidth: w, clientHeight: h } = stage;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    };
+    new ResizeObserver(resize).observe(stage);
+    resize();
+
+    return {
+      update(sim, prop1, prop2) {
+        target.theta = sim.th;
+        target.sp = (sim.sp * Math.PI) / 180;
+        target.f1 = sim.F1;
+        target.f2 = sim.F2;
+        target.prop1 = prop1;
+        target.prop2 = prop2;
+      },
+      render() {
+        const now = performance.now();
+        const dt = Math.min(0.05, Math.max(0.001, (now - (this.lastRender || now)) / 1000));
+        this.lastRender = now;
+        const k = 1 - Math.exp(-dt * 18);
+        visual.theta += (target.theta - visual.theta) * k;
+        visual.sp += (target.sp - visual.sp) * k;
+        visual.f1 += (target.f1 - visual.f1) * k;
+        visual.f2 += (target.f2 - visual.f2) * k;
+        beamGroup.rotation.z = visual.theta;
+        curNeedle.rotation.z = -visual.theta;
+        spNeedle.rotation.z = -visual.sp;
+        motorL.update(visual.f1, target.prop1);
+        motorR.update(visual.f2, target.prop2);
+        controls.update();
+        renderer.render(scene, camera);
+      },
+      dispose() {
+        controls.dispose();
+        renderer.dispose();
+      },
+    };
+  });
+}
+
+function createBirotorLab(presetsData) {
+  const sim = new BirotorSim();
+  const fmt = (v, d = 2) => `${v >= 0 ? "+" : ""}${v.toFixed(d)}`;
+  const round2 = (v) => Math.round(v * 100) / 100;
+  const root = el("div", "biro");
+
+  /* ----- Stage (3D) ----- */
+  const stage = el("div", "visual-frame is-3d biro-stage");
+  const loading = el("div", "biro-loading", "Memuat model 3D…");
+  const hud = el("div", "biro-hud");
+  hud.innerHTML = "<i></i><span>Live sim · 200 Hz</span>";
+  const hint = el("div", "biro-hint", "Drag untuk memutar 3D");
+  stage.append(loading, hud, hint);
+
+  /* ----- Control panel ----- */
+  const panel = el("div", "biro-panel");
+  const head = el("div", "biro-head");
+  const titleWrap = el("div");
+  titleWrap.append(el("div", "biro-title", "PID Controller Lab"), el("div", "biro-sub", "Kp · Ki · Kd sliders drive the live rig"));
+  const derived = el("div", "biro-derived", "");
+  head.append(titleWrap, derived);
+  panel.append(head);
+
+  const presets = presetsData && Array.isArray(presetsData.presets) && presetsData.presets.length
+    ? presetsData.presets
+    : [{ name: "default", kp: 3.0, ti: 1.5, td: 0.3333 }];
+  const defaultName = (presetsData && presetsData.default) || presets[0].name;
+
+  const presetWrap = el("div", "biro-presets");
+  const presetBtns = [];
+  presets.forEach((p) => {
+    const btn = el("button", "biro-preset", p.name);
+    btn.type = "button";
+    btn.title = `${p.name}: Kp ${p.kp} · Ti ${p.ti} s · Td ${p.td} s (Ki ${(p.kp / p.ti).toFixed(2)} · Kd ${(p.kp * p.td).toFixed(2)})`;
+    btn.addEventListener("click", () => applyPreset(p));
+    presetWrap.append(btn);
+    presetBtns.push([btn, p]);
+  });
+  panel.append(presetWrap);
+
+  // Kp / Ki / Kd sliders (ranges match firmware limits: Kp ≤ 5, Ki ≤ 3, Kd ≤ 1.5)
+  const gains = { kp: 3.0, ki: 2.0, kd: 1.0 };
+  const makeSlider = (label, min, max, step) => {
+    const row = el("div", "biro-slider");
+    const lab = el("label", null, label);
+    const input = el("input");
+    input.type = "range";
+    input.min = min; input.max = max; input.step = step; input.value = "0";
+    input.setAttribute("aria-label", `${label} gain`);
+    const out = el("output", null, "0.00");
+    row.append(lab, input, out);
+    return { row, input, out };
+  };
+  const sKp = makeSlider("Kp", 0, 5, 0.01);
+  const sKi = makeSlider("Ki", 0, 3, 0.01);
+  const sKd = makeSlider("Kd", 0, 1.5, 0.01);
+  const sliders = el("div", "biro-sliders");
+  sliders.append(sKp.row, sKi.row, sKd.row);
+  panel.append(sliders);
+
+  const paintSlider = (s) => {
+    const { input, out } = s;
+    const v = Number(input.value);
+    const pct = ((v - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100;
+    input.style.setProperty("--p", `${pct}%`);
+    out.textContent = v.toFixed(2);
+  };
+  const syncDerived = () => {
+    const { kp, ki, kd } = gains;
+    const ti = ki > 0.0001 ? kp / ki : Infinity;
+    const td = kp > 0.0001 ? kd / kp : 0;
+    derived.textContent = `Ti ${ti === Infinity ? "∞" : `${ti.toFixed(2)} s`} · Td ${td.toFixed(3)} s`;
+  };
+  const setActivePreset = (p) => {
+    presetBtns.forEach(([btn, pr]) => btn.setAttribute("aria-pressed", String(pr === p)));
+  };
+  const setSlider = (s, v) => { s.input.value = String(v); paintSlider(s); };
+  function applyPreset(p) {
+    const kp = Math.min(5, Math.max(0, p.kp));
+    const ki = p.ti ? Math.min(3, Math.max(0, p.kp / p.ti)) : 0;
+    const kd = Math.min(1.5, Math.max(0, p.kp * p.td));
+    gains.kp = round2(kp); gains.ki = round2(ki); gains.kd = round2(kd);
+    setSlider(sKp, gains.kp); setSlider(sKi, gains.ki); setSlider(sKd, gains.kd);
+    sim.setGains(gains.kp, gains.ki, gains.kd);
+    setActivePreset(p);
+    syncDerived();
+  }
+  const onSliderInput = () => {
+    gains.kp = Number(sKp.input.value);
+    gains.ki = Number(sKi.input.value);
+    gains.kd = Number(sKd.input.value);
+    [sKp, sKi, sKd].forEach(paintSlider);
+    sim.setGains(gains.kp, gains.ki, gains.kd);
+    setActivePreset(null);
+    syncDerived();
+  };
+  [sKp, sKi, sKd].forEach((s) => s.input.addEventListener("input", onSliderInput));
+
+  // Actions: setpoint steps, impulse, reset
+  const actions = el("div", "biro-actions");
+  const spGroup = el("div", "biro-seg");
+  spGroup.append(el("span", "biro-seg-label", "Setpoint"));
+  const spButtons = [-10, 0, 10].map((deg) => {
+    const btn = el("button", "biro-seg-btn", `${deg > 0 ? "+" : deg < 0 ? "−" : ""}${Math.abs(deg)}°`);
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", String(deg === 0));
+    btn.addEventListener("click", () => setSetpoint(deg));
+    spGroup.append(btn);
+    return [btn, deg];
+  });
+  const bImpulse = el("button", "biro-btn is-accent", "Impulse");
+  bImpulse.type = "button";
+  bImpulse.title = "Beri sentakan gangguan pada batang (impuls +2.5 rad/s)";
+  bImpulse.addEventListener("click", () => sim.applyImpulse(2.5));
+  const bReset = el("button", "biro-btn", "Reset");
+  bReset.type = "button";
+  bReset.addEventListener("click", resetAll);
+  actions.append(spGroup, bImpulse, bReset);
+  panel.append(actions);
+
+  function setSetpoint(deg) {
+    sim.setSetpoint(deg);
+    spButtons.forEach(([btn, v]) => btn.setAttribute("aria-pressed", String(v === deg)));
+  }
+
+  /* ----- Readouts ----- */
+  const makeReadout = (label, cls) => {
+    const box = el("div", `biro-ro${cls ? ` ${cls}` : ""}`);
+    const val = el("strong", null, "—");
+    box.append(el("span", null, label), val);
+    return { box, val };
+  };
+  const roTheta = makeReadout("θ angle", "is-theta");
+  const roErr = makeReadout("Error e");
+  const roU = makeReadout("Output u");
+  const roF = makeReadout("F1 | F2");
+  const readouts = el("div", "biro-readouts");
+  readouts.append(roTheta.box, roErr.box, roU.box, roF.box);
+  panel.append(readouts);
+
+  /* ----- Response scope ----- */
+  const scopeWrap = el("div", "biro-scope");
+  const scopeCanvas = el("canvas");
+  scopeCanvas.setAttribute("role", "img");
+  scopeCanvas.setAttribute("aria-label", "Live graph of beam angle and setpoint");
+  const legend = el("div", "biro-scope-legend");
+  legend.innerHTML = '<span><i style="background:#2dd4bf"></i>θ angle</span><span><i style="background:#f5a524"></i>setpoint</span>';
+  scopeWrap.append(scopeCanvas, legend);
+  panel.append(scopeWrap);
+
+  root.append(stage, panel);
+  root.append(el("p", "biro-footnote", "Model fisika & hukum PID sama dengan GUI PySide6 + firmware ESP32 — plant 1-DOF tidak stabil, ESC 50 Hz, I-zone 6°."));
+
+  let scopeCtx = null;
+  let scopeSize = { w: 0, h: 0 };
+  const samples = [];
+  const WIN = 8;     // seconds shown on scope
+  const RANGE = 35;  // degrees ±
+  let lastSampleT = -1;
+
+  function pushSample(force) {
+    if (!force && sim.t - lastSampleT < 0.02) return;
+    lastSampleT = sim.t;
+    samples.push({ t: sim.t, th: sim.thetaDeg, sp: sim.sp });
+    const cutoff = sim.t - WIN - 0.5;
+    while (samples.length && samples[0].t < cutoff) samples.shift();
+  }
+
+  function resizeScope() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = scopeCanvas.clientWidth, h = scopeCanvas.clientHeight;
+    if (!w || !h) return;
+    scopeCanvas.width = Math.round(w * dpr);
+    scopeCanvas.height = Math.round(h * dpr);
+    scopeCtx = scopeCanvas.getContext("2d");
+    scopeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scopeSize = { w, h };
+    drawScope();
+  }
+  new ResizeObserver(resizeScope).observe(scopeCanvas);
+
+  function drawScope() {
+    if (!scopeCtx || !scopeSize.w) return;
+    const { w, h } = scopeSize;
+    const ctx = scopeCtx;
+    const x0 = 8, x1 = w - 8, y0 = 8, y1 = h - 10;
+    const yOf = (deg) => y0 + (1 - (deg + RANGE) / (2 * RANGE)) * (y1 - y0);
+    const tEnd = Math.max(sim.t, WIN);
+    const tStart = tEnd - WIN;
+    const xOf = (t) => x0 + ((t - tStart) / WIN) * (x1 - x0);
+
+    ctx.clearRect(0, 0, w, h);
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(255,255,255,0.07)";
+    for (const g of [-30, -15, 0, 15, 30]) {
+      const y = Math.round(yOf(g)) + 0.5;
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+    }
+    ctx.font = "9px 'JetBrains Mono', ui-monospace, monospace";
+    ctx.fillStyle = "rgba(255,255,255,0.32)";
+    ctx.textAlign = "left";
+    ctx.fillText("+30°", x0 + 4, yOf(30) + 11);
+    ctx.fillText("0°", x0 + 4, yOf(0) - 4);
+    ctx.fillText("−30°", x0 + 4, yOf(-30) - 4);
+
+    const path = (key, color, width, dash, glow) => {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.setLineDash(dash || []);
+      if (glow) { ctx.shadowColor = color; ctx.shadowBlur = 6; }
+      let started = false;
+      for (const s of samples) {
+        if (s.t < tStart) continue;
+        const x = xOf(s.t);
+        const y = yOf(Math.max(-RANGE, Math.min(RANGE, s[key])));
+        if (started) ctx.lineTo(x, y); else { ctx.moveTo(x, y); started = true; }
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+      ctx.setLineDash([]);
+    };
+    path("sp", "rgba(245,165,36,0.9)", 1.2, [4, 4], false);
+    path("th", "#2dd4bf", 1.6, null, true);
+  }
+
+  function updateReadouts() {
+    const th = sim.thetaDeg;
+    roTheta.val.textContent = `${fmt(th)}°`;
+    roErr.val.textContent = `${fmt(sim.sp - th)}°`;
+    roU.val.textContent = `${fmt(sim.u, 1)} %`;
+    roF.val.textContent = `${sim.F1.toFixed(2)} | ${sim.F2.toFixed(2)} N`;
+  }
+
+  function resetAll() {
+    sim.reset();
+    sim.setGains(gains.kp, gains.ki, gains.kd);
+    setSetpoint(0);
+    samples.length = 0;
+    lastSampleT = -1;
+    pushSample(true);
+    prop1 = prop2 = 0;
+    updateReadouts();
+    drawScope();
+    if (world) world.update(sim, prop1, prop2);
+  }
+
+  /* ----- Animation loop (runs only while the lab is on screen) ----- */
+  let visible = false;
+  let world = null;
+  let worldLoading = false;
+  let worldFailed = false;
+  let raf = 0;
+  let lastTs = 0;
+  let acc = 0;
+  let uiAcc = 0;
+  let prop1 = 0, prop2 = 0;
+
+  function startWorld() {
+    worldLoading = true;
+    mountBirotorScene(stage)
+      .then((w) => {
+        world = w;
+        loading.remove();
+        stage.classList.add("is-ready");
+        w.update(sim, prop1, prop2);
+      })
+      .catch((err) => {
+        console.error(err);
+        worldFailed = true;
+        loading.textContent = "3D preview unavailable";
+      });
+  }
+
+  function frame(ts) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    const now = ts || performance.now();
+    const elapsed = lastTs ? Math.min(0.1, (now - lastTs) / 1000) : 0.02;
+    lastTs = now;
+    acc += elapsed;
+    let steps = 0;
+    while (acc >= BIRO.dt && steps < 20) { sim.step(); acc -= BIRO.dt; steps++; }
+    if (steps) {
+      const dtg = steps * BIRO.dt;
+      prop1 = (prop1 + (900 + 260 * Math.max(0, sim.F1)) * dtg) % 360;
+      prop2 = (prop2 + (900 + 260 * Math.max(0, sim.F2)) * dtg) % 360;
+      pushSample(false);
+      if (world) world.update(sim, prop1, prop2);
+    }
+    uiAcc += elapsed;
+    if (uiAcc >= 0.08) {
+      uiAcc = 0;
+      updateReadouts();
+      drawScope();
+    }
+    if (world) world.render();
+    raf = requestAnimationFrame(frame);
+  }
+
+  const io = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible && !document.hidden) {
+      if (!world && !worldLoading && !worldFailed) startWorld();
+      if (!raf) { lastTs = 0; acc = 0; raf = requestAnimationFrame(frame); }
+    } else if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+  }, { rootMargin: "200px 0px", threshold: 0.01 });
+  io.observe(root);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && visible && !raf) {
+      lastTs = 0;
+      acc = 0;
+      raf = requestAnimationFrame(frame);
+    }
+  }, { passive: true });
+
+  // Initial state
+  const initial = presets.find((p) => p.name === defaultName) || presets[0];
+  applyPreset(initial);
+  setSetpoint(0);
+  pushSample(true);
+  updateReadouts();
+  resizeScope();
+  return root;
 }
 
 /* ---------- Projects ---------- */
@@ -552,12 +1306,13 @@ function projectVisual(p) {
   return frame;
 }
 
-function renderProjects(projects) {
+function renderProjects(projects, birotorPresets) {
   const list = document.getElementById("projects-list");
   const others = document.getElementById("other-projects");
 
   projects.filter((p) => p.featured).forEach((p, i) => {
-    const row = el("article", "project reveal");
+    const interactive = p.interactive === "birotor";
+    const row = el("article", `project reveal${interactive ? " project-interactive" : ""}`);
 
     const info = el("div", "project-info");
     info.append(
@@ -566,12 +1321,23 @@ function renderProjects(projects) {
       el("p", "project-context", p.context),
       el("p", "meta", p.date)
     );
+    if (interactive && p.highlights && p.highlights.length) {
+      const hl = el("div", "project-highlights");
+      p.highlights.forEach((h) => {
+        const item = el("div", "project-highlight");
+        item.append(el("span", null, h.label), el("strong", null, h.value));
+        hl.append(item);
+      });
+      info.append(hl);
+    }
     const ul = el("ul", "project-points");
     p.points.forEach((pt) => ul.append(el("li", null, pt)));
     info.append(ul, el("h5", null, "Technologies applied"), tagList(p.tags));
+    const links = projectLinks(p.links);
+    if (links) info.append(links);
 
     const visual = el("div", "project-visual");
-    visual.append(projectVisual(p));
+    visual.append(interactive ? createBirotorLab(birotorPresets) : projectVisual(p));
 
     row.append(info, visual);
     list.append(row);
@@ -688,26 +1454,43 @@ function heroSettled(container) {
   });
 }
 
+function deferHeroModel(container) {
+  if (!container) return;
+  const start = () => {
+    if (!container.classList.contains("is-ready") && !container.classList.contains("is-failed")) {
+      mountHeroModel(container);
+    }
+  };
+  // Let the page paint and become interactive before importing WebGL modules
+  // and decoding the 2.5 MB hero asset.
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(start, { timeout: 1200 });
+  } else {
+    window.setTimeout(start, 350);
+  }
+}
+
 async function init() {
   const boot = setupLoader();
   boot.step(8);
   setupCursor();
   document.getElementById("year").textContent = new Date().getFullYear();
   const heroModel = document.getElementById("hero-model");
-  if (heroModel) mountHeroModel(heroModel);
   setupLightbox();
 
-  const fonts = document.fonts.ready.then(() => boot.step(35));
-  const hero = heroSettled(heroModel).then(() => boot.step(92));
+  const fonts = document.fonts.ready
+    .then(() => boot.step(35))
+    .catch(() => {});
   try {
     boot.step(18);
-    const [profile, projects, experience] = await Promise.all([
+    const [profile, projects, experience, birotorPresets] = await Promise.all([
       loadJSON("data/profile.json"),
       loadJSON("data/projects.json"),
       loadJSON("data/experience.json"),
+      loadJSON("data/birotor-presets.json").catch(() => null),
     ]);
     renderProfile(profile, projects.length);
-    renderProjects(projects);
+    renderProjects(projects, birotorPresets);
     renderExperience(experience);
     boot.step(60);
   } catch (err) {
@@ -715,10 +1498,13 @@ async function init() {
     document.getElementById("hero-name").textContent =
       "Gagal memuat data. Jalankan lewat local server (mis. Live Server).";
   }
-  // Never hold the page longer than 6 s for a slow 3D model
-  await Promise.race([Promise.all([fonts, hero]), new Promise((r) => setTimeout(r, 6000))]);
+  // Fonts are decorative here; do not hold the boot screen for a slow font
+  // request or any WebGL/model work.
+  await Promise.race([fonts, new Promise((r) => setTimeout(r, 450))]);
+  boot.step(92);
   await boot.finish();
   setupReveal();
+  deferHeroModel(heroModel);
 }
 
 init();

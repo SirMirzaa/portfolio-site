@@ -1,23 +1,50 @@
 [
   {
-    "id": "buck-converter-pid",
-    "title": "Buck Converter with Closed-Loop PID Control",
-    "context": "Academic Project, Power Electronics (Team of 4)",
-    "date": "Sep 2026",
+    "id": "balancing-birotor",
+    "title": "Balancing Birotor",
+    "context": "Academic Project, Praktikum Sistem Kontrol Dasar (PSKD) — Kelompok 1",
+    "date": "Nov 2026",
     "featured": true,
-    "tags": ["MATLAB/Simulink", "PID Control", "Power Electronics"],
+    "interactive": "birotor",
+    "tags": ["ESP32", "MPU6050", "PID Control", "C++", "Python", "PySide6", "Processing 3D"],
     "highlights": [
-      { "label": "Steady-state error", "value": "0.062 V → 0.007 V" },
-      { "label": "Overshoot", "value": "0.58%" },
-      { "label": "Settling time", "value": "2 ms" }
+      { "label": "Plant", "value": "Unstable 1-DOF, k = −0.05 N·m/rad" },
+      { "label": "Gain terpilih", "value": "Kp 3.0 · Ki 2.0 · Kd 1.0" },
+      { "label": "Control loop", "value": "500 Hz · I-zone 6° · F-max 15 %" }
     ],
     "points": [
-      "Designed and simulated a 24 V to 12 V, 72 W, 20 kHz buck converter in MATLAB/Simulink, including inductor and capacitor sizing for continuous conduction mode.",
-      "Tuned a PID voltage controller across six parameter sets, reducing steady-state error from 0.062 V (open-loop) to 0.007 V, with 0.58% overshoot and 2 ms settling time.",
-      "Verified output regulation across 20–28 V input and 1–4 Ω load, and recovery within 1.5 ms from a 2 Ω to 1 Ω load disturbance."
+      "Built a 1-DOF balancing birotor — two brushless motors on a 54 cm seesaw beam with ±33° travel — and identified the plant from measurements: J = 0.0140 kg·m², b = 0.033 N·m·s/rad, unstable stiffness k = −0.05 N·m/rad, thrust F(u) = 0.1241·u − 0.316 N, motor lag τ = 0.16 s and ≈ 60 ms delay.",
+      "Wrote ESP32 firmware with a 500 Hz PID loop, MPU6050 complementary filter (DLPF 21 Hz), 6° I-zone, anti-windup, 40 %/s throttle slew, soft-start and failsafe — holding setpoints and recovering from shocks with Kp 3.0 / Ki 2.0 / Kd 1.0.",
+      "Built a PySide6 ground-station GUI and a Processing 3D telemetry viewer with live plots, transient metrics (overshoot, rise/settling time, steady-state error), dependent PID tuning (Kp, Ti, Td → Ki, Kd), saved presets and automated test scenarios.",
+      "Validated the model against hardware recordings: simulated steady-state angle std 0.58° vs 0.55–0.98° on the rig, and 4.0° vs 4.9° overshoot on a +10° step."
     ],
     "image": "",
     "links": {}
+  },
+  {
+    "id": "boost-converter-pid",
+    "title": "Boost Converter with Digital PID + Anti-Windup",
+    "context": "Power Electronics PBL + IoT Lab, TRIK UGM (Team of 4)",
+    "date": "2026",
+    "featured": true,
+    "tags": ["RP2040", "ESP32-C3", "MATLAB/Simulink", "Digital PID", "Anti-Windup", "KiCad", "300 kHz"],
+    "highlights": [
+      { "label": "Simulation", "value": "24 → 48 V · 72 W" },
+      { "label": "Hardware", "value": "12 → 24 V · 300 kHz" },
+      { "label": "PID response", "value": "0.37% OS · 7.88 ms" }
+    ],
+    "points": [
+      "Designed and simulated the PBL-B boost converter in MATLAB/Simulink: 24 V to 48 V, 72 W, 20 kHz switching, 680 µH inductor and 220 µF output capacitor, tested across 20–28 V input and 16–64 Ω loads.",
+      "Tuned a digital PID voltage controller with conditional anti-windup. The initial PID set (Kp 0.0014, Ki 6.1, Kd 6.6×10⁻⁶) reached 47.92 V steady state with 0.37% overshoot, 7.88 ms settling time and 0.20 Vpp ripple in the 24 V → 48 V simulation.",
+      "Developed the hardware path as a reverse-engineered MT3608 replacement: RP2040 control at 10 kHz, 300 kHz PWM, 22 µH CD54 inductor, IR2113S gate driver, STP65NF06 MOSFET, MBR2045CT Schottky and INA226 current monitoring.",
+      "Added soft-start, over-voltage, under-voltage, over-current, feedback-loss and watchdog protection, with UART telemetry from the RP2040 to an ESP32-C3 OLED/Wi-Fi dashboard."
+    ],
+    "image": "",
+    "media": [
+      { "type": "image", "label": "PID tuning", "src": "assets/images/boost/tuning-pid.png" },
+      { "type": "image", "label": "All tests", "src": "assets/images/boost/tuning-all.png" }
+    ],
+    "links": { "github": "https://github.com/SirMirzaa/Boost-Converter-PID-Digital-Anti-Windup" }
   },
   {
     "id": "digital-wattmeter",

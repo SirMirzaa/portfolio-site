@@ -1,0 +1,10 @@
+{
+  "default": "default",
+  "source": "Balancing-Birotor-main/data/pid_preset.json (PID dependen: Ki = Kp / Ti, Kd = Kp * Td)",
+  "presets": [
+    { "name": "preset5", "kp": 2.18, "ti": 2.25, "td": 0.311 },
+    { "name": "default", "kp": 3.0, "ti": 1.5, "td": 0.3333 },
+    { "name": "ngawurTapibgs!!!", "kp": 2.03, "ti": 1.23, "td": 0.62 },
+    { "name": "PRESET2", "kp": 2.12, "ti": 1.82, "td": 0.359 }
+  ]
+}

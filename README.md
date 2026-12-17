@@ -12,6 +12,7 @@ data/
   profile.json      name, summary, education, skills, contact
   projects.json     projects
   experience.json   organizations & roles
+  birotor-presets.json  Kp/Ti/Td PID presets for the Balancing Birotor lab
 assets/images/      project photos
 ```
 
