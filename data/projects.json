@@ -41,8 +41,8 @@
     ],
     "image": "",
     "media": [
-      { "type": "image", "label": "PID tuning", "src": "assets/images/boost/tuning-pid.png" },
-      { "type": "image", "label": "All tests", "src": "assets/images/boost/tuning-all.png" }
+      { "type": "image", "label": "PCB layout", "src": "assets/images/boost/boost-pcb.png", "fit": "contain" },
+      { "type": "image", "label": "Schematic", "src": "assets/images/boost/boost-schematic.png", "fit": "contain" }
     ],
     "links": { "github": "https://github.com/SirMirzaa/Boost-Converter-PID-Digital-Anti-Windup" }
   },
