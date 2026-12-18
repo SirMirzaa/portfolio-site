@@ -1187,7 +1187,7 @@ function createBirotorLab(presetsData) {
   panel.append(scopeWrap);
 
   root.append(stage, panel);
-  root.append(el("p", "biro-footnote", "Physics model and PID law match the PySide6 GUI + ESP32 firmware — unstable 1-DOF plant, 50 Hz ESC, 6° I-zone."));
+  root.append(el("p", "biro-footnote", "Physics model and PID law match the PySide6 GUI + ESP32 firmware: unstable 1-DOF plant, 50 Hz ESC, 6° I-zone."));
 
   let scopeCtx = null;
   let scopeSize = { w: 0, h: 0 };
@@ -1552,7 +1552,8 @@ function renderExperience(items) {
     } else {
       identity.append(heading);
     }
-    head.append(identity, el("span", "meta", x.period));
+    head.append(identity);
+    if (x.period) head.append(el("span", "meta", x.period));
     entry.append(head, el("p", "timeline-role", x.role));
     const ul = el("ul");
     x.points.forEach((pt) => ul.append(el("li", null, pt)));

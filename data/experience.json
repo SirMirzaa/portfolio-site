@@ -5,7 +5,7 @@
     "url": "https://www.linkedin.com/company/povvaf-pekan-olahraga-vokasi-vocational-art-festival/",
     "role": "Equipment Division",
     "location": "Yogyakarta, Indonesia",
-    "period": "Aug – Sep 2026",
+    "period": "Aug - Sep 2026",
     "points": [
       "Managed the event inventory, making sure every piece of equipment was ready, in place, and accounted for throughout the event.",
       "Built the entrance gate and the symbolic props used on stage.",
@@ -42,7 +42,7 @@
     "url": "https://sv.ugm.ac.id/2015/02/12/micro-club-komunitas-mahasiswa-diploma-teknik-elektro-pecinta-robot/",
     "role": "President",
     "location": "Yogyakarta, Indonesia",
-    "period": "2025 – Present",
+    "period": "2025 - Present",
     "points": [
       "Supported robotics projects through electronic system integration: hardware assembly, wiring, and troubleshooting.",
       "Collaborated with team members to ensure proper functionality and performance of robotic systems."
@@ -55,6 +55,26 @@
     "period": "Nov 2025",
     "points": [
       "Participated in a UAV development training program, contributing to electronic system integration and team-based aircraft development."
+    ],
+    "photos": [
+      "assets/images/gamaforce/1.jpg",
+      "assets/images/gamaforce/2.jpg",
+      "assets/images/gamaforce/3.jpg",
+      "assets/images/gamaforce/4.jpg"
+    ]
+  },
+  {
+    "organization": "Basketball Team",
+    "role": "Player",
+    "location": "Yogyakarta, Indonesia",
+    "period": "",
+    "points": [
+      "Played basketball regularly, building teamwork, discipline, and quick decision-making through training and games."
+    ],
+    "photos": [
+      "assets/images/basketball/1.jpg",
+      "assets/images/basketball/2.jpg",
+      "assets/images/basketball/3.jpg"
     ]
   },
   {
