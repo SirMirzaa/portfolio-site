@@ -1533,7 +1533,7 @@ function renderExperience(items) {
     const head = el("div", "timeline-head");
     const identity = el("div", "timeline-identity");
     if (x.logo) {
-      const frame = el("span", "timeline-logo-frame");
+      const frame = el("span", `timeline-logo-frame${x.logoStyle ? ` is-${x.logoStyle}` : ""}`);
       const logo = el("img", "timeline-logo");
       logo.src = x.logo;
       logo.alt = `${x.organization} logo`;

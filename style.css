@@ -607,6 +607,32 @@ img { display: block; max-width: 100%; }
   transform: scale(1.03);
   filter: drop-shadow(0 0 1px rgba(235,255,240,0.85)) drop-shadow(0 1px 3px rgba(0,0,0,0.30));
 }
+/* Plain soft-frosted tile for dark navy marks that would vanish on green weave */
+.timeline-logo-frame.is-plain {
+  border-color: rgba(230,242,234,0.28);
+  background:
+    radial-gradient(circle at 28% 22%, rgba(255,255,255,0.34), transparent 62%),
+    linear-gradient(145deg, rgba(210,224,215,0.70) 0%, rgba(168,188,176,0.56) 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.46),
+    inset 0 -6px 12px rgba(0,0,0,0.12),
+    0 4px 12px rgba(0,0,0,0.24);
+}
+.timeline-logo-frame.is-plain::before,
+.timeline-logo-frame.is-plain::after { display: none; }
+.timeline-logo-frame.is-plain .timeline-logo {
+  filter: drop-shadow(0 1px 1px rgba(0,0,0,0.16));
+}
+.timeline-entry:hover .timeline-logo-frame.is-plain {
+  border-color: rgba(238,248,241,0.40);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.52),
+    inset 0 -6px 12px rgba(0,0,0,0.12),
+    0 6px 14px rgba(0,0,0,0.28);
+}
+.timeline-entry:hover .timeline-logo-frame.is-plain .timeline-logo {
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.18));
+}
 .timeline-org-link { color: inherit; transition: color .25s; }
 .timeline-org-link:hover { color: var(--accent); }
 .timeline-entry h3 { font-family: var(--font-display); font-size: 1.4rem; font-weight: 700; }
