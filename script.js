@@ -64,7 +64,27 @@ function renderProfile(p, projectCount) {
   const edu = document.getElementById("education-list");
   p.education.forEach((e) => {
     const card = el("div", "edu-card glass reveal");
-    card.append(el("h4", null, e.school), el("p", null, e.degree));
+    const head = el("div", "edu-head");
+    if (e.logo) {
+      const frame = el("span", "edu-logo-frame");
+      const img = el("img", "edu-logo");
+      img.src = e.logo;
+      img.alt = `${e.school} logo`;
+      img.loading = "lazy";
+      frame.append(img);
+      head.append(frame);
+    }
+    const title = el("h4", null, e.school);
+    if (e.url) {
+      const a = el("a", null, e.school);
+      a.href = e.url;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.setAttribute("aria-label", `${e.school} website (opens in a new tab)`);
+      title.replaceChildren(a);
+    }
+    head.append(title);
+    card.append(head, el("p", null, e.degree));
     if (e.gpa) {
       const gpa = el("p");
       gpa.append("GPA ", el("span", "gpa", e.gpa));

@@ -19,6 +19,8 @@
   "education": [
     {
       "school": "Gadjah Mada University",
+      "logo": "assets/images/logos/ugm.png",
+      "url": "https://ugm.ac.id/id/",
       "degree": "Bachelor of Applied Science, Instrumentation and Control Engineering Technology",
       "gpa": "3.78/4.00",
       "location": "Yogyakarta, Indonesia",
@@ -26,6 +28,8 @@
     },
     {
       "school": "State Senior High School 11 Yogyakarta",
+      "logo": "assets/images/logos/sma11.png",
+      "url": "https://sma11jogja.sch.id/",
       "degree": "Major in Natural Science",
       "location": "Yogyakarta, Indonesia",
       "period": "2022 - 2025"
