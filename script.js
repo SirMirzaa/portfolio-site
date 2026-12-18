@@ -1533,7 +1533,7 @@ function renderExperience(items) {
     const head = el("div", "timeline-head");
     const identity = el("div", "timeline-identity");
     if (x.logo) {
-      const frame = el("span", `timeline-logo-frame${x.logoStyle ? ` is-${x.logoStyle}` : ""}`);
+      const frame = el("span", "timeline-logo-frame");
       const logo = el("img", "timeline-logo");
       logo.src = x.logo;
       logo.alt = `${x.organization} logo`;
@@ -1576,6 +1576,35 @@ function renderExperience(items) {
       entry.append(strip);
     }
     list.append(entry);
+  });
+}
+
+/* ---------- Certificates ---------- */
+function renderCertificates(items) {
+  const list = document.getElementById("certificates-list");
+  items.forEach((c) => {
+    const card = el("a", "cert-card glass reveal");
+    card.href = c.pdf;
+    card.target = "_blank";
+    card.rel = "noopener noreferrer";
+    card.setAttribute("aria-label", `${c.title}, open PDF certificate`);
+
+    const preview = el("div", "cert-preview");
+    const img = el("img");
+    img.src = c.image;
+    img.alt = `${c.title} preview`;
+    img.loading = "lazy";
+    preview.append(img);
+
+    const body = el("div", "cert-body");
+    body.append(
+      el("h4", null, c.title),
+      el("p", "cert-meta", `${c.issuer} · ${c.date}`),
+      el("p", "cert-summary", c.summary),
+      el("span", "cert-open", "View certificate (PDF)")
+    );
+    card.append(preview, body);
+    list.append(card);
   });
 }
 
@@ -1686,15 +1715,17 @@ async function init() {
     .catch(() => {});
   try {
     boot.step(18);
-    const [profile, projects, experience, birotorPresets] = await Promise.all([
+    const [profile, projects, experience, certificates, birotorPresets] = await Promise.all([
       loadJSON("data/profile.json"),
       loadJSON("data/projects.json"),
       loadJSON("data/experience.json"),
+      loadJSON("data/certificates.json"),
       loadJSON("data/birotor-presets.json").catch(() => null),
     ]);
     renderProfile(profile, projects.length);
     renderProjects(projects, birotorPresets);
     renderExperience(experience);
+    renderCertificates(certificates);
     boot.step(60);
   } catch (err) {
     console.error(err);
