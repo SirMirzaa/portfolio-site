@@ -2,14 +2,14 @@
   {
     "id": "balancing-birotor",
     "title": "Balancing Birotor",
-    "context": "Academic Project, Praktikum Sistem Kontrol Dasar (PSKD) — Kelompok 1",
+    "context": "Academic Project, Basic Control Systems Practicum (PSKD) — Group 1",
     "date": "Nov 2026",
     "featured": true,
     "interactive": "birotor",
     "tags": ["ESP32", "MPU6050", "PID Control", "C++", "Python", "PySide6", "Processing 3D"],
     "highlights": [
       { "label": "Plant", "value": "Unstable 1-DOF, k = −0.05 N·m/rad" },
-      { "label": "Gain terpilih", "value": "Kp 3.0 · Ki 2.0 · Kd 1.0" },
+      { "label": "Selected gains", "value": "Kp 3.0 · Ki 2.0 · Kd 1.0" },
       { "label": "Control loop", "value": "500 Hz · I-zone 6° · F-max 15 %" }
     ],
     "points": [
@@ -43,9 +43,15 @@
     "media": [
       {
         "type": "pcb3d",
-        "label": "PCB 3D",
+        "label": "Boost 3D",
         "boards": [
-          { "name": "Boost", "src": "assets/models/boost/boost.glb", "flipX": true },
+          { "name": "Boost", "src": "assets/models/boost/boost.glb", "flipX": true }
+        ]
+      },
+      {
+        "type": "pcb3d",
+        "label": "IoT 3D",
+        "boards": [
           { "name": "IoT", "src": "assets/models/boost/iot.glb" }
         ]
       },

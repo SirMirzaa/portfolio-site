@@ -499,13 +499,25 @@ function mountSTL(frame, src) {
   return () => { disposed = true; stop(); };
 }
 
-// Interactive pair of real KiCad 3D boards (GLB) for the Boost project.
+// Interactive single-board KiCad 3D viewer (GLB): one GLB per tab keeps WebGL smooth.
 function mountPCBViewer(frame, boards) {
   let disposed = false;
   let stop = () => {};
   const status = el("div", "viewer-status", "Loading PCB 3D…");
   frame.append(status);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const boardNames = boards.map((b) => b.name).join(" + ");
+  const statusHint = boards.length === 1
+    ? `Drag to rotate · ${boards[0].name} PCB 3D`
+    : `Drag to rotate · ${boardNames} PCBs`;
+
+  const disposeObject = (model) => model.traverse((o) => {
+    if (o.geometry) o.geometry.dispose();
+    if (o.material) {
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
+    }
+  });
 
   loadBoardThree()
     .then(async ([THREE, { GLTFLoader }, { RoomEnvironment }, { OrbitControls }]) => {
@@ -517,13 +529,17 @@ function mountPCBViewer(frame, boards) {
       return { THREE, RoomEnvironment, OrbitControls, loaded };
     })
     .then(({ THREE, RoomEnvironment, OrbitControls, loaded }) => {
-      if (disposed) return;
+      if (disposed) {
+        loaded.forEach((b) => disposeObject(b.model));
+        return;
+      }
+      const single = loaded.length === 1;
       const renderer = new THREE.WebGLRenderer({
         antialias: window.devicePixelRatio <= 1.5,
         alpha: true,
         powerPreference: "high-performance",
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, single ? 1.5 : 1.75));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       frame.append(renderer.domElement);
@@ -547,7 +563,7 @@ function mountPCBViewer(frame, boards) {
 
       const root = new THREE.Group();
       scene.add(root);
-      const scale = 1.85;
+      const scale = single ? 1.95 : 1.85;
       const gap = 0.14;
       const prepared = loaded.map((b) => {
         const model = b.model;
@@ -565,10 +581,11 @@ function mountPCBViewer(frame, boards) {
         holder.position.x = (i - (prepared.length - 1) / 2) * (scale + gap);
         root.add(holder);
       });
-      root.rotation.y = 0.08;
+      root.rotation.y = single ? -0.12 : 0.08;
 
       const camera = new THREE.PerspectiveCamera(32, 4 / 3, 0.1, 100);
-      camera.position.set(0, 2.9, 5.2);
+      if (single) camera.position.set(0, 2.35, 4.55);
+      else camera.position.set(0, 2.9, 5.2);
       camera.lookAt(0, 0, 0);
 
       const controls = new OrbitControls(camera, renderer.domElement);
@@ -580,10 +597,10 @@ function mountPCBViewer(frame, boards) {
       controls.minPolarAngle = Math.PI * 0.14;
       controls.maxPolarAngle = Math.PI * 0.86;
       controls.autoRotate = !reduceMotion;
-      controls.autoRotateSpeed = 0.85;
+      controls.autoRotateSpeed = single ? 1.0 : 0.85;
       controls.update();
       renderer.domElement.style.touchAction = "pan-y";
-      renderer.domElement.setAttribute("aria-label", "Interactive 3D Boost and IoT PCBs. Drag to rotate.");
+      renderer.domElement.setAttribute("aria-label", `Interactive 3D ${single ? `${boards[0].name} PCB` : `${boardNames} PCBs`}. Drag to rotate.`);
 
       const resize = () => {
         const { clientWidth: w, clientHeight: h } = frame;
@@ -612,7 +629,7 @@ function mountPCBViewer(frame, boards) {
       io.observe(frame);
       tick();
 
-      status.textContent = "Drag to rotate · Boost + IoT PCBs";
+      status.textContent = statusHint;
       status.classList.add("is-hint");
 
       stop = () => {
@@ -620,13 +637,7 @@ function mountPCBViewer(frame, boards) {
         ro.disconnect();
         io.disconnect();
         controls.dispose();
-        root.traverse((o) => {
-          if (o.geometry) o.geometry.dispose();
-          if (o.material) {
-            const mats = Array.isArray(o.material) ? o.material : [o.material];
-            mats.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
-          }
-        });
+        disposeObject(root);
         envRT.dispose();
         renderer.dispose();
       };
@@ -1033,10 +1044,10 @@ function createBirotorLab(presetsData) {
 
   /* ----- Stage (3D) ----- */
   const stage = el("div", "visual-frame is-3d biro-stage");
-  const loading = el("div", "biro-loading", "Memuat model 3D…");
+  const loading = el("div", "biro-loading", "Loading 3D model…");
   const hud = el("div", "biro-hud");
   hud.innerHTML = "<i></i><span>Live sim · 200 Hz</span>";
-  const hint = el("div", "biro-hint", "Drag untuk memutar 3D");
+  const hint = el("div", "biro-hint", "Drag to rotate 3D");
   stage.append(loading, hud, hint);
 
   /* ----- Control panel ----- */
@@ -1137,7 +1148,7 @@ function createBirotorLab(presetsData) {
   });
   const bImpulse = el("button", "biro-btn is-accent", "Impulse");
   bImpulse.type = "button";
-  bImpulse.title = "Beri sentakan gangguan pada batang (impuls +2.5 rad/s)";
+  bImpulse.title = "Apply a disturbance impulse to the beam (+2.5 rad/s)";
   bImpulse.addEventListener("click", () => sim.applyImpulse(2.5));
   const bReset = el("button", "biro-btn", "Reset");
   bReset.type = "button";
@@ -1176,7 +1187,7 @@ function createBirotorLab(presetsData) {
   panel.append(scopeWrap);
 
   root.append(stage, panel);
-  root.append(el("p", "biro-footnote", "Model fisika & hukum PID sama dengan GUI PySide6 + firmware ESP32 — plant 1-DOF tidak stabil, ESC 50 Hz, I-zone 6°."));
+  root.append(el("p", "biro-footnote", "Physics model and PID law match the PySide6 GUI + ESP32 firmware — unstable 1-DOF plant, 50 Hz ESC, 6° I-zone."));
 
   let scopeCtx = null;
   let scopeSize = { w: 0, h: 0 };
@@ -1677,7 +1688,7 @@ async function init() {
   } catch (err) {
     console.error(err);
     document.getElementById("hero-name").textContent =
-      "Gagal memuat data. Jalankan lewat local server (mis. Live Server).";
+      "Failed to load data. Run the site through a local server (e.g. Live Server).";
   }
   // Fonts are decorative here; do not hold the boot screen for a slow font
   // request or any WebGL/model work.
