@@ -231,6 +231,7 @@ img { display: block; max-width: 100%; }
 .edu-logo-frame {
   width: 58px; height: 58px; flex: 0 0 58px;
   display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
 }
 .edu-logo {
   display: block; width: auto; height: auto;
@@ -574,6 +575,7 @@ img { display: block; max-width: 100%; }
 .timeline-logo-frame {
   width: 82px; height: 66px; flex: 0 0 82px;
   display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
 }
 .timeline-logo {
   display: block; width: auto; height: auto;
