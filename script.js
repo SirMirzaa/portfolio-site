@@ -239,6 +239,57 @@ const loadBirotorThree = () => Promise.all([
   loadThreeCore(),
   import("three/addons/controls/OrbitControls.js"),
 ]);
+const loadBoardThree = () => Promise.all([
+  loadThreeCore(),
+  import("three/addons/loaders/GLTFLoader.js"),
+  import("three/addons/environments/RoomEnvironment.js"),
+  import("three/addons/controls/OrbitControls.js"),
+]);
+
+// KiCad's GLB leaves metalness unset (glTF default = fully metallic), which washes
+// everything out. Make parts matte, keep pins metallic, and make the soldermask solid green.
+function tuneKiCadMaterials(model) {
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+      const { r, g, b } = m.color;
+      const isSoldermask = m.transparent && m.opacity < 0.86 && g > r && g > b;
+      // FR4 board body (KiCad default tan); coplanar with the mask, so tint it to match
+      const isBoardBody = !m.transparent && (
+        (Math.abs(r - 0.42) < 0.05 && Math.abs(g - 0.40) < 0.06 && Math.abs(b - 0.32) < 0.06) ||
+        (Math.abs(r - 0.08) < 0.02 && Math.abs(g - 0.20) < 0.04 && Math.abs(b - 0.14) < 0.03)
+      );
+      if (isBoardBody) {
+        m.color.setHex(0x0b4026);
+        m.metalness = 0.05;
+        m.roughness = 0.5;
+        return;
+      }
+      const isGold = (r > 0.6 && g > 0.4 && g < 0.6 && b < 0.3) ||
+        (r > 0.65 && g > 0.45 && b < 0.35);
+      const isSilver = r > 0.6 && r < 0.95 && Math.abs(r - g) < 0.05 && Math.abs(g - b) < 0.2 && m.opacity === 1;
+      if (isSoldermask) {
+        m.transparent = false;
+        m.opacity = 1;
+        m.color.setHex(0x0e5330);
+        m.metalness = 0.05;
+        m.roughness = 0.4;
+        m.polygonOffset = true; // draw just in front of the board body (no z-fighting)
+        m.polygonOffsetFactor = -1;
+        m.polygonOffsetUnits = -1;
+      } else if (isGold) {
+        m.metalness = 0.85;
+        m.roughness = 0.32;
+      } else if (isSilver) {
+        m.metalness = 0.8;
+        m.roughness = 0.35;
+      } else {
+        m.metalness = 0.05;
+        m.roughness = 0.55;
+      }
+    });
+  });
+}
 
 // Hero: a floating PCB model (GLB exported from KiCad) that sways and follows the cursor
 function mountHeroModel(container) {
@@ -250,41 +301,7 @@ function mountHeroModel(container) {
       new GLTFLoader().loadAsync(src).then((gltf) => ({ THREE, RoomEnvironment, model: gltf.scene }))
     )
     .then(({ THREE, RoomEnvironment, model }) => {
-      // KiCad's GLB leaves metalness unset (glTF default = fully metallic), which washes
-      // everything out. Make parts matte, keep pins metallic, and make the soldermask solid green.
-      model.traverse((o) => {
-        if (!o.isMesh) return;
-        (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
-          const { r, g, b } = m.color;
-          const isSoldermask = m.transparent && m.opacity < 0.86 && g > r && g > b;
-          // FR4 board body (KiCad default tan); coplanar with the mask, so tint it to match
-          const isBoardBody = !m.transparent && Math.abs(r - 0.42) < 0.03 && Math.abs(g - 0.45) < 0.03 && Math.abs(b - 0.29) < 0.03;
-          if (isBoardBody) {
-            m.color.setHex(0x0c4a2c);
-            m.metalness = 0.05;
-            m.roughness = 0.5;
-            return;
-          }
-          const isGold = r > 0.6 && g > 0.4 && g < 0.6 && b < 0.3;
-          const isSilver = r > 0.6 && r < 0.95 && Math.abs(r - g) < 0.05 && Math.abs(g - b) < 0.2 && m.opacity === 1;
-          if (isSoldermask) {
-            m.transparent = false;
-            m.opacity = 1;
-            m.color.setHex(0x0f5a36);
-            m.metalness = 0.05;
-            m.roughness = 0.4;
-            m.polygonOffset = true; // draw just in front of the board body (no z-fighting)
-            m.polygonOffsetFactor = -1;
-            m.polygonOffsetUnits = -1;
-          } else if (isGold || isSilver) {
-            m.metalness = 0.9;
-            m.roughness = 0.3;
-          } else {
-            m.metalness = 0.05;
-            m.roughness = 0.55;
-          }
-        });
-      });
+      tuneKiCadMaterials(model);
 
       // Center the board and scale its longest side to 2 units
       const box = new THREE.Box3().setFromObject(model);
@@ -482,7 +499,7 @@ function mountSTL(frame, src) {
   return () => { disposed = true; stop(); };
 }
 
-// Interactive pair of textured PCB slabs (top + bottom renders) for the Boost project.
+// Interactive pair of real KiCad 3D boards (GLB) for the Boost project.
 function mountPCBViewer(frame, boards) {
   let disposed = false;
   let stop = () => {};
@@ -490,109 +507,80 @@ function mountPCBViewer(frame, boards) {
   frame.append(status);
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  loadBirotorThree()
-    .then(async ([THREE, { OrbitControls }]) => {
-      const loader = new THREE.TextureLoader();
-      const tex = (src) => loader.loadAsync(src).then((t) => {
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = 4;
-        return t;
-      });
-      const built = await Promise.all(boards.map(async (b) => ({
+  loadBoardThree()
+    .then(async ([THREE, { GLTFLoader }, { RoomEnvironment }, { OrbitControls }]) => {
+      const loader = new GLTFLoader();
+      const loaded = await Promise.all(boards.map(async (b) => ({
         ...b,
-        topTex: await tex(b.top),
-        bottomTex: await tex(b.bottom),
+        model: (await loader.loadAsync(b.src)).scene,
       })));
-      return { THREE, OrbitControls, built };
+      return { THREE, RoomEnvironment, OrbitControls, loaded };
     })
-    .then(({ THREE, OrbitControls, built }) => {
-      if (disposed) {
-        built.forEach((b) => { b.topTex.dispose(); b.bottomTex.dispose(); });
-        return;
-      }
+    .then(({ THREE, RoomEnvironment, OrbitControls, loaded }) => {
+      if (disposed) return;
+      const renderer = new THREE.WebGLRenderer({
+        antialias: window.devicePixelRatio <= 1.5,
+        alpha: true,
+        powerPreference: "high-performance",
+      });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.75));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      frame.append(renderer.domElement);
 
       const scene = new THREE.Scene();
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+      scene.environment = envRT.texture;
+      scene.environmentIntensity = 0.82;
+      pmrem.dispose();
+
+      const key = new THREE.DirectionalLight(0xffffff, 1.35);
+      key.position.set(2, 4, 3);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0x78cf6e, 1.25);
+      rim.position.set(-3, 1, -2);
+      scene.add(rim);
+      const fill = new THREE.DirectionalLight(0xffffff, 0.45);
+      fill.position.set(0, -2, 3);
+      scene.add(fill);
+
       const root = new THREE.Group();
       scene.add(root);
-
-      const B = 1.12; // board height in scene units
-      const GAP = 0.28;
-      const thickness = 0.055;
-      const edgeMat = new THREE.MeshStandardMaterial({ color: 0x0b321c, roughness: 0.62, metalness: 0.18 });
-      const edgeGeoThickness = new THREE.BoxGeometry(1, 1, 1);
-
-      const widths = built.map((b) => {
-        const parts = [b.topTex.image, b.bottomTex.image].filter(Boolean);
-        const aspect = parts.reduce((sum, im) => sum + im.width / im.height, 0) / Math.max(1, parts.length);
-        return B * aspect;
+      const scale = 1.85;
+      const gap = 0.14;
+      const prepared = loaded.map((b) => {
+        const model = b.model;
+        tuneKiCadMaterials(model);
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        model.position.sub(box.getCenter(new THREE.Vector3()));
+        const holder = new THREE.Group();
+        holder.add(model);
+        holder.scale.setScalar(scale / Math.max(size.x, size.y, size.z));
+        if (b.flipX) holder.rotation.x = Math.PI; // Boost KiCad PCB is stored bottom-up
+        return holder;
       });
-      const totalW = widths.reduce((a, b) => a + b, 0) + GAP * (built.length - 1);
-      let cursorX = -totalW / 2;
-
-      built.forEach((b, i) => {
-        const w = widths[i];
-        const board = new THREE.Group();
-        board.position.x = cursorX + w / 2;
-        cursorX += w + GAP;
-
-        const faceGeo = new THREE.PlaneGeometry(w, B);
-        const topMat = new THREE.MeshBasicMaterial({
-          map: b.topTex, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide,
-        });
-        const bottomMat = new THREE.MeshBasicMaterial({
-          map: b.bottomTex, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide,
-        });
-        const topFace = new THREE.Mesh(faceGeo, topMat);
-        topFace.position.z = thickness / 2 + 0.001;
-        const bottomFace = new THREE.Mesh(faceGeo, bottomMat);
-        bottomFace.rotation.y = Math.PI;
-        bottomFace.position.z = -(thickness / 2 + 0.001);
-        board.add(topFace, bottomFace);
-
-        // Thin green substrate edges; hidden behind transparent cutouts.
-        const edge = (sx, sy, x, y) => {
-          const m = new THREE.Mesh(edgeGeoThickness, edgeMat);
-          m.scale.set(sx, sy, thickness);
-          m.position.set(x, y, 0);
-          board.add(m);
-        };
-        edge(w, 0.014, 0, B / 2);
-        edge(w, 0.014, 0, -B / 2);
-        edge(0.014, B, -w / 2, 0);
-        edge(0.014, B, w / 2, 0);
-
-        root.add(board);
+      prepared.forEach((holder, i) => {
+        holder.position.x = (i - (prepared.length - 1) / 2) * (scale + gap);
+        root.add(holder);
       });
+      root.rotation.y = 0.08;
 
-      root.rotation.x = -0.12;
-      root.rotation.y = 0.18;
-
-      scene.add(new THREE.HemisphereLight(0xffffff, 0x071009, 1.2));
-      const key = new THREE.DirectionalLight(0xffffff, 1.7);
-      key.position.set(2, 3, 4);
-      scene.add(key);
-      const rim = new THREE.DirectionalLight(0x78cf6e, 1.1);
-      rim.position.set(-3, -1, 2);
-      scene.add(rim);
-
-      const camera = new THREE.PerspectiveCamera(34, 4 / 3, 0.1, 100);
-      camera.position.set(0, 0.55, 4.7);
-
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      frame.append(renderer.domElement);
+      const camera = new THREE.PerspectiveCamera(32, 4 / 3, 0.1, 100);
+      camera.position.set(0, 2.9, 5.2);
+      camera.lookAt(0, 0, 0);
 
       const controls = new OrbitControls(camera, renderer.domElement);
       controls.target.set(0, 0, 0);
       controls.enableDamping = true;
-      controls.enableZoom = false;
+      controls.enableZoom = false; // keep the mouse wheel for page scrolling
       controls.enablePan = false;
-      controls.rotateSpeed = 0.75;
-      controls.minPolarAngle = Math.PI * 0.16;
-      controls.maxPolarAngle = Math.PI * 0.84;
+      controls.rotateSpeed = 0.8;
+      controls.minPolarAngle = Math.PI * 0.14;
+      controls.maxPolarAngle = Math.PI * 0.86;
       controls.autoRotate = !reduceMotion;
-      controls.autoRotateSpeed = 0.9;
+      controls.autoRotateSpeed = 0.85;
       controls.update();
       renderer.domElement.style.touchAction = "pan-y";
       renderer.domElement.setAttribute("aria-label", "Interactive 3D Boost and IoT PCBs. Drag to rotate.");
@@ -639,8 +627,7 @@ function mountPCBViewer(frame, boards) {
             mats.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
           }
         });
-        edgeGeoThickness.dispose();
-        edgeMat.dispose();
+        envRT.dispose();
         renderer.dispose();
       };
     })
