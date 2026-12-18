@@ -1602,7 +1602,17 @@ function stepLightbox(delta) {
 function openLightbox(photos, index, title) {
   Object.assign(lightbox, { photos, index, title });
   showLightboxPhoto();
-  document.getElementById("lightbox").showModal();
+  const dlg = document.getElementById("lightbox");
+  const scrollX = window.scrollX;
+  const scrollY = window.scrollY;
+  const restoreScroll = () => {
+    if (window.scrollX !== scrollX || window.scrollY !== scrollY) window.scrollTo(scrollX, scrollY);
+  };
+  dlg.showModal();
+  // Focus the close button without letting the browser scroll the page behind it.
+  dlg.querySelector(".lightbox-close")?.focus({ preventScroll: true });
+  restoreScroll();
+  requestAnimationFrame(restoreScroll);
 }
 
 function setupLightbox() {
