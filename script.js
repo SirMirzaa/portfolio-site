@@ -482,6 +482,177 @@ function mountSTL(frame, src) {
   return () => { disposed = true; stop(); };
 }
 
+// Interactive pair of textured PCB slabs (top + bottom renders) for the Boost project.
+function mountPCBViewer(frame, boards) {
+  let disposed = false;
+  let stop = () => {};
+  const status = el("div", "viewer-status", "Loading PCB 3D…");
+  frame.append(status);
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  loadBirotorThree()
+    .then(async ([THREE, { OrbitControls }]) => {
+      const loader = new THREE.TextureLoader();
+      const tex = (src) => loader.loadAsync(src).then((t) => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = 4;
+        return t;
+      });
+      const built = await Promise.all(boards.map(async (b) => ({
+        ...b,
+        topTex: await tex(b.top),
+        bottomTex: await tex(b.bottom),
+      })));
+      return { THREE, OrbitControls, built };
+    })
+    .then(({ THREE, OrbitControls, built }) => {
+      if (disposed) {
+        built.forEach((b) => { b.topTex.dispose(); b.bottomTex.dispose(); });
+        return;
+      }
+
+      const scene = new THREE.Scene();
+      const root = new THREE.Group();
+      scene.add(root);
+
+      const B = 1.12; // board height in scene units
+      const GAP = 0.28;
+      const thickness = 0.055;
+      const edgeMat = new THREE.MeshStandardMaterial({ color: 0x0b321c, roughness: 0.62, metalness: 0.18 });
+      const edgeGeoThickness = new THREE.BoxGeometry(1, 1, 1);
+
+      const widths = built.map((b) => {
+        const parts = [b.topTex.image, b.bottomTex.image].filter(Boolean);
+        const aspect = parts.reduce((sum, im) => sum + im.width / im.height, 0) / Math.max(1, parts.length);
+        return B * aspect;
+      });
+      const totalW = widths.reduce((a, b) => a + b, 0) + GAP * (built.length - 1);
+      let cursorX = -totalW / 2;
+
+      built.forEach((b, i) => {
+        const w = widths[i];
+        const board = new THREE.Group();
+        board.position.x = cursorX + w / 2;
+        cursorX += w + GAP;
+
+        const faceGeo = new THREE.PlaneGeometry(w, B);
+        const topMat = new THREE.MeshBasicMaterial({
+          map: b.topTex, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide,
+        });
+        const bottomMat = new THREE.MeshBasicMaterial({
+          map: b.bottomTex, transparent: true, alphaTest: 0.04, side: THREE.DoubleSide,
+        });
+        const topFace = new THREE.Mesh(faceGeo, topMat);
+        topFace.position.z = thickness / 2 + 0.001;
+        const bottomFace = new THREE.Mesh(faceGeo, bottomMat);
+        bottomFace.rotation.y = Math.PI;
+        bottomFace.position.z = -(thickness / 2 + 0.001);
+        board.add(topFace, bottomFace);
+
+        // Thin green substrate edges; hidden behind transparent cutouts.
+        const edge = (sx, sy, x, y) => {
+          const m = new THREE.Mesh(edgeGeoThickness, edgeMat);
+          m.scale.set(sx, sy, thickness);
+          m.position.set(x, y, 0);
+          board.add(m);
+        };
+        edge(w, 0.014, 0, B / 2);
+        edge(w, 0.014, 0, -B / 2);
+        edge(0.014, B, -w / 2, 0);
+        edge(0.014, B, w / 2, 0);
+
+        root.add(board);
+      });
+
+      root.rotation.x = -0.12;
+      root.rotation.y = 0.18;
+
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x071009, 1.2));
+      const key = new THREE.DirectionalLight(0xffffff, 1.7);
+      key.position.set(2, 3, 4);
+      scene.add(key);
+      const rim = new THREE.DirectionalLight(0x78cf6e, 1.1);
+      rim.position.set(-3, -1, 2);
+      scene.add(rim);
+
+      const camera = new THREE.PerspectiveCamera(34, 4 / 3, 0.1, 100);
+      camera.position.set(0, 0.55, 4.7);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.outputColorSpace = THREE.SRGBColorSpace;
+      frame.append(renderer.domElement);
+
+      const controls = new OrbitControls(camera, renderer.domElement);
+      controls.target.set(0, 0, 0);
+      controls.enableDamping = true;
+      controls.enableZoom = false;
+      controls.enablePan = false;
+      controls.rotateSpeed = 0.75;
+      controls.minPolarAngle = Math.PI * 0.16;
+      controls.maxPolarAngle = Math.PI * 0.84;
+      controls.autoRotate = !reduceMotion;
+      controls.autoRotateSpeed = 0.9;
+      controls.update();
+      renderer.domElement.style.touchAction = "pan-y";
+      renderer.domElement.setAttribute("aria-label", "Interactive 3D Boost and IoT PCBs. Drag to rotate.");
+
+      const resize = () => {
+        const { clientWidth: w, clientHeight: h } = frame;
+        if (!w || !h) return;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+      };
+      const ro = new ResizeObserver(resize);
+      ro.observe(frame);
+      resize();
+
+      let visible = true;
+      let raf = 0;
+      const tick = () => {
+        raf = 0;
+        if (!visible || disposed) return;
+        controls.update();
+        renderer.render(scene, camera);
+        raf = requestAnimationFrame(tick);
+      };
+      const io = new IntersectionObserver(([e]) => {
+        visible = e.isIntersecting;
+        if (visible && !raf) tick();
+      });
+      io.observe(frame);
+      tick();
+
+      status.textContent = "Drag to rotate · Boost + IoT PCBs";
+      status.classList.add("is-hint");
+
+      stop = () => {
+        cancelAnimationFrame(raf);
+        ro.disconnect();
+        io.disconnect();
+        controls.dispose();
+        root.traverse((o) => {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) {
+            const mats = Array.isArray(o.material) ? o.material : [o.material];
+            mats.forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
+          }
+        });
+        edgeGeoThickness.dispose();
+        edgeMat.dispose();
+        renderer.dispose();
+      };
+    })
+    .catch((err) => {
+      console.error(err);
+      if (disposed) return;
+      status.textContent = "3D preview unavailable.";
+    });
+
+  return () => { disposed = true; stop(); };
+}
+
 /* ---------- Balancing Birotor interactive lab ---------- */
 // Plant + PID law ported from Balancing-Birotor-main/app/sim_backend.py, which
 // matches the ESP32 firmware (esp32_pid). Sliders and presets use the gains from
@@ -1208,7 +1379,7 @@ function mediaVisual(p) {
   const show = (m, btn) => {
     if (cleanup) { cleanup(); cleanup = null; }
     frame.replaceChildren();
-    frame.classList.toggle("is-3d", m.type === "stl");
+    frame.classList.toggle("is-3d", m.type === "stl" || m.type === "pcb3d");
     // Portrait media sits whole on a grid backdrop instead of being cropped
     frame.classList.toggle("is-video", m.type === "video" || m.fit === "contain");
     tabs.querySelectorAll(".media-tab").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
@@ -1217,7 +1388,9 @@ function mediaVisual(p) {
       dl.hidden = m.type !== "stl";
       if (m.type === "stl" && m.src) dl.href = m.src;
     }
-    if (m.type === "stl" && m.parts) {
+    if (m.type === "pcb3d") {
+      cleanup = mountPCBViewer(frame, m.boards);
+    } else if (m.type === "stl" && m.parts) {
       // Several parts in one tab: chips inside the frame switch between them
       const chips = el("div", "part-chips");
       const showPart = (part, chip) => {

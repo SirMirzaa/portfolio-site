@@ -41,8 +41,31 @@
     ],
     "image": "",
     "media": [
-      { "type": "image", "label": "PCB layout", "src": "assets/images/boost/boost-pcb.png", "fit": "contain" },
-      { "type": "image", "label": "Schematic", "src": "assets/images/boost/boost-schematic.jpg", "fit": "contain" }
+      {
+        "type": "pcb3d",
+        "label": "PCB 3D",
+        "boards": [
+          {
+            "name": "Boost",
+            "top": "assets/images/boost/3d/pcb-boost-top.png",
+            "bottom": "assets/images/boost/3d/pcb-boost-bottom.png"
+          },
+          {
+            "name": "IoT",
+            "top": "assets/images/boost/3d/pcb-iot-top.png",
+            "bottom": "assets/images/boost/3d/pcb-iot-bottom.png"
+          }
+        ]
+      },
+      { "type": "image", "label": "Boost top", "src": "assets/images/boost/3d/pcb-boost-top.png", "fit": "contain" },
+      { "type": "image", "label": "Boost bottom", "src": "assets/images/boost/3d/pcb-boost-bottom.png", "fit": "contain" },
+      { "type": "image", "label": "IoT top", "src": "assets/images/boost/3d/pcb-iot-top.png", "fit": "contain" },
+      { "type": "image", "label": "IoT bottom", "src": "assets/images/boost/3d/pcb-iot-bottom.png", "fit": "contain" },
+      { "type": "image", "label": "Boost layout", "src": "assets/images/boost/PCB BOOST.png", "fit": "contain" },
+      { "type": "image", "label": "IoT layout", "src": "assets/images/boost/PCB IOT.png", "fit": "contain" },
+      { "type": "image", "label": "Panel layout", "src": "assets/images/boost/boost-pcb.png", "fit": "contain" },
+      { "type": "image", "label": "Schematic", "src": "assets/images/boost/boost-schematic.jpg", "fit": "contain" },
+      { "type": "image", "label": "IoT schematic", "src": "assets/images/boost/IOT SCHEMA.png", "fit": "contain" }
     ],
     "links": { "github": "https://github.com/SirMirzaa/Boost-Converter-PID-Digital-Anti-Windup" }
   },
