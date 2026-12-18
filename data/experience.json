@@ -1,7 +1,7 @@
 [
   {
     "organization": "POVVAF 2026, Sekolah Vokasi UGM",
-    "logo": "assets/images/LOGO POVVAF.png",
+    "logo": "assets/images/logos/povvaf.png",
     "url": "https://www.linkedin.com/company/povvaf-pekan-olahraga-vokasi-vocational-art-festival/",
     "role": "Equipment Division",
     "location": "Yogyakarta, Indonesia",
@@ -20,7 +20,7 @@
   },
   {
     "organization": "Kulinarea, GIK UGM",
-    "logo": "assets/images/LOGO KULINAREA.png",
+    "logo": "assets/images/logos/kulinarea.png",
     "url": "https://kulinarea.id/",
     "role": "Volunteer, Ticketing Team",
     "location": "Yogyakarta, Indonesia",
@@ -38,7 +38,7 @@
   },
   {
     "organization": "Micro Club UGM",
-    "logo": "assets/images/LOGO MICROCLUB.png",
+    "logo": "assets/images/logos/microclub.png",
     "url": "https://sv.ugm.ac.id/2015/02/12/micro-club-komunitas-mahasiswa-diploma-teknik-elektro-pecinta-robot/",
     "role": "President",
     "location": "Yogyakarta, Indonesia",
