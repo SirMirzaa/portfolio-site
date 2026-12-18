@@ -18,7 +18,17 @@
       "Built a PySide6 ground-station GUI and a Processing 3D telemetry viewer with live plots, transient metrics (overshoot, rise/settling time, steady-state error), dependent PID tuning (Kp, Ti, Td → Ki, Kd), saved presets and automated test scenarios.",
       "Validated the model against hardware recordings: simulated steady-state angle std 0.58° vs 0.55 to 0.98° on the rig, and 4.0° vs 4.9° overshoot on a +10° step."
     ],
-    "image": "",
+    "image": "assets/images/birotor/paper-p6-3.jpg",
+    "media": [
+      { "type": "image", "label": "Physical rig", "src": "assets/images/birotor/paper-p6-3.jpg", "fit": "contain" },
+      { "type": "image", "label": "CAD design", "src": "assets/images/birotor/paper-p2-1.jpg", "fit": "contain" },
+      { "type": "image", "label": "Electronics", "src": "assets/images/birotor/paper-p2-2.jpg", "fit": "contain" },
+      { "type": "image", "label": "Control scheme", "src": "assets/images/birotor/paper-p3-1.jpg", "fit": "contain" },
+      { "type": "image", "label": "GUI telemetry", "src": "assets/images/birotor/paper-p8-1.jpg", "fit": "contain" },
+      { "type": "image", "label": "Step response", "src": "assets/images/birotor/paper-p5-1.jpg", "fit": "contain" },
+      { "type": "image", "label": "Steady state", "src": "assets/images/birotor/paper-p7-2.jpg", "fit": "contain" },
+      { "type": "image", "label": "PID comparison", "src": "assets/images/birotor/paper-p7-1.jpg", "fit": "contain" }
+    ],
     "links": {}
   },
   {
@@ -72,7 +82,7 @@
     "title": "FPGA Stopwatch & 8×8 Dot Matrix Display",
     "context": "Digital Engineering Lab Project",
     "date": "Apr – May 2026",
-    "featured": false,
+    "featured": true,
     "tags": ["Verilog", "Quartus Prime", "FPGA", "DE0-Nano", "7-segment", "Dot Matrix"],
     "highlights": [
       { "label": "Clock", "value": "50 MHz" },
@@ -84,6 +94,12 @@
       "Synthesized and tested on Altera DE0-Nano FPGA (Cyclone IV EP4CE22F17C6N) using Quartus Prime Lite."
     ],
     "image": "",
+    "media": [
+      { "type": "video", "label": "Stopwatch demo", "src": "assets/videos/FPGA/STOPWATCH.MOV" },
+      { "type": "video", "label": "ASCII scroll", "src": "assets/videos/FPGA/runningASCII.MOV" },
+      { "type": "video", "label": "Text display", "src": "assets/videos/FPGA/runningText-2.MOV" },
+      { "type": "video", "label": "Smiley pattern", "src": "assets/videos/FPGA/smilee.MOV" }
+    ],
     "links": {
       "Drive": "https://drive.google.com/drive/folders/1q6ZJy5h7Ni76kciybMpmEZvHsp8TaM1g"
     }
