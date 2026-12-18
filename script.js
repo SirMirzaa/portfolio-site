@@ -1360,7 +1360,26 @@ function renderExperience(items) {
     const entry = el("div", "timeline-entry reveal");
     entry.append(el("span", "timeline-dot"));
     const head = el("div", "timeline-head");
-    head.append(el("h3", null, x.organization), el("span", "meta", x.period));
+    const identity = el("div", "timeline-identity");
+    if (x.logo) {
+      const logo = el("img", "timeline-logo");
+      logo.src = x.logo;
+      logo.alt = `${x.organization} logo`;
+      logo.loading = "lazy";
+      identity.append(logo);
+    }
+    const heading = el("h3", null, x.organization);
+    if (x.url) {
+      const link = el("a", "timeline-org-link");
+      link.href = x.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.append(heading);
+      identity.append(link);
+    } else {
+      identity.append(heading);
+    }
+    head.append(identity, el("span", "meta", x.period));
     entry.append(head, el("p", "timeline-role", x.role));
     const ul = el("ul");
     x.points.forEach((pt) => ul.append(el("li", null, pt)));

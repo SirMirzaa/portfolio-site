@@ -11,7 +11,7 @@ script.js           loads JSON and renders sections
 data/
   profile.json      name, summary, education, skills, contact
   projects.json     projects
-  experience.json   organizations & roles
+  experience.json   organizations, roles & logos
   birotor-presets.json  Kp/Ti/Td PID presets for the Balancing Birotor lab
 assets/images/      project photos
 ```
