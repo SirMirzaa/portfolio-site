@@ -1184,7 +1184,7 @@ function createBirotorLab(presetsData) {
   /* ----- Readouts ----- */
   const makeReadout = (label, cls) => {
     const box = el("div", `biro-ro${cls ? ` ${cls}` : ""}`);
-    const val = el("strong", null, "—");
+    const val = el("strong", null, "");
     box.append(el("span", null, label), val);
     return { box, val };
   };

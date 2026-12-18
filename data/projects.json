@@ -68,22 +68,25 @@
     "links": { "github": "https://github.com/SirMirzaa/Boost-Converter-PID-Digital-Anti-Windup" }
   },
   {
-    "id": "digital-wattmeter",
-    "title": "Digital Wattmeter",
-    "context": "Micro Club UGM",
-    "date": "2026",
-    "featured": true,
-    "tags": ["ESP32-C3", "C++", "KiCad", "CNC Milling", "INA219"],
+    "id": "fpga-stopwatch-dotmatrix",
+    "title": "FPGA Stopwatch & 8×8 Dot Matrix Display",
+    "context": "Digital Engineering Lab Project",
+    "date": "Apr – May 2026",
+    "featured": false,
+    "tags": ["Verilog", "Quartus Prime", "FPGA", "DE0-Nano", "7-segment", "Dot Matrix"],
     "highlights": [
-      { "label": "Competition", "value": "Energy Treasure, IARC XII" }
+      { "label": "Clock", "value": "50 MHz" },
+      { "label": "Display", "value": "4-digit 7-seg, 8×8 LED matrix" }
     ],
     "points": [
-      "Built a wattmeter for a robot energy-efficiency competition (Energy Treasure, IARC XII) that measures voltage, current, power, and cumulative energy (mWh) using an INA219 sensor and an ESP32-C3.",
-      "Developed non-blocking C++ firmware (Arduino framework) with automatic run start and finish detection from current baseline or an external trigger from the robot controller, and a score display on an SSD1306 OLED with push-button navigation.",
-      "Designed the PCB in KiCad with a MINI560 buck regulator, JST-XH connectors, and a buzzer driver, and fabricated it in-house using CNC milling."
+      "Designed a 4-digit stopwatch with start, stop, and reset controls using hierarchical Verilog modules: clock dividers (1 Hz, 50 Hz, 200 Hz), BCD counters with ripple carry, BCD-to-7-segment decoders, and a time-multiplexed 7-segment display driver.",
+      "Built an 8×8 LED dot matrix driver with row scanning (1 kHz), a pattern generator for static and scrolling text, and a font ROM for character rendering.",
+      "Synthesized and tested on Altera DE0-Nano FPGA (Cyclone IV EP4CE22F17C6N) using Quartus Prime Lite."
     ],
     "image": "",
-    "links": {}
+    "links": {
+      "Drive": "https://drive.google.com/drive/folders/1q6ZJy5h7Ni76kciybMpmEZvHsp8TaM1g"
+    }
   },
   {
     "id": "gimbal-stabilizer",
