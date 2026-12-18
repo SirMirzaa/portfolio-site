@@ -1362,11 +1362,13 @@ function renderExperience(items) {
     const head = el("div", "timeline-head");
     const identity = el("div", "timeline-identity");
     if (x.logo) {
+      const frame = el("span", "timeline-logo-frame");
       const logo = el("img", "timeline-logo");
       logo.src = x.logo;
       logo.alt = `${x.organization} logo`;
       logo.loading = "lazy";
-      identity.append(logo);
+      frame.append(logo);
+      identity.append(frame);
     }
     const heading = el("h3", null, x.organization);
     if (x.url) {
