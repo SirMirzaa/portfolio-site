@@ -93,7 +93,7 @@
       "Built an 8×8 LED dot matrix driver with row scanning (1 kHz), a pattern generator for static and scrolling text, and a font ROM for character rendering.",
       "Synthesized and tested on Altera DE0-Nano FPGA (Cyclone IV EP4CE22F17C6N) using Quartus Prime Lite."
     ],
-    "image": "assets/images/fpga/stopwatch-board.jpg",
+    "image": "assets/images/fpga/fpga-board-landscape.jpg",
     "media": [
       { "type": "video", "label": "Stopwatch demo", "src": "assets/videos/FPGA/STOPWATCH.MOV" },
       { "type": "video", "label": "ASCII scroll", "src": "assets/videos/FPGA/runningASCII.MOV" },
