@@ -93,12 +93,12 @@
       "Built an 8×8 LED dot matrix driver with row scanning (1 kHz), a pattern generator for static and scrolling text, and a font ROM for character rendering.",
       "Synthesized and tested on Altera DE0-Nano FPGA (Cyclone IV EP4CE22F17C6N) using Quartus Prime Lite."
     ],
-    "image": "assets/images/fpga/fpga-board-landscape.jpg",
+    "image": "assets/images/fpga/fpga-board-v2.jpg",
     "media": [
-      { "type": "video", "label": "Stopwatch demo", "src": "assets/videos/FPGA/stopwatch.mp4" },
-      { "type": "video", "label": "ASCII scroll", "src": "assets/videos/FPGA/ascii-scroll.mp4" },
-      { "type": "video", "label": "Text display", "src": "assets/videos/FPGA/text-display.mp4" },
-      { "type": "video", "label": "Smiley pattern", "src": "assets/videos/FPGA/smiley.mp4" }
+      { "type": "video", "label": "Stopwatch demo", "src": "assets/videos/FPGA/fpga-stopwatch.mp4" },
+      { "type": "video", "label": "ASCII scroll", "src": "assets/videos/FPGA/fpga-ascii-scroll.mp4" },
+      { "type": "video", "label": "Text display", "src": "assets/videos/FPGA/fpga-text-display.mp4" },
+      { "type": "video", "label": "Smiley pattern", "src": "assets/videos/FPGA/fpga-smiley.mp4" }
     ],
     "links": {
       "Drive": "https://drive.google.com/drive/folders/1q6ZJy5h7Ni76kciybMpmEZvHsp8TaM1g"
