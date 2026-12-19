@@ -1573,7 +1573,7 @@ function renderExperience(items) {
     const identity = el("div", "timeline-identity");
     if (x.logo) {
       const frame = el("span", "timeline-logo-frame");
-      const logo = el("img", "timeline-logo");
+      const logo = el("img", "timeline-logo" + (x.logo.includes("-light") ? " is-light" : ""));
       logo.src = x.logo;
       logo.alt = `${x.organization} logo`;
       logo.loading = "lazy";
