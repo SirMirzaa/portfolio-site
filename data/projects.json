@@ -1,4 +1,4 @@
-[
+﻿[
   {
     "id": "balancing-birotor",
     "title": "Balancing Birotor",
@@ -250,6 +250,12 @@
         "type": "image",
         "label": "MLPPS V1 tracking",
         "src": "assets/images/birotor/paper-p8-1.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "FOTBAR",
+        "src": "assets/images/birotor/FOTBAR.jpeg",
         "fit": "contain"
       }
     ],

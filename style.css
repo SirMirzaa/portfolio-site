@@ -211,6 +211,71 @@ img { display: block; max-width: 100%; }
   content: ""; position: absolute; inset: 10%; z-index: -1;
   background: var(--accent); filter: blur(80px); opacity: 0.15;
 }
+
+/* Mac-style postcard for about photo */
+.about-photo:has(.mac-postcard) {
+  aspect-ratio: auto;
+  border: 1px solid rgba(161,220,219,0.16);
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.55);
+  background: #080f0b;
+}
+.about-photo:has(.mac-postcard)::before,
+.about-photo:has(.mac-postcard)::after { display: none; }
+.about-photo:has(.mac-postcard) .mac-img {
+  width: 100%; height: auto; max-height: 380px;
+  object-fit: contain; object-position: center;
+  filter: none; border-radius: 8px; display: block;
+}
+.mac-postcard {
+  display: flex; flex-direction: column;
+  background: #080f0b; border-radius: 14px; overflow: hidden;
+}
+.mac-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 10px 14px;
+  background: #0c1610; border-bottom: 1px solid rgba(161,220,219,0.1);
+}
+.mac-traffic { display: flex; gap: 7px; }
+.mac-dot { width: 11px; height: 11px; border-radius: 50%; display: block; }
+.mac-dot-red { background: #ff5f57; }
+.mac-dot-yellow { background: #febc2e; }
+.mac-dot-green { background: #28c840; }
+.mac-title {
+  font-family: var(--mono); font-size: 0.85rem;
+  color: rgba(227,236,223,0.55); text-align: center; flex: 1;
+  letter-spacing: 0.3px;
+}
+.mac-nav { display: flex; align-items: center; gap: 10px; }
+.mac-arrow {
+  width: 26px; height: 26px; border-radius: 8px;
+  border: 1px solid rgba(161,220,219,0.2);
+  background: rgba(161,220,219,0.08);
+  color: #a1dcdb; font-size: 16px; line-height: 1;
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+  transition: background .2s, border-color .2s;
+}
+.mac-arrow:hover { background: rgba(161,220,219,0.18); border-color: rgba(161,220,219,0.5); }
+.mac-arrow:focus-visible { outline: 2px solid #a1dcdb; outline-offset: 2px; }
+.mac-counter {
+  font-family: var(--mono); font-size: 0.8rem;
+  color: rgba(227,236,223,0.6); min-width: 28px; text-align: center;
+}
+.mac-stage {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  background: #050b07; padding: 14px;
+}
+.mac-dots {
+  display: flex; justify-content: center; gap: 8px;
+  padding: 12px 0 14px; background: #0c1610;
+}
+.mac-dot-pc {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(161,220,219,0.25); display: block;
+  transition: background .25s, transform .25s;
+}
+.mac-dot-pc.is-active { background: #a1dcdb; transform: scale(1.15); }
+
 .about-summary { font-size: clamp(1.05rem, 1.6vw, 1.3rem); color: var(--text-2); line-height: 1.75; }
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
 .stat-box { padding: 1.5rem 1rem; text-align: center; }
@@ -761,6 +826,13 @@ img { display: block; max-width: 100%; }
 .timeline-photo:hover { border-color: rgba(45,212,191,0.5); transform: translateY(-3px); }
 .timeline-photo:hover img { filter: none; transform: scale(1.05); }
 .timeline-photo:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.timeline-photo.is-video { position: relative; }
+.timeline-photo video { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
+.timeline-play {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.6);
+  background: rgba(6,13,9,0.25); pointer-events: none;
+}
 
 /* ---------- Certificates ---------- */
 .cert-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.25rem; }

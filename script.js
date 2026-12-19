@@ -45,83 +45,61 @@ function renderProfile(p, projectCount) {
 
   if (p.photo) {
     const fig = document.getElementById("about-photo");
-    const img = el("img");
-    img.src = p.photo;
-    img.alt = p.name;
-    img.loading = "lazy";
-    fig.append(img);
 
-    // iOS-style about photo swipe with dark doomsday theme
-    const aboutImages = [
-      "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.14.jpeg",
-      "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.15.jpeg",
+    // Mac-style postcard with dark doomsday theme
+    const postcardImages = [
+      "assets/images/ME.jpg",
       "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.22 (1).jpeg",
-      "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (1).jpeg",
       "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (2).jpeg"
     ];
-    let aboutIdx = 0;
+    let pcIdx = 0;
 
-    const aboutPrev = el("button", "about-prev");
-    aboutPrev.innerHTML = "‹";
-    aboutPrev.ariaLabel = "Previous photo";
-    const aboutNext = el("button", "about-next");
-    aboutNext.innerHTML = "›";
-    aboutNext.ariaLabel = "Next photo";
+    const card = el("div", "mac-postcard");
 
-    // card container styling
-    fig.style.position = "relative";
-    fig.style.isolation = "isolate";
-    fig.style.background = "#060d09";
-    fig.style.borderRadius = "16px";
-    fig.style.boxShadow = "0 10px 30px rgba(0,0,0,0.5)";
-    fig.style.padding = "12px";
-    fig.style.minHeight = "200px";
-    fig.style.display = "flex";
-    fig.style.flexDirection = "column";
-    fig.style.alignItems = "center";
-    fig.style.justifyContent = "center";
+    // Top bar: traffic lights, title, nav arrows + counter
+    const topbar = el("div", "mac-topbar");
+    const traffic = el("div", "mac-traffic");
+    ["red", "yellow", "green"].forEach((c) => {
+      traffic.append(el("span", "mac-dot mac-dot-" + c));
+    });
+    const title = el("span", "mac-title", "mirza-log");
+    const nav = el("div", "mac-nav");
+    const prev = el("button", "mac-arrow", "‹");
+    prev.ariaLabel = "Previous photo";
+    const counter = el("span", "mac-counter", "1/3");
+    const next = el("button", "mac-arrow", "›");
+    next.ariaLabel = "Next photo";
+    nav.append(prev, counter, next);
+    topbar.append(traffic, title, nav);
 
-    const navStyle = `
-      .about-prev, .about-next {
-        position: absolute;
-        bottom: 8px;
-        width: 32px;
-        height: 32px;
-        border-radius: 16px;
-        background: rgba(161,220,219,0.15);
-        border: 1px solid rgba(161,220,219,0.4);
-        color: #a1dcdb;
-        font-size: 18px;
-        cursor: pointer;
-        z-index: 20;
-        transition: background .2s, border-color .2s;
-        backdrop-filter: blur(4px);
-      }
-      .about-prev { left: 8px; }
-      .about-next { right: 8px; }
-      .about-prev:hover, .about-next:hover {
-        background: rgba(161,220,219,0.25);
-        border-color: #a1dcdb;
-      }
-      .about-prev:focus-visible, .about-next:focus-visible {
-        outline: 2px solid #a1dcdb;
-        outline-offset: 2px;
-      }
-    `;
-    const styleEl = document.createElement('style');
-    styleEl.textContent = navStyle;
-    document.head.append(styleEl);
+    // Stage
+    const stage = el("div", "mac-stage");
+    const img = el("img", "mac-img");
+    img.src = postcardImages[0];
+    img.alt = p.name;
+    img.loading = "lazy";
+    stage.append(img);
 
-    aboutPrev.onclick = () => {
-      aboutIdx = (aboutIdx - 1 + aboutImages.length) % aboutImages.length;
-      img.src = aboutImages[aboutIdx];
-    };
-    aboutNext.onclick = () => {
-      aboutIdx = (aboutIdx + 1) % aboutImages.length;
-      img.src = aboutImages[aboutIdx];
+    // Bottom pagination dots
+    const dots = el("div", "mac-dots");
+    const dotEls = postcardImages.map((_, i) => {
+      const d = el("span", "mac-dot-pc" + (i === 0 ? " is-active" : ""));
+      dots.append(d);
+      return d;
+    });
+
+    const update = (i) => {
+      pcIdx = (i + postcardImages.length) % postcardImages.length;
+      img.src = postcardImages[pcIdx];
+      counter.textContent = (pcIdx + 1) + "/" + postcardImages.length;
+      dotEls.forEach((d, j) => d.classList.toggle("is-active", j === pcIdx));
     };
 
-    fig.append(aboutPrev, aboutNext);
+    prev.onclick = () => update(pcIdx - 1);
+    next.onclick = () => update(pcIdx + 1);
+
+    card.append(topbar, stage, dots);
+    fig.append(card);
     fig.hidden = false;
   }
 
@@ -1919,14 +1897,25 @@ function renderExperience(items) {
     if (x.photos && x.photos.length) {
       const strip = el("div", "timeline-photos");
       x.photos.forEach((src, i) => {
-        const btn = el("button", "timeline-photo");
+        const isVideo = /\.(mp4|mov|webm)$/i.test(src);
+        const btn = el("button", "timeline-photo" + (isVideo ? " is-video" : ""));
         btn.type = "button";
-        btn.setAttribute("aria-label", `${x.organization}: photo ${i + 1} of ${x.photos.length}`);
-        const img = el("img");
-        img.src = src;
-        img.alt = "";
-        img.loading = "lazy";
-        btn.append(img);
+        btn.setAttribute("aria-label", `${x.organization}: ${isVideo ? "video" : "photo"} ${i + 1} of ${x.photos.length}`);
+        if (isVideo) {
+          const video = document.createElement("video");
+          video.src = src;
+          video.muted = true;
+          video.playsInline = true;
+          video.preload = "metadata";
+          btn.append(video);
+          btn.append(el("span", "timeline-play", "▶"));
+        } else {
+          const img = el("img");
+          img.src = src;
+          img.alt = "";
+          img.loading = "lazy";
+          btn.append(img);
+        }
         btn.addEventListener("click", () => openLightbox(x.photos, i, x.organization));
         strip.append(btn);
       });
@@ -1971,9 +1960,31 @@ const lightbox = { photos: [], index: 0, title: "" };
 function showLightboxPhoto() {
   const dlg = document.getElementById("lightbox");
   const { photos, index, title } = lightbox;
+  const src = photos[index];
+  const isVideo = /\.(mp4|mov|webm)$/i.test(src);
   const img = dlg.querySelector(".lightbox-img");
-  img.src = photos[index];
-  img.alt = `${title}: photo ${index + 1}`;
+  let video = dlg.querySelector(".lightbox-video");
+
+  if (isVideo) {
+    img.style.display = "none";
+    if (!video) {
+      video = document.createElement("video");
+      video.className = "lightbox-video";
+      video.controls = true;
+      video.autoplay = true;
+      video.playsInline = true;
+      dlg.insertBefore(video, dlg.querySelector(".lightbox-caption"));
+    }
+    video.style.display = "block";
+    video.src = src;
+    video.play().catch(() => {});
+  } else {
+    if (video) { video.style.display = "none"; video.pause(); video.removeAttribute("src"); }
+    img.style.display = "";
+    img.src = src;
+    img.alt = `${title}: photo ${index + 1}`;
+  }
+
   dlg.querySelector(".lightbox-caption").textContent = `${title} · ${index + 1} / ${photos.length}`;
   const multi = photos.length > 1;
   dlg.querySelector(".lightbox-prev").hidden = !multi;
