@@ -1381,6 +1381,249 @@ function createBirotorLab(presetsData) {
   return root;
 }
 
+/* ---------- Interactive Birotor wiring schematic ---------- */
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+function svgEl(tag, attrs, text) {
+  const node = document.createElementNS(SVG_NS, tag);
+  if (attrs) {
+    Object.entries(attrs).forEach(([k, v]) => {
+      if (v !== undefined && v !== null) node.setAttribute(k, String(v));
+    });
+  }
+  if (text !== undefined && text !== null) node.textContent = text;
+  return node;
+}
+
+function birotorSchematicIcon(key) {
+  const g = svgEl("g", { class: "sch-icon" });
+  const add = (tag, attrs) => g.append(svgEl(tag, attrs));
+  if (key === "esp32") {
+    add("rect", { x: -8, y: -8, width: 16, height: 16, rx: 2 });
+    add("rect", { x: -3.2, y: -3.2, width: 6.4, height: 6.4, rx: 1 });
+    [-5, 0, 5].forEach((v) => {
+      add("path", { d: `M${v} -11 V -8` });
+      add("path", { d: `M${v} 8 V 11` });
+      add("path", { d: `M-11 ${v} H -8` });
+      add("path", { d: `M8 ${v} H 11` });
+    });
+  } else if (key === "mpu") {
+    add("rect", { x: -10, y: -10, width: 20, height: 20, rx: 3 });
+    add("circle", { cx: 0, cy: 0, r: 4 });
+    add("path", { d: "M0 -14 V -10 M0 10 V 14 M-14 0 H -10 M10 0 H 14" });
+  } else if (key === "escL" || key === "escR") {
+    add("path", { d: "M2 -12 L-8 2 H-1 L-3 12 L8 -2 H1 Z" });
+  } else if (key === "motorL" || key === "motorR") {
+    add("circle", { cx: 0, cy: 0, r: 2.2 });
+    add("path", { d: "M0 0 C -4 -11 -15 -11 -13 -4 C -11 2 -3 2 0 0" });
+    add("path", { d: "M0 0 C 4 11 15 11 13 4 C 11 -2 3 -2 0 0" });
+  } else if (key === "limL" || key === "limR") {
+    add("path", { d: "M-11 7 H11" });
+    add("circle", { cx: -5, cy: 4, r: 1.8 });
+    add("path", { d: "M-5 4 L8 -8" });
+    add("circle", { cx: 8, cy: 6, r: 1.4 });
+  } else if (key === "gui") {
+    add("rect", { x: -11, y: -9, width: 22, height: 14, rx: 2 });
+    add("path", { d: "M-5 5 V9 M5 5 V9 M-9 9 H9" });
+    add("path", { d: "M-7 1 L-3 -3 L1 0 L6 -5" });
+  }
+  return g;
+}
+
+function buildBirotorSchematic() {
+  const signals = { i2c: "#a1dcdb", pwm: "#78cf6e", gpio: "#e8c468", serial: "#8fb3ff" };
+  const modules = [
+    {
+      key: "mpu", tag: "IMU SENSOR", name: "MPU6050", sub: "Gyro + accel",
+      x: 414, y: 22, w: 172, h: 76, signal: "i2c",
+      detail: "6-axis inertial sensor that measures beam tilt and angular rate. Its I2C readings feed the complementary filter and the PID loop inside the ESP32.",
+      meta: [["Bus", "I2C (SDA / SCL)"], ["Output", "Tilt angle + rate"]]
+    },
+    {
+      key: "esp32", tag: "CENTRAL CONTROLLER", name: "ESP32", sub: "Microcontroller",
+      x: 395, y: 190, w: 210, h: 102, signal: "pwm",
+      detail: "Runs the PID angle loop. Reads the MPU6050 over I2C, sends 50 Hz PWM to both ESCs, polls both limit switches and streams telemetry to the GUI over USB serial.",
+      meta: [["Links", "I2C · 2× PWM · 2× GPIO · UART"], ["Job", "PID loop + telemetry"]]
+    },
+    {
+      key: "escL", tag: "LEFT DRIVE", name: "ESC 30A", sub: "30 A driver",
+      x: 218, y: 206, w: 144, h: 78, signal: "pwm",
+      detail: "Electronic speed controller for the left rotor. Turns the low-current PWM command from the ESP32 into three-phase power for the left A2212 motor.",
+      meta: [["Input", "PWM from ESP32"], ["Output", "3-phase, 30 A"]]
+    },
+    {
+      key: "escR", tag: "RIGHT DRIVE", name: "ESC 30A", sub: "30 A driver",
+      x: 638, y: 206, w: 144, h: 78, signal: "pwm",
+      detail: "Electronic speed controller for the right rotor. Turns the low-current PWM command from the ESP32 into three-phase power for the right A2212 motor.",
+      meta: [["Input", "PWM from ESP32"], ["Output", "3-phase, 30 A"]]
+    },
+    {
+      key: "motorL", tag: "LEFT ACTUATOR", name: "Motor A2212", sub: "CW · 1045R",
+      x: 36, y: 198, w: 148, h: 92, signal: "pwm",
+      detail: "Brushless outrunner on the left arm with a 1045R propeller, rotating clockwise (CW). Paired with the right CCW rotor so reaction torque cancels.",
+      meta: [["Motor", "A2212 brushless"], ["Rotor", "CW + 1045R prop"]]
+    },
+    {
+      key: "motorR", tag: "RIGHT ACTUATOR", name: "Motor A2212", sub: "CCW · 1045",
+      x: 816, y: 198, w: 148, h: 92, signal: "pwm",
+      detail: "Brushless outrunner on the right arm with a 1045 propeller, rotating counter-clockwise (CCW). Differential thrust tilts the beam.",
+      meta: [["Motor", "A2212 brushless"], ["Rotor", "CCW + 1045 prop"]]
+    },
+    {
+      key: "limL", tag: "LEFT END-STOP", name: "Limit switch", sub: "Left travel guard",
+      x: 160, y: 388, w: 172, h: 74, signal: "gpio",
+      detail: "Lever switch at the left end of travel. Pulls a GPIO input on the ESP32 when the beam tilts too far, so the controller can cut thrust and protect the rig.",
+      meta: [["Signal", "Digital GPIO input"], ["Type", "Lever end-stop"]]
+    },
+    {
+      key: "limR", tag: "RIGHT END-STOP", name: "Limit switch", sub: "Right travel guard",
+      x: 668, y: 388, w: 172, h: 74, signal: "gpio",
+      detail: "Lever switch at the right end of travel. Pulls a GPIO input on the ESP32 when the beam tilts too far, so the controller can cut thrust and protect the rig.",
+      meta: [["Signal", "Digital GPIO input"], ["Type", "Lever end-stop"]]
+    },
+    {
+      key: "gui", tag: "HOST MONITOR", name: "GUI laptop", sub: "Serial telemetry",
+      x: 400, y: 500, w: 200, h: 82, signal: "serial",
+      detail: "Laptop dashboard linked over USB serial. Sends setpoints and PID gains to the ESP32 and plots live angle, PWM and response curves while the rig runs.",
+      meta: [["Link", "USB serial"], ["View", "Live plot + PID controls"]]
+    }
+  ];
+  const wires = [
+    { signal: "i2c", from: "mpu", to: "esp32", d: "M500 98 V190", label: "I2C", lx: 512, ly: 148 },
+    { signal: "pwm", from: "esp32", to: "escL", d: "M395 224 H381 V245 H362", label: "PWM", lx: 378, ly: 214, anchor: "middle" },
+    { signal: "pwm", from: "esp32", to: "escR", d: "M605 224 H619 V245 H638", label: "PWM", lx: 622, ly: 214, anchor: "middle" },
+    { signal: "pwm", from: "escL", to: "motorL", d: "M218 245 H184" },
+    { signal: "pwm", from: "escR", to: "motorR", d: "M782 245 H816" },
+    { signal: "gpio", from: "limL", to: "esp32", d: "M246 388 V346 H448 V292", label: "GPIO", lx: 347, ly: 337, anchor: "middle" },
+    { signal: "gpio", from: "limR", to: "esp32", d: "M754 388 V346 H552 V292", label: "GPIO", lx: 653, ly: 337, anchor: "middle" },
+    { signal: "serial", from: "esp32", to: "gui", d: "M500 292 V500", label: "USB SERIAL", lx: 512, ly: 412 }
+  ];
+
+  const root = el("div", "schematic");
+
+  const head = el("div", "sch-head");
+  const title = el("div", "sch-title");
+  title.append(el("span", "sch-live-dot"), document.createTextNode("System wiring"), el("em", null, "· select a module"));
+  const legend = el("div", "sch-legend");
+  [["i2c", "I2C"], ["pwm", "PWM"], ["gpio", "GPIO"], ["serial", "Serial"]].forEach(([key, label]) => {
+    const item = el("span");
+    item.append(el("i", `sig-${key}`), document.createTextNode(label));
+    legend.append(item);
+  });
+  head.append(title, legend);
+
+  const svg = svgEl("svg", { viewBox: "0 0 1000 610", "aria-label": "Interactive wiring schematic of the 1-DOF twin-rotor rig" });
+  const defs = svgEl("defs");
+  const cardGrad = svgEl("linearGradient", { id: "schCard", x1: "0", y1: "0", x2: "0", y2: "1" });
+  cardGrad.append(
+    svgEl("stop", { offset: "0%", "stop-color": "#0f2017" }),
+    svgEl("stop", { offset: "100%", "stop-color": "#07110b" })
+  );
+  defs.append(cardGrad);
+  Object.entries(signals).forEach(([key, color]) => {
+    const marker = svgEl("marker", {
+      id: `sch-arrow-${key}`, viewBox: "0 0 10 10", refX: "8.2", refY: "5",
+      markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse"
+    });
+    marker.append(svgEl("path", { d: "M0 0 L10 5 L0 10 Z", fill: color }));
+    defs.append(marker);
+  });
+  svg.append(defs);
+
+  const wireEls = wires.map((w) => {
+    const g = svgEl("g", {
+      class: "sch-wire", "data-signal": w.signal, "data-from": w.from, "data-to": w.to
+    });
+    g.append(svgEl("path", { class: "wire-base", d: w.d }));
+    g.append(svgEl("path", {
+      class: "wire-pulse", d: w.d, "marker-end": `url(#sch-arrow-${w.signal})`
+    }));
+    if (w.label) {
+      g.append(svgEl("text", {
+        class: "sch-sig", x: w.lx, y: w.ly, "text-anchor": w.anchor || "start"
+      }, w.label));
+    }
+    svg.append(g);
+    return g;
+  });
+
+  const nodeEls = modules.map((m) => {
+    const g = svgEl("g", {
+      class: "sch-node", "data-key": m.key, "data-signal": m.signal,
+      tabindex: "0", role: "button", "aria-pressed": "false",
+      "aria-label": `${m.name}, ${m.tag}`,
+      transform: `translate(${m.x} ${m.y})`
+    });
+    g.append(svgEl("rect", { class: "sch-card", x: 0, y: 0, width: m.w, height: m.h, rx: 14 }));
+    const icon = birotorSchematicIcon(m.key);
+    icon.setAttribute("transform", `translate(30 ${m.h / 2}) scale(1.12)`);
+    g.append(icon);
+    g.append(svgEl("text", { class: "sch-tag", x: 52, y: m.h / 2 - 25 }, m.tag));
+    g.append(svgEl("text", { class: "sch-name", x: 52, y: m.h / 2 + 1 }, m.name));
+    g.append(svgEl("text", { class: "sch-sub", x: 52, y: m.h / 2 + 20 }, m.sub));
+    svg.append(g);
+    return g;
+  });
+
+  const canvas = el("div", "sch-canvas");
+  canvas.append(svg);
+  const info = el("div", "sch-info");
+  info.setAttribute("aria-live", "polite");
+
+  const renderInfo = (key) => {
+    const m = modules.find((item) => item.key === key) || modules[1];
+    info.style.setProperty("--sch-accent", signals[m.signal]);
+    const main = el("div", "sch-info-main");
+    main.append(
+      el("span", "sch-info-tag", m.tag),
+      el("strong", null, m.name),
+      el("p", null, m.detail)
+    );
+    const meta = el("dl", "sch-info-meta");
+    m.meta.forEach(([label, value]) => {
+      const row = el("div", "sch-meta-row");
+      row.append(el("dt", null, label), el("dd", null, value));
+      meta.append(row);
+    });
+    info.replaceChildren(main, meta);
+  };
+
+  let selected = "esp32";
+  const paint = (key) => {
+    nodeEls.forEach((g) => {
+      const on = g.dataset.key === key;
+      g.classList.toggle("is-active", on);
+      g.setAttribute("aria-pressed", String(on));
+    });
+    wireEls.forEach((w) => {
+      const hot = w.dataset.from === key || w.dataset.to === key;
+      w.classList.toggle("is-hot", hot);
+      w.classList.toggle("is-dim", !hot);
+    });
+    renderInfo(key);
+  };
+
+  nodeEls.forEach((g) => {
+    const key = g.dataset.key;
+    g.addEventListener("click", () => { selected = key; paint(key); });
+    g.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" || ev.key === " ") {
+        ev.preventDefault();
+        selected = key;
+        paint(key);
+      }
+    });
+    g.addEventListener("mouseenter", () => paint(key));
+    g.addEventListener("mouseleave", () => paint(selected));
+    g.addEventListener("focus", () => paint(key));
+    g.addEventListener("blur", () => paint(selected));
+  });
+  paint(selected);
+
+  root.append(head, canvas, info);
+  return root;
+}
+
 /* ---------- Projects ---------- */
 // Image/3D switcher for projects that define a `media` list
 function mediaVisual(p) {
@@ -1394,6 +1637,7 @@ function mediaVisual(p) {
     if (cleanup) { cleanup(); cleanup = null; }
     frame.replaceChildren();
     frame.classList.toggle("is-3d", m.type === "stl" || m.type === "pcb3d");
+    frame.classList.toggle("is-schematic", m.type === "schematic");
     // Portrait media sits whole on a grid backdrop instead of being cropped
     frame.classList.toggle("is-video", m.type === "video" || m.fit === "contain");
     tabs.querySelectorAll(".media-tab").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
@@ -1402,7 +1646,9 @@ function mediaVisual(p) {
       dl.hidden = m.type !== "stl";
       if (m.type === "stl" && m.src) dl.href = m.src;
     }
-    if (m.type === "pcb3d") {
+    if (m.type === "schematic") {
+      frame.append(buildBirotorSchematic());
+    } else if (m.type === "pcb3d") {
       cleanup = mountPCBViewer(frame, m.boards);
     } else if (m.type === "stl" && m.parts) {
       // Several parts in one tab: chips inside the frame switch between them
