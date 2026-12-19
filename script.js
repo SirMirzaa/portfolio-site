@@ -48,9 +48,9 @@ function renderProfile(p, projectCount) {
 
     // Mac-style postcard with dark doomsday theme
     const postcardImages = [
-      "assets/images/ME.jpg",
-      "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.22 (1).jpeg",
-      "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (2).jpeg"
+      { src: "assets/images/ME.jpg", pos: "center" },
+      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.22 (1).jpeg", pos: "center 25%" },
+      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (2).jpeg", pos: "center 80%" }
     ];
     let pcIdx = 0;
 
@@ -75,7 +75,8 @@ function renderProfile(p, projectCount) {
     // Stage
     const stage = el("div", "mac-stage");
     const img = el("img", "mac-img");
-    img.src = postcardImages[0];
+    img.src = postcardImages[0].src;
+    img.style.objectPosition = postcardImages[0].pos;
     img.alt = p.name;
     img.loading = "lazy";
     stage.append(img);
@@ -90,7 +91,8 @@ function renderProfile(p, projectCount) {
 
     const update = (i) => {
       pcIdx = (i + postcardImages.length) % postcardImages.length;
-      img.src = postcardImages[pcIdx];
+      img.src = postcardImages[pcIdx].src;
+      img.style.objectPosition = postcardImages[pcIdx].pos;
       counter.textContent = (pcIdx + 1) + "/" + postcardImages.length;
       dotEls.forEach((d, j) => d.classList.toggle("is-active", j === pcIdx));
     };
@@ -1680,33 +1682,89 @@ function mediaVisual(p) {
   const wrap = el("div", "media");
   const frame = el("div", "visual-frame");
   const tabs = el("div", "media-tabs");
-  let cleanup = null;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let activeCleanup = null;
+  let activeSlide = null;
+  let activeItem = null;
+  let transitionTimer = null;
+  let switchToken = 0;
   let dl = null;
 
-  const show = (m, btn) => {
-    if (cleanup) { cleanup(); cleanup = null; }
-    frame.replaceChildren();
+  const preloadImage = (src) => new Promise((resolve) => {
+    const img = new Image();
+    img.src = src;
+    if (img.complete && img.naturalWidth) { resolve(img); return; }
+    const done = () => {
+      if (img.decode) img.decode().catch(() => {}).finally(() => resolve(img));
+      else resolve(img);
+    };
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", () => resolve(img), { once: true });
+  });
+
+  const preloadVideo = (src) => new Promise((resolve) => {
+    const video = document.createElement("video");
+    video.src = src;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.loop = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    if (video.readyState >= 1 && video.videoWidth) { resolve(video); return; }
+    const timer = setTimeout(() => resolve(video), 2000);
+    const done = () => { clearTimeout(timer); resolve(video); };
+    video.addEventListener("loadedmetadata", done, { once: true });
+    video.addEventListener("error", done, { once: true });
+  });
+
+  const flushTransition = () => {
+    if (transitionTimer) {
+      clearTimeout(transitionTimer);
+      transitionTimer = null;
+    }
+    frame.querySelectorAll(".media-slide.is-leaving").forEach((node) => {
+      if (node._cleanup) { node._cleanup(); node._cleanup = null; }
+      node.remove();
+    });
+    frame.style.width = "";
+    frame.style.height = "";
+    frame.style.transition = "";
+  };
+
+  const applyFrameClasses = (m, mediaEl) => {
     frame.classList.toggle("is-3d", m.type === "stl" || m.type === "pcb3d");
     frame.classList.toggle("is-schematic", m.type === "schematic");
-    // Portrait media sits whole on a grid backdrop instead of being cropped
-    frame.classList.toggle("is-video", m.type === "video" || m.fit === "contain");
-    tabs.querySelectorAll(".media-tab").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-    if (dl) {
-      // The download link follows the open 3D tab
-      dl.hidden = m.type !== "stl";
-      if (m.type === "stl" && m.src) dl.href = m.src;
+    frame.classList.toggle("is-video", m.type === "video");
+    frame.classList.toggle("is-fit", m.fit === "contain");
+    if (m.fit === "contain" && mediaEl) {
+      const w = mediaEl.videoWidth || mediaEl.naturalWidth || 0;
+      const h = mediaEl.videoHeight || mediaEl.naturalHeight || 0;
+      if (w && h) {
+        frame.classList.toggle("is-wide", w >= h);
+        return;
+      }
     }
+    frame.classList.remove("is-wide");
+  };
+
+  const buildSlide = (m, preloadedMedia) => {
+    const slide = el("div", "media-slide");
+    let slideCleanup = null;
+
     if (m.type === "schematic") {
-      frame.append(buildBirotorSchematic());
+      slide.append(buildBirotorSchematic());
     } else if (m.type === "pcb3d") {
-      cleanup = mountPCBViewer(frame, m.boards);
+      slideCleanup = mountPCBViewer(slide, m.boards);
     } else if (m.type === "stl" && m.parts) {
       // Several parts in one tab: chips inside the frame switch between them
       const chips = el("div", "part-chips");
+      let partCleanup = null;
       const showPart = (part, chip) => {
-        if (cleanup) cleanup();
-        frame.querySelectorAll("canvas, .viewer-status").forEach((n) => n.remove());
-        cleanup = mountSTL(frame, part.src);
+        if (partCleanup) partCleanup();
+        slide.querySelectorAll("canvas, .viewer-status").forEach((n) => n.remove());
+        partCleanup = mountSTL(slide, part.src);
         chips.querySelectorAll(".part-chip").forEach((c) => c.setAttribute("aria-pressed", String(c === chip)));
         if (dl) dl.href = part.src;
       };
@@ -1716,30 +1774,164 @@ function mediaVisual(p) {
         chip.addEventListener("click", () => showPart(part, chip));
         chips.append(chip);
       });
-      frame.append(chips);
+      slide.append(chips);
       showPart(m.parts[0], chips.firstChild);
+      slideCleanup = () => { if (partCleanup) partCleanup(); };
     } else if (m.type === "stl") {
-      cleanup = mountSTL(frame, m.src);
+      slideCleanup = mountSTL(slide, m.src);
     } else if (m.type === "video") {
-      const video = el("video");
-      Object.assign(video, { src: m.src, muted: true, loop: true, playsInline: true, preload: "metadata" });
+      const video = preloadedMedia || el("video");
+      if (!preloadedMedia) {
+        Object.assign(video, { src: m.src, muted: true, defaultMuted: true, loop: true, playsInline: true, preload: "metadata" });
+        video.setAttribute("muted", "");
+        video.setAttribute("playsinline", "");
+      }
       video.setAttribute("aria-label", `${p.title}: ${m.label}`);
-      frame.append(video);
+      if (m.fit === "contain") {
+        const syncVideoFit = () => {
+          if (!video.videoWidth || !video.videoHeight || activeSlide !== slide) return;
+          frame.classList.toggle("is-wide", video.videoWidth >= video.videoHeight);
+        };
+        video.addEventListener("loadedmetadata", syncVideoFit, { once: true });
+        slide.append(video);
+        if (video.readyState >= 1) syncVideoFit();
+      } else {
+        slide.append(video);
+      }
       // Play only while visible, and never autoplay for reduced-motion users
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (reduceMotion) {
         video.controls = true;
       } else {
         const io = new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause()));
         io.observe(frame);
-        cleanup = () => io.disconnect();
+        slideCleanup = () => io.disconnect();
       }
     } else {
-      const img = el("img");
-      img.src = m.src;
+      const img = preloadedMedia || el("img");
+      if (!preloadedMedia) img.src = m.src;
       img.alt = `${p.title}: ${m.label}`;
-      img.loading = "lazy";
-      frame.append(img);
+      img.loading = "eager";
+      if (m.fit === "contain" && !preloadedMedia) {
+        const syncFit = () => {
+          if (!img.naturalWidth || !img.naturalHeight || activeSlide !== slide) return;
+          frame.classList.toggle("is-wide", img.naturalWidth >= img.naturalHeight);
+        };
+        img.addEventListener("load", syncFit, { once: true });
+        slide.append(img);
+        if (img.complete) syncFit();
+      } else {
+        slide.append(img);
+      }
     }
+
+    slide._cleanup = slideCleanup;
+    return slide;
+  };
+
+  const show = async (m, btn) => {
+    const token = ++switchToken;
+    const isFirst = !activeSlide;
+    if (!isFirst && activeItem === m) return;
+
+    tabs.querySelectorAll(".media-tab").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    if (dl) {
+      // The download link follows the open 3D tab
+      dl.hidden = m.type !== "stl";
+      if (m.type === "stl" && m.src) dl.href = m.src;
+    }
+
+    // Preload images (and fit videos' metadata) so there is never an empty flash or wrong aspect jump
+    let preloadedMedia = null;
+    const isImage = !["schematic", "pcb3d", "stl", "video"].includes(m.type);
+    const isFitVideo = m.type === "video" && m.fit === "contain";
+    if (!isFirst && m.src && (isImage || isFitVideo)) {
+      const loadTimer = setTimeout(() => {
+        if (token === switchToken) frame.classList.add("is-loading");
+      }, 90);
+      preloadedMedia = isImage ? await preloadImage(m.src) : await preloadVideo(m.src);
+      clearTimeout(loadTimer);
+      frame.classList.remove("is-loading");
+      if (token !== switchToken) return;
+    }
+
+    const prevSlide = activeSlide;
+    const prevItem = activeItem;
+    const prevCleanup = activeCleanup;
+    const animate = !isFirst && !reduceMotion && frame.isConnected;
+
+    if (isFirst || !animate) {
+      flushTransition();
+      if (prevCleanup) prevCleanup();
+      frame.replaceChildren();
+      applyFrameClasses(m, preloadedMedia);
+      const nextSlide = buildSlide(m, preloadedMedia);
+      frame.append(nextSlide);
+      activeSlide = nextSlide;
+      activeItem = m;
+      activeCleanup = nextSlide._cleanup;
+      return;
+    }
+
+    // Measure current rendered box BEFORE swapping content
+    const prevRect = frame.getBoundingClientRect();
+    // Clean up any older leaving slides from a rapid previous click
+    frame.querySelectorAll(".media-slide.is-leaving").forEach((node) => {
+      if (node._cleanup) { node._cleanup(); node._cleanup = null; }
+      node.remove();
+    });
+    if (transitionTimer) {
+      clearTimeout(transitionTimer);
+      transitionTimer = null;
+    }
+
+    // Pause outgoing video immediately while keeping its frame visible during fade-out
+    if (prevSlide) {
+      const oldVideo = prevSlide.querySelector("video");
+      if (oldVideo) oldVideo.pause();
+      if (prevItem && prevItem.fit === "contain") prevSlide.classList.add("was-fit");
+      if (prevItem && prevItem.type === "video") prevSlide.classList.add("was-video");
+      prevSlide.classList.remove("is-entering");
+      prevSlide.classList.add("is-leaving");
+      prevSlide._cleanup = prevCleanup;
+    }
+
+    // Disable transition briefly to measure true natural target box
+    frame.style.transition = "none";
+    frame.style.width = "";
+    frame.style.height = "";
+    applyFrameClasses(m, preloadedMedia);
+    const nextSlide = buildSlide(m, preloadedMedia);
+    nextSlide.classList.add("is-entering");
+    frame.append(nextSlide);
+    const nextRect = frame.getBoundingClientRect();
+
+    // Animate width, height, and slide crossfade smoothly together
+    frame.style.width = `${prevRect.width}px`;
+    frame.style.height = `${prevRect.height}px`;
+    void frame.offsetHeight;
+    frame.style.transition = "";
+
+    requestAnimationFrame(() => {
+      if (token !== switchToken) return;
+      frame.style.width = `${nextRect.width}px`;
+      frame.style.height = `${nextRect.height}px`;
+      nextSlide.classList.remove("is-entering");
+    });
+
+    activeSlide = nextSlide;
+    activeItem = m;
+    activeCleanup = nextSlide._cleanup;
+
+    transitionTimer = setTimeout(() => {
+      if (token !== switchToken) return;
+      if (prevSlide) {
+        if (prevSlide._cleanup) { prevSlide._cleanup(); prevSlide._cleanup = null; }
+        prevSlide.remove();
+      }
+      frame.style.width = "";
+      frame.style.height = "";
+      transitionTimer = null;
+    }, 450);
   };
 
   p.media.forEach((m) => {
@@ -1895,31 +2087,80 @@ function renderExperience(items) {
     entry.append(ul);
 
     if (x.photos && x.photos.length) {
-      const strip = el("div", "timeline-photos");
-      x.photos.forEach((src, i) => {
-        const isVideo = /\.(mp4|mov|webm)$/i.test(src);
-        const btn = el("button", "timeline-photo" + (isVideo ? " is-video" : ""));
-        btn.type = "button";
-        btn.setAttribute("aria-label", `${x.organization}: ${isVideo ? "video" : "photo"} ${i + 1} of ${x.photos.length}`);
-        if (isVideo) {
+      const isVideoSrc = (s) => /\.(mp4|mov|webm)$/i.test(s);
+      if (x.galleryLayout === "grid") {
+        const photoItems = x.photos.filter((s) => !isVideoSrc(s));
+        const videoItems = x.photos.filter(isVideoSrc);
+        if (photoItems.length) {
+          const grid = el("div", "timeline-photos is-grid");
+          photoItems.forEach((src, i) => {
+            const btn = el("button", "timeline-photo");
+            btn.type = "button";
+            btn.setAttribute("aria-label", `${x.organization}: photo ${i + 1} of ${photoItems.length}`);
+            const img = el("img");
+            img.src = src;
+            img.alt = "";
+            img.loading = "lazy";
+            btn.append(img);
+            btn.addEventListener("click", () => openLightbox(photoItems, i, x.organization));
+            grid.append(btn);
+          });
+          entry.append(grid);
+        }
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        videoItems.forEach((src, i) => {
+          const wrap = el("div", "timeline-video-wrap");
           const video = document.createElement("video");
+          video.className = "timeline-video";
           video.src = src;
           video.muted = true;
+          video.defaultMuted = true;
+          video.loop = true;
           video.playsInline = true;
+          video.controls = true;
           video.preload = "metadata";
-          btn.append(video);
-          btn.append(el("span", "timeline-play", "▶"));
-        } else {
-          const img = el("img");
-          img.src = src;
-          img.alt = "";
-          img.loading = "lazy";
-          btn.append(img);
-        }
-        btn.addEventListener("click", () => openLightbox(x.photos, i, x.organization));
-        strip.append(btn);
-      });
-      entry.append(strip);
+          video.setAttribute("muted", "");
+          video.setAttribute("playsinline", "");
+          video.setAttribute("aria-label", `${x.organization}: video ${i + 1}`);
+          if (!reducedMotion) {
+            video.autoplay = true;
+            video.setAttribute("autoplay", "");
+            const io = new IntersectionObserver(([e]) => {
+              if (e.isIntersecting) video.play().catch(() => {});
+              else video.pause();
+            });
+            io.observe(wrap);
+          }
+          wrap.append(video);
+          entry.append(wrap);
+        });
+      } else {
+        const strip = el("div", "timeline-photos");
+        x.photos.forEach((src, i) => {
+          const isVideo = isVideoSrc(src);
+          const btn = el("button", "timeline-photo" + (isVideo ? " is-video" : ""));
+          btn.type = "button";
+          btn.setAttribute("aria-label", `${x.organization}: ${isVideo ? "video" : "photo"} ${i + 1} of ${x.photos.length}`);
+          if (isVideo) {
+            const video = document.createElement("video");
+            video.src = src;
+            video.muted = true;
+            video.playsInline = true;
+            video.preload = "metadata";
+            btn.append(video);
+            btn.append(el("span", "timeline-play", "▶"));
+          } else {
+            const img = el("img");
+            img.src = src;
+            img.alt = "";
+            img.loading = "lazy";
+            btn.append(img);
+          }
+          btn.addEventListener("click", () => openLightbox(x.photos, i, x.organization));
+          strip.append(btn);
+        });
+        entry.append(strip);
+      }
     }
     list.append(entry);
   });

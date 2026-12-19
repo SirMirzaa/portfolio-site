@@ -223,9 +223,9 @@ img { display: block; max-width: 100%; }
 .about-photo:has(.mac-postcard)::before,
 .about-photo:has(.mac-postcard)::after { display: none; }
 .about-photo:has(.mac-postcard) .mac-img {
-  width: 100%; height: auto; max-height: 380px;
-  object-fit: contain; object-position: center;
-  filter: none; border-radius: 8px; display: block;
+  width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  filter: none; border-radius: 0; display: block;
 }
 .mac-postcard {
   display: flex; flex-direction: column;
@@ -262,8 +262,8 @@ img { display: block; max-width: 100%; }
   color: rgba(227,236,223,0.6); min-width: 28px; text-align: center;
 }
 .mac-stage {
-  position: relative; display: flex; align-items: center; justify-content: center;
-  background: #050b07; padding: 14px;
+  position: relative; width: 100%; aspect-ratio: 3 / 4;
+  overflow: hidden; background: #050b07; padding: 0;
 }
 .mac-dots {
   display: flex; justify-content: center; gap: 8px;
@@ -369,7 +369,50 @@ img { display: block; max-width: 100%; }
   border: 1px solid var(--border); background: #08110c;
   box-shadow: 0 30px 60px rgba(0,0,0,0.5);
   position: relative;
+  transition: height 0.42s var(--ease), width 0.42s var(--ease), border-color 0.3s var(--ease);
 }
+/* Smooth crossfade layer for every project media switcher */
+.media-slide {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  opacity: 1;
+  transform: none;
+  transition: opacity 0.34s var(--ease), transform 0.38s var(--ease);
+}
+.media-slide.is-entering {
+  opacity: 0;
+  transform: translateY(4px) scale(0.992);
+}
+.media-slide.is-leaving {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transform: scale(0.992);
+}
+.media-slide.is-leaving > img,
+.media-slide.is-leaving > video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.media-slide.is-leaving.was-fit > img,
+.media-slide.is-leaving.was-video > video {
+  object-fit: contain;
+}
+.visual-frame.is-loading .media-slide:not(.is-leaving) {
+  opacity: 0.78;
+}
+.visual-frame.is-fit .media-slide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.visual-frame.is-fit .media-slide > img,
+.visual-frame.is-fit .media-slide > video { display: block; }
+.visual-frame.is-schematic .media-slide { height: auto; }
 /* Photo treatment: makes casual phone photos look consistent */
 .visual-frame img {
   width: 100%; height: 100%; object-fit: cover;
@@ -545,9 +588,29 @@ img { display: block; max-width: 100%; }
     #08110c;
 }
 .visual-frame video { display: block; width: 100%; height: 100%; object-fit: contain; }
-.visual-frame:has(video) { aspect-ratio: 16 / 9; }
+.visual-frame:not(.is-fit):has(.media-slide:not(.is-leaving) video) { aspect-ratio: 16 / 9; }
 .visual-frame.is-video img { object-fit: contain; }
 .project:hover .visual-frame.is-video img { transform: none; }
+/* Tight-fit frames for PCBs, diagrams, charts, and portrait photos/videos (no letterboxing, no cropped labels) */
+.visual-frame.is-fit {
+  aspect-ratio: auto;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  background: #08110c;
+}
+.visual-frame.is-fit.is-wide { width: 100%; }
+.visual-frame.is-fit::after { display: none; }
+.visual-frame.is-fit img,
+.visual-frame.is-fit video {
+  width: auto; height: auto;
+  max-width: 100%; max-height: min(72vh, 560px);
+  object-fit: contain; filter: none;
+  transition: none;
+}
+.visual-frame.is-fit.is-wide img,
+.visual-frame.is-fit.is-wide video { width: 100%; max-height: none; }
+.project:hover .visual-frame.is-fit img { transform: none; filter: none; }
 .visual-frame canvas { display: block; width: 100%; height: 100%; cursor: grab; }
 .visual-frame canvas:active { cursor: grabbing; }
 .viewer-status {
@@ -832,6 +895,46 @@ img { display: block; max-width: 100%; }
   position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
   font-size: 1.6rem; color: #fff; text-shadow: 0 2px 10px rgba(0,0,0,0.6);
   background: rgba(6,13,9,0.25); pointer-events: none;
+}
+/* Non-scrolling photo grid + stacked video below (e.g. Gamaforce) */
+.timeline-photos.is-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+  gap: 0.7rem;
+  overflow: visible;
+  padding-bottom: 0;
+  scroll-snap-type: none;
+}
+.timeline-photos.is-grid .timeline-photo {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+}
+.timeline-photos.is-grid .timeline-photo img {
+  object-position: center 55%;
+}
+.timeline-video-wrap {
+  margin-top: 1rem;
+  width: 100%;
+  max-width: 720px;
+  aspect-ratio: 16 / 9;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #08110c;
+  box-shadow: 0 18px 40px rgba(0,0,0,0.4);
+}
+.timeline-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: #050b07;
+}
+@media (max-width: 600px) {
+  .timeline-photos.is-grid {
+    grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+    gap: 0.55rem;
+  }
 }
 
 /* ---------- Certificates ---------- */

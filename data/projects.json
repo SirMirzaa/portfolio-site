@@ -467,9 +467,9 @@
     "image": "assets/images/gimbal/pcb-3d.jpg",
     "media": [
       {
-        "type": "image",
-        "label": "Assembled",
-        "src": "assets/images/gimbal/assembled-front.jpg",
+        "type": "video",
+        "label": "Demo",
+        "src": "assets/images/gimbal/DEMO GIMBAL.mp4",
         "fit": "contain"
       },
       {
@@ -501,27 +501,26 @@
       {
         "type": "image",
         "label": "PCB 3D",
-        "src": "assets/images/gimbal/pcb-3d.jpg"
+        "src": "assets/images/gimbal/pcb-3d.jpg",
+        "fit": "contain"
       },
       {
         "type": "image",
         "label": "PCB copper",
-        "src": "assets/images/gimbal/pcb-copper-bottom.jpg"
+        "src": "assets/images/gimbal/pcb-copper-bottom.jpg",
+        "fit": "contain"
       },
       {
         "type": "video",
         "label": "CNC milling",
-        "src": "assets/videos/gimbal-cnc-milling.mp4"
+        "src": "assets/videos/gimbal-cnc-milling.mp4",
+        "fit": "contain"
       },
       {
         "type": "video",
         "label": "Soldering",
-        "src": "assets/videos/gimbal-soldering.mp4"
-      },
-      {
-        "type": "image",
-        "label": "OLED",
-        "src": "assets/images/gimbal/oled-running.jpg"
+        "src": "assets/videos/gimbal-soldering.mp4",
+        "fit": "contain"
       }
     ],
     "links": {}
@@ -578,12 +577,14 @@
       {
         "type": "image",
         "label": "PCB top",
-        "src": "assets/images/h2o-halo-pcb-top.png"
+        "src": "assets/images/h2o-halo-pcb-top.png",
+        "fit": "contain"
       },
       {
         "type": "image",
         "label": "PCB bottom",
-        "src": "assets/images/h2o-halo-pcb-bottom.png"
+        "src": "assets/images/h2o-halo-pcb-bottom.png",
+        "fit": "contain"
       },
       {
         "type": "stl",
@@ -656,60 +657,6 @@
         "type": "image",
         "label": "Form",
         "src": "assets/images/calculator/form.jpg"
-      },
-      {
-        "type": "image",
-        "label": "1",
-        "src": "assets/images/KulinArea/1.jpg",
-        "fit": "contain"
-      },
-      {
-        "type": "image",
-        "label": "2",
-        "src": "assets/images/KulinArea/2.jpg",
-        "fit": "contain"
-      },
-      {
-        "type": "image",
-        "label": "3",
-        "src": "assets/images/KulinArea/3.jpg",
-        "fit": "contain"
-      },
-      {
-        "type": "image",
-        "label": "4",
-        "src": "assets/images/KulinArea/4.jpg",
-        "fit": "contain"
-      },
-      {
-        "type": "image",
-        "label": "5",
-        "src": "assets/images/KulinArea/5.jpg",
-        "fit": "contain"
-      },
-      {
-        "type": "image",
-        "label": "1",
-        "src": "assets/images/POVVAF/1.jpg",
-        "fit": "contain"
-      },
-      {
-        "type": "image",
-        "label": "2",
-        "src": "assets/images/POVVAF/2.jpg",
-        "fit": "contain"
-      },
-      {
-        "type": "image",
-        "label": "3",
-        "src": "assets/images/POVVAF/3.jpg",
-        "fit": "contain"
-      },
-      {
-        "type": "image",
-        "label": "4",
-        "src": "assets/images/POVVAF/4.jpg",
-        "fit": "contain"
       }
     ],
     "links": {}
