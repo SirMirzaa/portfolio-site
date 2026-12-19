@@ -84,12 +84,8 @@ function renderProfile(p, projectCount) {
       title.replaceChildren(a);
     }
     head.append(title);
+    if (e.gpa) head.append(el("span", "edu-gpa", `GPA ${e.gpa}`));
     card.append(head, el("p", null, e.degree));
-    if (e.gpa) {
-      const gpa = el("p");
-      gpa.append("GPA ", el("span", "gpa", e.gpa));
-      card.append(gpa);
-    }
     card.append(el("p", "meta", `${e.period} · ${e.location}`));
     edu.append(card);
   });

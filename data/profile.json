@@ -5,7 +5,7 @@
   "photo": "assets/images/ME.jpg",
   "tagline": "I design and build hardware that can sense, think, and act, from custom PCBs and embedded firmware to robots and control systems.",
   "stats": [
-    { "value": "3.78", "label": "GPA / 4.00" },
+    { "value": "6", "label": "Organizations & Teams" },
     { "value": "3+", "label": "Custom PCBs" },
     { "value": "2", "label": "Robotics & UAV teams" }
   ],
@@ -19,7 +19,7 @@
   "education": [
     {
       "school": "Gadjah Mada University",
-      "logo": "assets/images/logos/ugm.png",
+      "logo": "assets/images/logos/ugm-light.png",
       "url": "https://ugm.ac.id/id/",
       "degree": "Bachelor of Applied Science, Instrumentation and Control Engineering Technology",
       "gpa": "3.78/4.00",
