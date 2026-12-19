@@ -60,6 +60,10 @@
     "image": "assets/images/birotor/paper-p6-3.jpg",
     "media": [
       { "type": "image", "label": "Physical rig", "src": "assets/images/birotor/paper-p6-3.jpg" },
+      { "type": "video", "label": "Rig demo", "src": "assets/videos/birotor/birotor-rig-demo.mp4" },
+      { "type": "video", "label": "CAD teardown", "src": "assets/videos/birotor/birotor-cad-overview.mp4" },
+      { "type": "video", "label": "Electronics & PCB", "src": "assets/videos/birotor/birotor-electronics-pcb.mp4" },
+      { "type": "video", "label": "PID results", "src": "assets/videos/birotor/birotor-pid-results.mp4" },
       { "type": "image", "label": "CAD isometric", "src": "assets/images/birotor/paper-p2-1.jpg", "fit": "contain" },
       { "type": "image", "label": "CAD thrust geometry", "src": "assets/images/birotor/paper-p2-2.jpg", "fit": "contain" },
       { "type": "image", "label": "Electronics wiring", "src": "assets/images/birotor/paper-p2-3.jpg", "fit": "contain" },
@@ -193,23 +197,53 @@
     "context": "Freelance Project",
     "date": "2026",
     "featured": true,
-    "tags": ["ESP32-C3", "C++", "VL53L0X", "WS2812B", "KiCad", "LittleFS", "PWA", "3D Printing"],
+    "tags": ["ESP32-C3", "C++", "VL53L0X", "WS2812B", "KiCad", "LittleFS", "PWA", "Expo", "TypeScript", "3D Printing"],
     "highlights": [
       { "label": "Capacity", "value": "0 to 700 mL" },
       { "label": "Sensor", "value": "VL53L0X ToF" },
-      { "label": "Connectivity", "value": "Offline WiFi AP" }
+      { "label": "Connectivity", "value": "Offline WiFi AP" },
+      { "label": "Dashboard", "value": "Expo React Native PWA" }
     ],
     "points": [
       "Built an IoT water bottle that measures water level with a VL53L0X time-of-flight sensor (7-sample median filter, calibrated empty/full distance mapped to 0 to 700 mL) and shows fill status on a 12-LED WS2812B ring.",
-      "Wrote ESP32-C3 firmware that hosts its own WiFi access point and serves a gzipped Expo web app from LittleFS, with a JSON API and a captive-portal DNS so phones (including iPhones) stay connected without internet.",
+      "Wrote ESP32-C3 firmware that hosts its own WiFi access point and serves a gzipped Expo web app from LittleFS, with a JSON API (/data, /buzzer, /kalibrasi), non-blocking buzzer and LED find-my-bottle feedback, and a captive-portal DNS so phones (including iPhones) stay connected without internet.",
+      "Built the companion dashboard as an installable Expo React Native PWA (TypeScript) with four tabs: a live hydration gauge polling the ESP32-C3 JSON API, +150/+250/+350 mL manual entries, a daily water target calculator from body weight, age and activity level, 7-day streak and badge tracking, reminder settings, device IP config, connection test, and a Find My Bottle trigger. Profile, intake and 30-day history persist locally in AsyncStorage.",
       "Designed a ring-shaped PCB in KiCad with a TP4056 LiPo charger, buzzer, and JST connectors, and modeled the bottle body and the electronics lid for 3D printing. Tuned firmware (80 MHz CPU, 8.5 dBm TX, capped LED brightness, 1 KB chunked transfers) to prevent brownouts on battery."
     ],
     "image": "assets/images/h2o-halo-pcb-top.png",
     "media": [
+      { "type": "image", "label": "PWA dashboard", "src": "assets/images/smartbottle/pwa-dashboard.jpg" },
       { "type": "image", "label": "PCB top", "src": "assets/images/h2o-halo-pcb-top.png" },
       { "type": "image", "label": "PCB bottom", "src": "assets/images/h2o-halo-pcb-bottom.png" },
       { "type": "stl", "label": "3D bottle", "src": "assets/models/h2o-halo-bottle.stl" },
       { "type": "stl", "label": "3D lid", "src": "assets/models/h2o-halo-lid.stl" }
+    ],
+    "links": {}
+  },
+  {
+    "id": "climate-impact-calculator",
+    "title": "Climate Impact Calculator",
+    "context": "Python PRO Final Project, Kodland",
+    "date": "Dec 2024",
+    "featured": true,
+    "tags": ["Python", "Flask", "Jinja2", "HTML/CSS", "Responsive UI"],
+    "highlights": [
+      { "label": "Stack", "value": "Python, Flask, Jinja2" },
+      { "label": "Scope", "value": "3 categories, 24 result combinations" },
+      { "label": "Features", "value": "2-step quiz, results, validated form" }
+    ],
+    "points": [
+      "Built my Python PRO certification final project: an interactive Flask web app that helps users explore the environmental impact of everyday AC use, motor vehicles, and household chemicals.",
+      "Implemented a two-step quiz across 3 categories and 24 outcome combinations with data-driven Python definitions for usage duration, device type, and impact factors; each result calculates estimated kWh/day and CO2 emissions or an eco-friendliness score, then gives tailored advice.",
+      "Added a validated consultation form, shared Jinja base layout, responsive CSS, semantic templates, custom 404 page, and clean route structure while preserving the original 2024 project concept and climate visuals."
+    ],
+    "image": "assets/images/calculator/overview.jpg",
+    "media": [
+      { "type": "image", "label": "App overview", "src": "assets/images/calculator/overview.jpg" },
+      { "type": "image", "label": "Home", "src": "assets/images/calculator/home.jpg" },
+      { "type": "image", "label": "Options", "src": "assets/images/calculator/options.jpg" },
+      { "type": "image", "label": "Result", "src": "assets/images/calculator/result.jpg" },
+      { "type": "image", "label": "Form", "src": "assets/images/calculator/form.jpg" }
     ],
     "links": {}
   },
