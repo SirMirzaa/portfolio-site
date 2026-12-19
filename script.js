@@ -1543,8 +1543,8 @@ function renderProjects(projects, birotorPresets) {
 
     const visual = el("div", "project-visual");
     if (interactive) {
-      visual.append(createBirotorLab(birotorPresets));
       if (p.media && p.media.length) visual.append(mediaVisual(p));
+      visual.append(createBirotorLab(birotorPresets));
     } else {
       visual.append(projectVisual(p));
     }

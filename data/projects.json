@@ -60,8 +60,8 @@
     "image": "assets/images/birotor/paper-p6-3.jpg",
     "media": [
       { "type": "image", "label": "Physical rig", "src": "assets/images/birotor/paper-p6-3.jpg" },
-      { "type": "image", "label": "CAD isometric", "src": "assets/images/birotor/paper-p2-1.jpg" },
-      { "type": "image", "label": "CAD thrust geometry", "src": "assets/images/birotor/paper-p2-2.jpg" },
+      { "type": "image", "label": "CAD isometric", "src": "assets/images/birotor/paper-p2-1.jpg", "fit": "contain" },
+      { "type": "image", "label": "CAD thrust geometry", "src": "assets/images/birotor/paper-p2-2.jpg", "fit": "contain" },
       { "type": "image", "label": "Electronics wiring", "src": "assets/images/birotor/paper-p2-3.jpg", "fit": "contain" },
       { "type": "image", "label": "PCB layout", "src": "assets/images/birotor/paper-p2-4.jpg", "fit": "contain" },
       { "type": "image", "label": "PID structure", "src": "assets/images/birotor/paper-p2-5.jpg", "fit": "contain" },
