@@ -1523,12 +1523,35 @@ function renderProjects(projects, birotorPresets) {
     }
     const ul = el("ul", "project-points");
     p.points.forEach((pt) => ul.append(el("li", null, pt)));
-    info.append(ul, el("h5", null, "Technologies applied"), tagList(p.tags));
+    info.append(ul);
+    if (p.specs && p.specs.length) {
+      info.append(el("h5", null, "Parameters & test data"));
+      const grid = el("div", "param-grid");
+      p.specs.forEach((g) => {
+        const panel = el("div", "param-panel");
+        panel.append(el("div", "param-head", g.title));
+        const rows = el("div", "spec-rows");
+        g.rows.forEach((r) => {
+          const row = el("div", "spec-row");
+          row.append(el("span", null, r.label), el("strong", null, r.value));
+          rows.append(row);
+        });
+        panel.append(rows);
+        grid.append(panel);
+      });
+      info.append(grid);
+    }
+    info.append(el("h5", null, "Technologies applied"), tagList(p.tags));
     const links = projectLinks(p.links);
     if (links) info.append(links);
 
     const visual = el("div", "project-visual");
-    visual.append(interactive ? createBirotorLab(birotorPresets) : projectVisual(p));
+    if (interactive) {
+      visual.append(createBirotorLab(birotorPresets));
+      if (p.media && p.media.length) visual.append(mediaVisual(p));
+    } else {
+      visual.append(projectVisual(p));
+    }
 
     row.append(info, visual);
     list.append(row);

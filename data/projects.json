@@ -6,28 +6,75 @@
     "date": "Nov 2026",
     "featured": true,
     "interactive": "birotor",
-    "tags": ["ESP32", "MPU6050", "PID Control", "C++", "Python", "PySide6", "Processing 3D"],
+    "tags": ["ESP32", "MPU6050", "PID Control", "System Identification", "C++", "Python", "PySide6", "MATLAB"],
     "highlights": [
-      { "label": "Plant", "value": "Unstable 1-DOF, k = −0.05 N·m/rad" },
-      { "label": "Selected gains", "value": "Kp 3.0 · Ki 2.0 · Kd 1.0" },
-      { "label": "Control loop", "value": "500 Hz · I-zone 6° · F-max 15 %" }
+      { "label": "Plant", "value": "Unstable 1-DOF, J 0.0140 kg·m², k −0.05 N·m/rad" },
+      { "label": "PID-S gains", "value": "Kp 1.940 · Ki 0.905 · Kd 1.494" },
+      { "label": "Hardware result", "value": "Overshoot 56% → 32% · std at 0° 1.00° → 0.62°" }
     ],
     "points": [
-      "Built a 1-DOF balancing birotor with two brushless motors on a 54 cm seesaw beam and ±33° travel, and identified the plant from measurements: J = 0.0140 kg·m², b = 0.033 N·m·s/rad, unstable stiffness k = -0.05 N·m/rad, thrust F(u) = 0.1241·u - 0.316 N, motor lag τ = 0.16 s and ≈ 60 ms delay.",
-      "Wrote ESP32 firmware with a 500 Hz PID loop, MPU6050 complementary filter (DLPF 21 Hz), 6° I-zone, anti-windup, 40 %/s throttle slew, soft-start, and failsafe. The loop holds setpoints and recovers from shocks with Kp 3.0 / Ki 2.0 / Kd 1.0.",
-      "Built a PySide6 ground-station GUI and a Processing 3D telemetry viewer with live plots, transient metrics (overshoot, rise/settling time, steady-state error), dependent PID tuning (Kp, Ti, Td → Ki, Kd), saved presets and automated test scenarios.",
-      "Validated the model against hardware recordings: simulated steady-state angle std 0.58° vs 0.55 to 0.98° on the rig, and 4.0° vs 4.9° overshoot on a +10° step."
+      "Built a 1-DOF balancing birotor with two brushless motors on a 54 cm seesaw beam (±33° travel, 453.9 g) and identified the physical model from measurements: J = 0.0140 kg·m², b = 0.033 N·m·s/rad, unstable stiffness k = -0.05 N·m/rad, arm L = 0.25 m, thrust F(u) = 0.1241u - 0.316 N, motor lag τ = 0.17 s and transport delay 0.07 s.",
+      "Wrote ESP32 firmware with a 500 Hz PID loop, MPU6050 complementary filter (DLPF 21 Hz, τ 0.7 s, ≈0.23 Hz crossover), 6° I-zone, anti-windup, 40 %/s throttle slew, soft-start, and failsafe. The D term uses gyro rate instead of differentiated error, and the loop runs gains in dependent form (Kp, Ti, Td → Ki, Kd).",
+      "Built a PySide6 ground-station GUI with simulation and hardware modes, live angle/setpoint plots, 100 Hz CSV recording, scheduled setpoint tests, and a Processing 3D telemetry viewer with transient metrics (overshoot, rise/settling time, steady-state error), dependent PID tuning, saved presets and automated test scenarios.",
+      "Identified the closed-loop plant with MLPPS setpoint sequences in System Identification Toolbox: 8 candidate models (2 and 3 poles, with and without zeros), best model tf33 with validation fit 79.4% (V1) and 78.4% (V2), then derived the open-loop plant algebraically from the closed-loop transfer function.",
+      "Compared PID-F (tuned from the physics model), PID-C and PID-S (tuned from the identified plant) in one hardware session: PID-S cut median overshoot from 56% to 32%, steady-state angle std at 0° by 38% (1.00° to 0.62°) and total IAE by 10% (279 to 251 °·s), with RMSE 2.21° vs 2.34° on V1 and a slower median rise time (0.93 s vs 0.39 s)."
+    ],
+    "specs": [
+      {
+        "title": "Physical model (Table I)",
+        "rows": [
+          { "label": "Inertia J", "value": "0.0140 kg·m²" },
+          { "label": "Damping b", "value": "0.033 N·m·s/rad" },
+          { "label": "Stiffness k", "value": "-0.05 N·m/rad" },
+          { "label": "Motor arm L", "value": "0.25 m" },
+          { "label": "Thrust F(u)", "value": "0.1241u - 0.316 N (u 8-15%)" },
+          { "label": "Motor lag τ", "value": "0.17 s" },
+          { "label": "Transport delay", "value": "0.07 s" },
+          { "label": "Beam, mass", "value": "0.54 m, 453.9 g" }
+        ]
+      },
+      {
+        "title": "PID tuning (Table III)",
+        "rows": [
+          { "label": "PID-F Kp / Ti / Td", "value": "2.12 / 1.82 s / 0.359 s" },
+          { "label": "PID-F Ki / Kd", "value": "1.165 / 0.761" },
+          { "label": "PID-C Kp / Ti / Td", "value": "1.773 / 1.761 s / 0.795 s" },
+          { "label": "PID-S Kp / Ti / Td", "value": "1.940 / 2.144 s / 0.770 s" },
+          { "label": "PID-S Ki / Kd", "value": "0.905 / 1.494" },
+          { "label": "Design targets", "value": "ζ 0.8-1.2, ωn 1.16-1.2 rad/s" }
+        ]
+      },
+      {
+        "title": "Hardware results (Tables IV-V)",
+        "rows": [
+          { "label": "Median overshoot", "value": "56% (F), 35% (C), 32% (S)" },
+          { "label": "Angle std at 0°", "value": "1.00°, 0.90°, 0.62°" },
+          { "label": "Total IAE", "value": "279, 276, 251 °·s" },
+          { "label": "Median rise time", "value": "0.39 s, 0.98 s, 0.93 s" },
+          { "label": "RMSE on V1", "value": "2.34°, 2.29°, 2.21°" },
+          { "label": "Model fit tf33", "value": "79.4% (V1), 78.4% (V2)" },
+          { "label": "Plant prediction fit", "value": "79.2% physics, 80.2% identified" }
+        ]
+      }
     ],
     "image": "assets/images/birotor/paper-p6-3.jpg",
     "media": [
       { "type": "image", "label": "Physical rig", "src": "assets/images/birotor/paper-p6-3.jpg", "fit": "contain" },
-      { "type": "image", "label": "CAD design", "src": "assets/images/birotor/paper-p2-1.jpg", "fit": "contain" },
-      { "type": "image", "label": "Electronics", "src": "assets/images/birotor/paper-p2-2.jpg", "fit": "contain" },
+      { "type": "image", "label": "CAD isometric", "src": "assets/images/birotor/paper-p2-1.jpg", "fit": "contain" },
+      { "type": "image", "label": "CAD thrust geometry", "src": "assets/images/birotor/paper-p2-2.jpg", "fit": "contain" },
+      { "type": "image", "label": "Electronics wiring", "src": "assets/images/birotor/paper-p2-3.jpg", "fit": "contain" },
+      { "type": "image", "label": "PCB layout", "src": "assets/images/birotor/paper-p2-4.jpg", "fit": "contain" },
+      { "type": "image", "label": "PID structure", "src": "assets/images/birotor/paper-p2-5.jpg", "fit": "contain" },
+      { "type": "image", "label": "Complementary filter", "src": "assets/images/birotor/paper-p2-6.jpg", "fit": "contain" },
       { "type": "image", "label": "Control scheme", "src": "assets/images/birotor/paper-p3-1.jpg", "fit": "contain" },
-      { "type": "image", "label": "GUI telemetry", "src": "assets/images/birotor/paper-p8-1.jpg", "fit": "contain" },
-      { "type": "image", "label": "Step response", "src": "assets/images/birotor/paper-p5-1.jpg", "fit": "contain" },
-      { "type": "image", "label": "Steady state", "src": "assets/images/birotor/paper-p7-2.jpg", "fit": "contain" },
-      { "type": "image", "label": "PID comparison", "src": "assets/images/birotor/paper-p7-1.jpg", "fit": "contain" }
+      { "type": "image", "label": "GUI", "src": "assets/images/birotor/paper-p4-1.jpg", "fit": "contain" },
+      { "type": "image", "label": "Setpoint MLPPS", "src": "assets/images/birotor/paper-p5-1.jpg", "fit": "contain" },
+      { "type": "image", "label": "Model validation", "src": "assets/images/birotor/paper-p5-2.jpg", "fit": "contain" },
+      { "type": "image", "label": "Open-loop Gp3", "src": "assets/images/birotor/paper-p6-1.jpg", "fit": "contain" },
+      { "type": "image", "label": "Open-loop Gp2", "src": "assets/images/birotor/paper-p6-2.jpg", "fit": "contain" },
+      { "type": "image", "label": "Steady state at 0°", "src": "assets/images/birotor/paper-p7-1.jpg", "fit": "contain" },
+      { "type": "image", "label": "Step response", "src": "assets/images/birotor/paper-p7-2.jpg", "fit": "contain" },
+      { "type": "image", "label": "MLPPS V1 tracking", "src": "assets/images/birotor/paper-p8-1.jpg", "fit": "contain" }
     ],
     "links": {}
   },
@@ -81,7 +128,7 @@
     "id": "fpga-stopwatch-dotmatrix",
     "title": "FPGA Stopwatch & 8×8 Dot Matrix Display",
     "context": "Digital Engineering Lab Project",
-    "date": "Apr – May 2026",
+    "date": "Apr to May 2026",
     "featured": true,
     "tags": ["Verilog", "Quartus Prime", "FPGA", "DE0-Nano", "7-segment", "Dot Matrix"],
     "highlights": [
@@ -98,7 +145,7 @@
       { "type": "video", "label": "Stopwatch demo", "src": "assets/videos/FPGA/fpga-stopwatch.mp4" },
       { "type": "video", "label": "ASCII scroll", "src": "assets/videos/FPGA/fpga-ascii-scroll.mp4" },
       { "type": "video", "label": "Text display", "src": "assets/videos/FPGA/fpga-text-display.mp4" },
-      { "type": "video", "label": "Smiley pattern", "src": "assets/videos/FPGA/fpga-smiley.mp4" }
+      { "type": "video", "label": "Smiley pattern", "src": "assets/videos/FPGA/fpga-smiley-v2.mp4" }
     ],
     "links": {
       "Drive": "https://drive.google.com/drive/folders/1q6ZJy5h7Ni76kciybMpmEZvHsp8TaM1g"
