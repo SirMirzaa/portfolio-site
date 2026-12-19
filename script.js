@@ -51,7 +51,7 @@ function renderProfile(p, projectCount) {
     img.loading = "lazy";
     fig.append(img);
 
-    // iOS-style about photo swipe
+    // iOS-style about photo swipe with dark doomsday theme
     const aboutImages = [
       "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.14.jpeg",
       "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.15.jpeg",
@@ -68,27 +68,45 @@ function renderProfile(p, projectCount) {
     aboutNext.innerHTML = "›";
     aboutNext.ariaLabel = "Next photo";
 
+    // card container styling
     fig.style.position = "relative";
+    fig.style.isolation = "isolate";
+    fig.style.background = "#060d09";
+    fig.style.borderRadius = "16px";
+    fig.style.boxShadow = "0 10px 30px rgba(0,0,0,0.5)";
+    fig.style.padding = "12px";
     fig.style.minHeight = "200px";
+    fig.style.display = "flex";
+    fig.style.flexDirection = "column";
+    fig.style.alignItems = "center";
+    fig.style.justifyContent = "center";
 
     const navStyle = `
       .about-prev, .about-next {
         position: absolute;
-        bottom: 10px;
-        width: 30px;
-        height: 30px;
-        border-radius: 15px;
-        background: rgba(255,255,255,0.8);
-        border: none;
-        color: #000;
-        font-size: 20px;
+        bottom: 8px;
+        width: 32px;
+        height: 32px;
+        border-radius: 16px;
+        background: rgba(161,220,219,0.15);
+        border: 1px solid rgba(161,220,219,0.4);
+        color: #a1dcdb;
+        font-size: 18px;
         cursor: pointer;
-        z-index: 10;
-        transition: background .2s;
+        z-index: 20;
+        transition: background .2s, border-color .2s;
+        backdrop-filter: blur(4px);
       }
-      .about-prev { left: 10px; }
-      .about-next { right: 10px; }
-      .about-prev:hover, .about-next:hover { background: rgba(255,255,255,1); }
+      .about-prev { left: 8px; }
+      .about-next { right: 8px; }
+      .about-prev:hover, .about-next:hover {
+        background: rgba(161,220,219,0.25);
+        border-color: #a1dcdb;
+      }
+      .about-prev:focus-visible, .about-next:focus-visible {
+        outline: 2px solid #a1dcdb;
+        outline-offset: 2px;
+      }
     `;
     const styleEl = document.createElement('style');
     styleEl.textContent = navStyle;
