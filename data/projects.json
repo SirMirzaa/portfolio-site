@@ -95,10 +95,10 @@
     ],
     "image": "assets/images/fpga/fpga-board-landscape.jpg",
     "media": [
-      { "type": "video", "label": "Stopwatch demo", "src": "assets/videos/fpga/stopwatch.mp4" },
-      { "type": "video", "label": "ASCII scroll", "src": "assets/videos/fpga/ascii-scroll.mp4" },
-      { "type": "video", "label": "Text display", "src": "assets/videos/fpga/text-display.mp4" },
-      { "type": "video", "label": "Smiley pattern", "src": "assets/videos/fpga/smiley.mp4" }
+      { "type": "video", "label": "Stopwatch demo", "src": "assets/videos/FPGA/stopwatch.mp4" },
+      { "type": "video", "label": "ASCII scroll", "src": "assets/videos/FPGA/ascii-scroll.mp4" },
+      { "type": "video", "label": "Text display", "src": "assets/videos/FPGA/text-display.mp4" },
+      { "type": "video", "label": "Smiley pattern", "src": "assets/videos/FPGA/smiley.mp4" }
     ],
     "links": {
       "Drive": "https://drive.google.com/drive/folders/1q6ZJy5h7Ni76kciybMpmEZvHsp8TaM1g"
