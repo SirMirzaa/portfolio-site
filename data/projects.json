@@ -141,11 +141,6 @@
     "image": "assets/images/birotor/rig-photo.jpg",
     "media": [
       {
-        "type": "image",
-        "label": "Physical rig",
-        "src": "assets/images/birotor/rig-photo.jpg"
-      },
-      {
         "type": "video",
         "label": "Rig demo",
         "src": "assets/videos/birotor/birotor-rig-demo.mp4"
@@ -208,7 +203,8 @@
       {
         "type": "image",
         "label": "GUI",
-        "src": "assets/images/birotor/paper-p4-1.jpg"
+        "src": "assets/images/birotor/paper-p4-1.jpg",
+        "fit": "contain"
       },
       {
         "type": "image",
@@ -254,7 +250,7 @@
       },
       {
         "type": "image",
-        "label": "FOTBAR",
+        "label": "TEAM",
         "src": "assets/images/birotor/FOTBAR.jpeg",
         "fit": "contain"
       }
