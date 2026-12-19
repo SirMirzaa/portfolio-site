@@ -353,6 +353,7 @@ img { display: block; max-width: 100%; }
     #08110c;
 }
 .visual-frame video { display: block; width: 100%; height: 100%; object-fit: contain; }
+.visual-frame:has(video) { aspect-ratio: 16 / 9; }
 .visual-frame.is-video img { object-fit: contain; }
 .project:hover .visual-frame.is-video img { transform: none; }
 .visual-frame canvas { display: block; width: 100%; height: 100%; cursor: grab; }
