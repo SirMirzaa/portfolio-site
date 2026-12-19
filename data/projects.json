@@ -292,5 +292,38 @@
     ],
     "image": "",
     "links": {}
+  },
+  {
+    "id": "basketball",
+    "title": "Basketball Team",
+    "context": "Sports, Yogyakarta, Indonesia",
+    "date": "",
+    "featured": false,
+    "tags": [
+      "Basketball"
+    ],
+    "highlights": [],
+    "points": [
+      "Played basketball regularly, building teamwork, discipline, and quick decision-making through training and games."
+    ],
+    "image": "assets/images/basketball/1.jpg",
+    "media": [
+      {
+        "type": "image",
+        "label": "Basketball 1",
+        "src": "assets/images/basketball/1.jpg"
+      },
+      {
+        "type": "image",
+        "label": "Basketball 2",
+        "src": "assets/images/basketball/2.jpg"
+      },
+      {
+        "type": "image",
+        "label": "Basketball 3",
+        "src": "assets/images/basketball/3.jpg"
+      }
+    ],
+    "links": {}
   }
 ]

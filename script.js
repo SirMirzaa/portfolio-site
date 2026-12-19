@@ -50,6 +50,60 @@ function renderProfile(p, projectCount) {
     img.alt = p.name;
     img.loading = "lazy";
     fig.append(img);
+
+    // iOS-style about photo swipe
+    const aboutImages = [
+      "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.14.jpeg",
+      "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.15.jpeg",
+      "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.22 (1).jpeg",
+      "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (1).jpeg",
+      "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (2).jpeg"
+    ];
+    let aboutIdx = 0;
+
+    const aboutPrev = el("button", "about-prev");
+    aboutPrev.innerHTML = "‹";
+    aboutPrev.ariaLabel = "Previous photo";
+    const aboutNext = el("button", "about-next");
+    aboutNext.innerHTML = "›";
+    aboutNext.ariaLabel = "Next photo";
+
+    fig.style.position = "relative";
+    fig.style.minHeight = "200px";
+
+    const navStyle = `
+      .about-prev, .about-next {
+        position: absolute;
+        bottom: 10px;
+        width: 30px;
+        height: 30px;
+        border-radius: 15px;
+        background: rgba(255,255,255,0.8);
+        border: none;
+        color: #000;
+        font-size: 20px;
+        cursor: pointer;
+        z-index: 10;
+        transition: background .2s;
+      }
+      .about-prev { left: 10px; }
+      .about-next { right: 10px; }
+      .about-prev:hover, .about-next:hover { background: rgba(255,255,255,1); }
+    `;
+    const styleEl = document.createElement('style');
+    styleEl.textContent = navStyle;
+    document.head.append(styleEl);
+
+    aboutPrev.onclick = () => {
+      aboutIdx = (aboutIdx - 1 + aboutImages.length) % aboutImages.length;
+      img.src = aboutImages[aboutIdx];
+    };
+    aboutNext.onclick = () => {
+      aboutIdx = (aboutIdx + 1) % aboutImages.length;
+      img.src = aboutImages[aboutIdx];
+    };
+
+    fig.append(aboutPrev, aboutNext);
     fig.hidden = false;
   }
 

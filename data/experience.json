@@ -1,4 +1,4 @@
-[
+﻿[
   {
     "organization": "POVVAF 2026, UGM Vocational School",
     "logo": "assets/images/logos/povvaf.png",
@@ -78,15 +78,6 @@
       "assets/images/basketball/2.jpg",
       "assets/images/basketball/3.jpg"
     ]
-  },
-  {
-    "organization": "PIONIR UGM",
-    "role": "Head of DDD Action Plan",
-    "location": "Yogyakarta, Indonesia",
-    "period": "Aug 2025",
-    "points": [
-      "Led the planning and execution of event programs, coordinating team members for smooth and timely implementation.",
-      "Managed documentation, including photo and video production, and produced an official aftermovie."
-    ]
   }
 ]
+
