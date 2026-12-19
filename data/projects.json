@@ -6,11 +6,29 @@
     "date": "Nov 2026",
     "featured": true,
     "interactive": "birotor",
-    "tags": ["ESP32", "MPU6050", "PID Control", "System Identification", "C++", "Python", "PySide6", "MATLAB"],
+    "tags": [
+      "ESP32",
+      "MPU6050",
+      "PID Control",
+      "System Identification",
+      "C++",
+      "Python",
+      "PySide6",
+      "MATLAB"
+    ],
     "highlights": [
-      { "label": "Plant", "value": "Unstable 1-DOF, J 0.0140 kg·m², k −0.05 N·m/rad" },
-      { "label": "PID-S gains", "value": "Kp 1.940 · Ki 0.905 · Kd 1.494" },
-      { "label": "Hardware result", "value": "Overshoot 56% → 32% · std at 0° 1.00° → 0.62°" }
+      {
+        "label": "Plant",
+        "value": "Unstable 1-DOF, J 0.0140 kg·m², k −0.05 N·m/rad"
+      },
+      {
+        "label": "PID-S gains",
+        "value": "Kp 1.940 · Ki 0.905 · Kd 1.494"
+      },
+      {
+        "label": "Hardware result",
+        "value": "Overshoot 56% → 32% · std at 0° 1.00° → 0.62°"
+      }
     ],
     "points": [
       "Built a 1-DOF balancing birotor with two brushless motors on a 54 cm seesaw beam (±33° travel, 453.9 g) and identified the physical model from measurements: J = 0.0140 kg·m², b = 0.033 N·m·s/rad, unstable stiffness k = -0.05 N·m/rad, arm L = 0.25 m, thrust F(u) = 0.1241u - 0.316 N, motor lag τ = 0.17 s and transport delay 0.07 s.",
@@ -23,62 +41,217 @@
       {
         "title": "Physical model (Table I)",
         "rows": [
-          { "label": "Inertia J", "value": "0.0140 kg·m²" },
-          { "label": "Damping b", "value": "0.033 N·m·s/rad" },
-          { "label": "Stiffness k", "value": "-0.05 N·m/rad" },
-          { "label": "Motor arm L", "value": "0.25 m" },
-          { "label": "Thrust F(u)", "value": "0.1241u - 0.316 N (u 8-15%)" },
-          { "label": "Motor lag τ", "value": "0.17 s" },
-          { "label": "Transport delay", "value": "0.07 s" },
-          { "label": "Beam, mass", "value": "0.54 m, 453.9 g" }
+          {
+            "label": "Inertia J",
+            "value": "0.0140 kg·m²"
+          },
+          {
+            "label": "Damping b",
+            "value": "0.033 N·m·s/rad"
+          },
+          {
+            "label": "Stiffness k",
+            "value": "-0.05 N·m/rad"
+          },
+          {
+            "label": "Motor arm L",
+            "value": "0.25 m"
+          },
+          {
+            "label": "Thrust F(u)",
+            "value": "0.1241u - 0.316 N (u 8-15%)"
+          },
+          {
+            "label": "Motor lag τ",
+            "value": "0.17 s"
+          },
+          {
+            "label": "Transport delay",
+            "value": "0.07 s"
+          },
+          {
+            "label": "Beam, mass",
+            "value": "0.54 m, 453.9 g"
+          }
         ]
       },
       {
         "title": "PID tuning (Table III)",
         "rows": [
-          { "label": "PID-F Kp / Ti / Td", "value": "2.12 / 1.82 s / 0.359 s" },
-          { "label": "PID-F Ki / Kd", "value": "1.165 / 0.761" },
-          { "label": "PID-C Kp / Ti / Td", "value": "1.773 / 1.761 s / 0.795 s" },
-          { "label": "PID-S Kp / Ti / Td", "value": "1.940 / 2.144 s / 0.770 s" },
-          { "label": "PID-S Ki / Kd", "value": "0.905 / 1.494" },
-          { "label": "Design targets", "value": "ζ 0.8-1.2, ωn 1.16-1.2 rad/s" }
+          {
+            "label": "PID-F Kp / Ti / Td",
+            "value": "2.12 / 1.82 s / 0.359 s"
+          },
+          {
+            "label": "PID-F Ki / Kd",
+            "value": "1.165 / 0.761"
+          },
+          {
+            "label": "PID-C Kp / Ti / Td",
+            "value": "1.773 / 1.761 s / 0.795 s"
+          },
+          {
+            "label": "PID-S Kp / Ti / Td",
+            "value": "1.940 / 2.144 s / 0.770 s"
+          },
+          {
+            "label": "PID-S Ki / Kd",
+            "value": "0.905 / 1.494"
+          },
+          {
+            "label": "Design targets",
+            "value": "ζ 0.8-1.2, ωn 1.16-1.2 rad/s"
+          }
         ]
       },
       {
         "title": "Hardware results (Tables IV-V)",
         "rows": [
-          { "label": "Median overshoot", "value": "56% (F), 35% (C), 32% (S)" },
-          { "label": "Angle std at 0°", "value": "1.00°, 0.90°, 0.62°" },
-          { "label": "Total IAE", "value": "279, 276, 251 °·s" },
-          { "label": "Median rise time", "value": "0.39 s, 0.98 s, 0.93 s" },
-          { "label": "RMSE on V1", "value": "2.34°, 2.29°, 2.21°" },
-          { "label": "Model fit tf33", "value": "79.4% (V1), 78.4% (V2)" },
-          { "label": "Plant prediction fit", "value": "79.2% physics, 80.2% identified" }
+          {
+            "label": "Median overshoot",
+            "value": "56% (F), 35% (C), 32% (S)"
+          },
+          {
+            "label": "Angle std at 0°",
+            "value": "1.00°, 0.90°, 0.62°"
+          },
+          {
+            "label": "Total IAE",
+            "value": "279, 276, 251 °·s"
+          },
+          {
+            "label": "Median rise time",
+            "value": "0.39 s, 0.98 s, 0.93 s"
+          },
+          {
+            "label": "RMSE on V1",
+            "value": "2.34°, 2.29°, 2.21°"
+          },
+          {
+            "label": "Model fit tf33",
+            "value": "79.4% (V1), 78.4% (V2)"
+          },
+          {
+            "label": "Plant prediction fit",
+            "value": "79.2% physics, 80.2% identified"
+          }
         ]
       }
     ],
     "image": "assets/images/birotor/rig-photo.jpg",
     "media": [
-      { "type": "image", "label": "Physical rig", "src": "assets/images/birotor/rig-photo.jpg" },
-      { "type": "video", "label": "Rig demo", "src": "assets/videos/birotor/birotor-rig-demo.mp4" },
-      { "type": "video", "label": "CAD teardown", "src": "assets/videos/birotor/birotor-cad-overview.mp4" },
-      { "type": "video", "label": "Electronics & PCB", "src": "assets/videos/birotor/birotor-electronics-pcb.mp4" },
-      { "type": "video", "label": "PID results", "src": "assets/videos/birotor/birotor-pid-results.mp4" },
-      { "type": "image", "label": "CAD isometric", "src": "assets/images/birotor/cad-isometric.jpg", "fit": "contain" },
-      { "type": "image", "label": "CAD thrust geometry", "src": "assets/images/birotor/paper-p2-2.jpg", "fit": "contain" },
-      { "type": "schematic", "label": "Electronics wiring" },
-      { "type": "image", "label": "PCB layout", "src": "assets/images/birotor/paper-p2-4.jpg", "fit": "contain" },
-      { "type": "image", "label": "PID structure", "src": "assets/images/birotor/paper-p2-5.jpg", "fit": "contain" },
-      { "type": "image", "label": "Complementary filter", "src": "assets/images/birotor/paper-p2-6.jpg", "fit": "contain" },
-      { "type": "image", "label": "Control scheme", "src": "assets/images/birotor/paper-p3-1.jpg", "fit": "contain" },
-      { "type": "image", "label": "GUI", "src": "assets/images/birotor/paper-p4-1.jpg" },
-      { "type": "image", "label": "Setpoint MLPPS", "src": "assets/images/birotor/paper-p5-1.jpg", "fit": "contain" },
-      { "type": "image", "label": "Model validation", "src": "assets/images/birotor/paper-p5-2.jpg", "fit": "contain" },
-      { "type": "image", "label": "Open-loop Gp3", "src": "assets/images/birotor/paper-p6-1.jpg", "fit": "contain" },
-      { "type": "image", "label": "Open-loop Gp2", "src": "assets/images/birotor/paper-p6-2.jpg", "fit": "contain" },
-      { "type": "image", "label": "Steady state at 0°", "src": "assets/images/birotor/paper-p7-1.jpg", "fit": "contain" },
-      { "type": "image", "label": "Step response", "src": "assets/images/birotor/paper-p7-2.jpg", "fit": "contain" },
-      { "type": "image", "label": "MLPPS V1 tracking", "src": "assets/images/birotor/paper-p8-1.jpg", "fit": "contain" }
+      {
+        "type": "image",
+        "label": "Physical rig",
+        "src": "assets/images/birotor/rig-photo.jpg"
+      },
+      {
+        "type": "video",
+        "label": "Rig demo",
+        "src": "assets/videos/birotor/birotor-rig-demo.mp4"
+      },
+      {
+        "type": "video",
+        "label": "CAD teardown",
+        "src": "assets/videos/birotor/birotor-cad-overview.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Electronics & PCB",
+        "src": "assets/videos/birotor/birotor-electronics-pcb.mp4"
+      },
+      {
+        "type": "video",
+        "label": "PID results",
+        "src": "assets/videos/birotor/birotor-pid-results.mp4"
+      },
+      {
+        "type": "image",
+        "label": "CAD isometric",
+        "src": "assets/images/birotor/cad-isometric.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "CAD thrust geometry",
+        "src": "assets/images/birotor/paper-p2-2.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "schematic",
+        "label": "Electronics wiring"
+      },
+      {
+        "type": "image",
+        "label": "PCB layout",
+        "src": "assets/images/birotor/paper-p2-4.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "PID structure",
+        "src": "assets/images/birotor/paper-p2-5.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "Complementary filter",
+        "src": "assets/images/birotor/paper-p2-6.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "Control scheme",
+        "src": "assets/images/birotor/paper-p3-1.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "GUI",
+        "src": "assets/images/birotor/paper-p4-1.jpg"
+      },
+      {
+        "type": "image",
+        "label": "Setpoint MLPPS",
+        "src": "assets/images/birotor/paper-p5-1.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "Model validation",
+        "src": "assets/images/birotor/paper-p5-2.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "Open-loop Gp3",
+        "src": "assets/images/birotor/paper-p6-1.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "Open-loop Gp2",
+        "src": "assets/images/birotor/paper-p6-2.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "Steady state at 0°",
+        "src": "assets/images/birotor/paper-p7-1.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "Step response",
+        "src": "assets/images/birotor/paper-p7-2.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "MLPPS V1 tracking",
+        "src": "assets/images/birotor/paper-p8-1.jpg",
+        "fit": "contain"
+      }
     ],
     "links": {}
   },
@@ -88,11 +261,28 @@
     "context": "Power Electronics PBL + IoT Lab, TRIK UGM (Team of 4)",
     "date": "2026",
     "featured": true,
-    "tags": ["RP2040", "ESP32-C3", "MATLAB/Simulink", "Digital PID", "Anti-Windup", "KiCad", "300 kHz"],
+    "tags": [
+      "RP2040",
+      "ESP32-C3",
+      "MATLAB/Simulink",
+      "Digital PID",
+      "Anti-Windup",
+      "KiCad",
+      "300 kHz"
+    ],
     "highlights": [
-      { "label": "Simulation", "value": "24 → 48 V · 72 W" },
-      { "label": "Hardware", "value": "12 → 24 V · 300 kHz" },
-      { "label": "PID response", "value": "0.37% OS · 7.88 ms" }
+      {
+        "label": "Simulation",
+        "value": "24 → 48 V · 72 W"
+      },
+      {
+        "label": "Hardware",
+        "value": "12 → 24 V · 300 kHz"
+      },
+      {
+        "label": "PID response",
+        "value": "0.37% OS · 7.88 ms"
+      }
     ],
     "points": [
       "Designed and simulated the PBL-B boost converter in MATLAB/Simulink: 24 V to 48 V, 72 W, 20 kHz switching, 680 µH inductor and 220 µF output capacitor, tested across 20 to 28 V input and 16 to 64 Ω loads.",
@@ -106,27 +296,81 @@
         "type": "pcb3d",
         "label": "Boost 3D",
         "boards": [
-          { "name": "Boost", "src": "assets/models/boost/boost.glb", "flipX": true }
+          {
+            "name": "Boost",
+            "src": "assets/models/boost/boost.glb",
+            "flipX": true
+          }
         ]
       },
       {
         "type": "pcb3d",
         "label": "IoT 3D",
         "boards": [
-          { "name": "IoT", "src": "assets/models/boost/iot.glb" }
+          {
+            "name": "IoT",
+            "src": "assets/models/boost/iot.glb"
+          }
         ]
       },
-      { "type": "image", "label": "Boost top", "src": "assets/images/boost/BOOST TOP.png", "fit": "contain" },
-      { "type": "image", "label": "Boost bottom", "src": "assets/images/boost/BOOST BOTTOM.png", "fit": "contain" },
-      { "type": "image", "label": "IoT top", "src": "assets/images/boost/TOP IOT.png", "fit": "contain" },
-      { "type": "image", "label": "IoT bottom", "src": "assets/images/boost/BOTTOM IOT.png", "fit": "contain" },
-      { "type": "image", "label": "Boost layout", "src": "assets/images/boost/PCB BOOST.png", "fit": "contain" },
-      { "type": "image", "label": "IoT layout", "src": "assets/images/boost/PCB IOT.png", "fit": "contain" },
-      { "type": "image", "label": "Panel layout", "src": "assets/images/boost/boost-pcb.png", "fit": "contain" },
-      { "type": "image", "label": "Schematic", "src": "assets/images/boost/boost-schematic.jpg", "fit": "contain" },
-      { "type": "image", "label": "IoT schematic", "src": "assets/images/boost/IOT SCHEMA.png", "fit": "contain" }
+      {
+        "type": "image",
+        "label": "Boost top",
+        "src": "assets/images/boost/BOOST TOP.png",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "Boost bottom",
+        "src": "assets/images/boost/BOOST BOTTOM.png",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "IoT top",
+        "src": "assets/images/boost/TOP IOT.png",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "IoT bottom",
+        "src": "assets/images/boost/BOTTOM IOT.png",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "Boost layout",
+        "src": "assets/images/boost/PCB BOOST.png",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "IoT layout",
+        "src": "assets/images/boost/PCB IOT.png",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "Panel layout",
+        "src": "assets/images/boost/boost-pcb.png",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "Schematic",
+        "src": "assets/images/boost/boost-schematic.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "IoT schematic",
+        "src": "assets/images/boost/IOT SCHEMA.png",
+        "fit": "contain"
+      }
     ],
-    "links": { "github": "https://github.com/SirMirzaa/Boost-Converter-PID-Digital-Anti-Windup" }
+    "links": {
+      "github": "https://github.com/SirMirzaa/Boost-Converter-PID-Digital-Anti-Windup"
+    }
   },
   {
     "id": "fpga-stopwatch-dotmatrix",
@@ -134,10 +378,23 @@
     "context": "Digital Engineering Lab Project",
     "date": "Apr to May 2026",
     "featured": true,
-    "tags": ["Verilog", "Quartus Prime", "FPGA", "DE0-Nano", "7-segment", "Dot Matrix"],
+    "tags": [
+      "Verilog",
+      "Quartus Prime",
+      "FPGA",
+      "DE0-Nano",
+      "7-segment",
+      "Dot Matrix"
+    ],
     "highlights": [
-      { "label": "Clock", "value": "50 MHz" },
-      { "label": "Display", "value": "4-digit 7-seg, 8×8 LED matrix" }
+      {
+        "label": "Clock",
+        "value": "50 MHz"
+      },
+      {
+        "label": "Display",
+        "value": "4-digit 7-seg, 8×8 LED matrix"
+      }
     ],
     "points": [
       "Designed a 4-digit stopwatch with start, stop, and reset controls using hierarchical Verilog modules: clock dividers (1 Hz, 50 Hz, 200 Hz), BCD counters with ripple carry, BCD-to-7-segment decoders, and a time-multiplexed 7-segment display driver.",
@@ -146,10 +403,26 @@
     ],
     "image": "assets/images/fpga/fpga-board-v2.jpg",
     "media": [
-      { "type": "video", "label": "Stopwatch demo", "src": "assets/videos/FPGA/fpga-stopwatch.mp4" },
-      { "type": "video", "label": "ASCII scroll", "src": "assets/videos/FPGA/fpga-ascii-scroll.mp4" },
-      { "type": "video", "label": "Text display", "src": "assets/videos/FPGA/fpga-text-display.mp4" },
-      { "type": "video", "label": "Smiley pattern", "src": "assets/videos/FPGA/fpga-smiley-v2.mp4" }
+      {
+        "type": "video",
+        "label": "Stopwatch demo",
+        "src": "assets/videos/FPGA/fpga-stopwatch.mp4"
+      },
+      {
+        "type": "video",
+        "label": "ASCII scroll",
+        "src": "assets/videos/FPGA/fpga-ascii-scroll.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Text display",
+        "src": "assets/videos/FPGA/fpga-text-display.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Smiley pattern",
+        "src": "assets/videos/FPGA/fpga-smiley-v2.mp4"
+      }
     ],
     "links": {
       "Drive": "https://drive.google.com/drive/folders/1q6ZJy5h7Ni76kciybMpmEZvHsp8TaM1g"
@@ -161,11 +434,27 @@
     "context": "Academic Project, Sensor & Actuator (Team of 4)",
     "date": "Jun 2026",
     "featured": true,
-    "tags": ["Arduino Nano", "MPU6050 DMP", "C++", "KiCad", "CNC Milling", "Processing"],
+    "tags": [
+      "Arduino Nano",
+      "MPU6050 DMP",
+      "C++",
+      "KiCad",
+      "CNC Milling",
+      "Processing"
+    ],
     "highlights": [
-      { "label": "Axes", "value": "Roll, pitch, yaw" },
-      { "label": "PCB", "value": "Single-sided, CNC-milled" },
-      { "label": "Display", "value": "128×64 OLED" }
+      {
+        "label": "Axes",
+        "value": "Roll, pitch, yaw"
+      },
+      {
+        "label": "PCB",
+        "value": "Single-sided, CNC-milled"
+      },
+      {
+        "label": "Display",
+        "value": "128×64 OLED"
+      }
     ],
     "points": [
       "Built a self-stabilizing 3-axis gimbal with an Arduino Nano, MPU6050 IMU, three MG90S servos, and an SSD1306 OLED, powered by two 18650 cells through a 5 V buck converter, in a 3D-printed frame designed by a teammate in Autodesk Inventor.",
@@ -175,19 +464,63 @@
     ],
     "image": "assets/images/gimbal/pcb-3d.jpg",
     "media": [
-      { "type": "image", "label": "Assembled", "src": "assets/images/gimbal/assembled-front.jpg", "fit": "contain" },
-      { "type": "stl", "label": "3D frame", "parts": [
-        { "label": "Top platform", "src": "assets/models/gimbal/top-platform.stl" },
-        { "label": "Pitch base", "src": "assets/models/gimbal/pitch-servo-base.stl" },
-        { "label": "Roll base", "src": "assets/models/gimbal/roll-servo-base.stl" },
-        { "label": "Yaw mount", "src": "assets/models/gimbal/yaw-servo-mount.stl" },
-        { "label": "Bottom cover", "src": "assets/models/gimbal/bottom-cover.stl" }
-      ] },
-      { "type": "image", "label": "PCB 3D", "src": "assets/images/gimbal/pcb-3d.jpg" },
-      { "type": "image", "label": "PCB copper", "src": "assets/images/gimbal/pcb-copper-bottom.jpg" },
-      { "type": "video", "label": "CNC milling", "src": "assets/videos/gimbal-cnc-milling.mp4" },
-      { "type": "video", "label": "Soldering", "src": "assets/videos/gimbal-soldering.mp4" },
-      { "type": "image", "label": "OLED", "src": "assets/images/gimbal/oled-running.jpg" }
+      {
+        "type": "image",
+        "label": "Assembled",
+        "src": "assets/images/gimbal/assembled-front.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "stl",
+        "label": "3D frame",
+        "parts": [
+          {
+            "label": "Top platform",
+            "src": "assets/models/gimbal/top-platform.stl"
+          },
+          {
+            "label": "Pitch base",
+            "src": "assets/models/gimbal/pitch-servo-base.stl"
+          },
+          {
+            "label": "Roll base",
+            "src": "assets/models/gimbal/roll-servo-base.stl"
+          },
+          {
+            "label": "Yaw mount",
+            "src": "assets/models/gimbal/yaw-servo-mount.stl"
+          },
+          {
+            "label": "Bottom cover",
+            "src": "assets/models/gimbal/bottom-cover.stl"
+          }
+        ]
+      },
+      {
+        "type": "image",
+        "label": "PCB 3D",
+        "src": "assets/images/gimbal/pcb-3d.jpg"
+      },
+      {
+        "type": "image",
+        "label": "PCB copper",
+        "src": "assets/images/gimbal/pcb-copper-bottom.jpg"
+      },
+      {
+        "type": "video",
+        "label": "CNC milling",
+        "src": "assets/videos/gimbal-cnc-milling.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Soldering",
+        "src": "assets/videos/gimbal-soldering.mp4"
+      },
+      {
+        "type": "image",
+        "label": "OLED",
+        "src": "assets/images/gimbal/oled-running.jpg"
+      }
     ],
     "links": {}
   },
@@ -197,12 +530,35 @@
     "context": "Freelance Project",
     "date": "2026",
     "featured": true,
-    "tags": ["ESP32-C3", "C++", "VL53L0X", "WS2812B", "KiCad", "LittleFS", "PWA", "Expo", "TypeScript", "3D Printing"],
+    "tags": [
+      "ESP32-C3",
+      "C++",
+      "VL53L0X",
+      "WS2812B",
+      "KiCad",
+      "LittleFS",
+      "PWA",
+      "Expo",
+      "TypeScript",
+      "3D Printing"
+    ],
     "highlights": [
-      { "label": "Capacity", "value": "0 to 700 mL" },
-      { "label": "Sensor", "value": "VL53L0X ToF" },
-      { "label": "Connectivity", "value": "Offline WiFi AP" },
-      { "label": "Dashboard", "value": "Expo React Native PWA" }
+      {
+        "label": "Capacity",
+        "value": "0 to 700 mL"
+      },
+      {
+        "label": "Sensor",
+        "value": "VL53L0X ToF"
+      },
+      {
+        "label": "Connectivity",
+        "value": "Offline WiFi AP"
+      },
+      {
+        "label": "Dashboard",
+        "value": "Expo React Native PWA"
+      }
     ],
     "points": [
       "Built an IoT water bottle that measures water level with a VL53L0X time-of-flight sensor (7-sample median filter, calibrated empty/full distance mapped to 0 to 700 mL) and shows fill status on a 12-LED WS2812B ring.",
@@ -212,11 +568,31 @@
     ],
     "image": "assets/images/h2o-halo-pcb-top.png",
     "media": [
-      { "type": "image", "label": "PWA dashboard", "src": "assets/images/smartbottle/pwa-dashboard.jpg" },
-      { "type": "image", "label": "PCB top", "src": "assets/images/h2o-halo-pcb-top.png" },
-      { "type": "image", "label": "PCB bottom", "src": "assets/images/h2o-halo-pcb-bottom.png" },
-      { "type": "stl", "label": "3D bottle", "src": "assets/models/h2o-halo-bottle.stl" },
-      { "type": "stl", "label": "3D lid", "src": "assets/models/h2o-halo-lid.stl" }
+      {
+        "type": "image",
+        "label": "PWA dashboard",
+        "src": "assets/images/smartbottle/pwa-dashboard.jpg"
+      },
+      {
+        "type": "image",
+        "label": "PCB top",
+        "src": "assets/images/h2o-halo-pcb-top.png"
+      },
+      {
+        "type": "image",
+        "label": "PCB bottom",
+        "src": "assets/images/h2o-halo-pcb-bottom.png"
+      },
+      {
+        "type": "stl",
+        "label": "3D bottle",
+        "src": "assets/models/h2o-halo-bottle.stl"
+      },
+      {
+        "type": "stl",
+        "label": "3D lid",
+        "src": "assets/models/h2o-halo-lid.stl"
+      }
     ],
     "links": {}
   },
@@ -226,11 +602,26 @@
     "context": "Python PRO Final Project, Kodland",
     "date": "Dec 2024",
     "featured": true,
-    "tags": ["Python", "Flask", "Jinja2", "HTML/CSS", "Responsive UI"],
+    "tags": [
+      "Python",
+      "Flask",
+      "Jinja2",
+      "HTML/CSS",
+      "Responsive UI"
+    ],
     "highlights": [
-      { "label": "Stack", "value": "Python, Flask, Jinja2" },
-      { "label": "Scope", "value": "3 categories, 24 result combinations" },
-      { "label": "Features", "value": "2-step quiz, results, validated form" }
+      {
+        "label": "Stack",
+        "value": "Python, Flask, Jinja2"
+      },
+      {
+        "label": "Scope",
+        "value": "3 categories, 24 result combinations"
+      },
+      {
+        "label": "Features",
+        "value": "2-step quiz, results, validated form"
+      }
     ],
     "points": [
       "Built my Python PRO certification final project: an interactive Flask web app that helps users explore the environmental impact of everyday AC use, motor vehicles, and household chemicals.",
@@ -239,11 +630,85 @@
     ],
     "image": "assets/images/calculator/overview.jpg",
     "media": [
-      { "type": "image", "label": "App overview", "src": "assets/images/calculator/overview.jpg" },
-      { "type": "image", "label": "Home", "src": "assets/images/calculator/home.jpg" },
-      { "type": "image", "label": "Options", "src": "assets/images/calculator/options.jpg" },
-      { "type": "image", "label": "Result", "src": "assets/images/calculator/result.jpg" },
-      { "type": "image", "label": "Form", "src": "assets/images/calculator/form.jpg" }
+      {
+        "type": "image",
+        "label": "App overview",
+        "src": "assets/images/calculator/overview.jpg"
+      },
+      {
+        "type": "image",
+        "label": "Home",
+        "src": "assets/images/calculator/home.jpg"
+      },
+      {
+        "type": "image",
+        "label": "Options",
+        "src": "assets/images/calculator/options.jpg"
+      },
+      {
+        "type": "image",
+        "label": "Result",
+        "src": "assets/images/calculator/result.jpg"
+      },
+      {
+        "type": "image",
+        "label": "Form",
+        "src": "assets/images/calculator/form.jpg"
+      },
+      {
+        "type": "image",
+        "label": "1",
+        "src": "assets/images/KulinArea/1.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "2",
+        "src": "assets/images/KulinArea/2.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "3",
+        "src": "assets/images/KulinArea/3.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "4",
+        "src": "assets/images/KulinArea/4.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "5",
+        "src": "assets/images/KulinArea/5.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "1",
+        "src": "assets/images/POVVAF/1.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "2",
+        "src": "assets/images/POVVAF/2.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "3",
+        "src": "assets/images/POVVAF/3.jpg",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "4",
+        "src": "assets/images/POVVAF/4.jpg",
+        "fit": "contain"
+      }
     ],
     "links": {}
   },
@@ -253,7 +718,11 @@
     "context": "Micro Club UGM",
     "date": "2025",
     "featured": false,
-    "tags": ["Line Follower", "PCB Design", "Soccer Robot"],
+    "tags": [
+      "Line Follower",
+      "PCB Design",
+      "Soccer Robot"
+    ],
     "highlights": [],
     "points": [
       "Designed and developed an analog line follower robot.",
@@ -268,7 +737,11 @@
     "context": "Gamaforce UGM",
     "date": "2025",
     "featured": false,
-    "tags": ["UAV", "Flight Controller", "Mission Planner"],
+    "tags": [
+      "UAV",
+      "Flight Controller",
+      "Mission Planner"
+    ],
     "highlights": [],
     "points": [
       "Contributed to UAV electronic system integration by wiring and configuring the flight controller (FC), receiver, servo, and ESC.",
@@ -283,7 +756,12 @@
     "context": "Kodland",
     "date": "2023 & 2024",
     "featured": false,
-    "tags": ["Python", "Discord Bot", "API", "Teachable Machine"],
+    "tags": [
+      "Python",
+      "Discord Bot",
+      "API",
+      "Teachable Machine"
+    ],
     "highlights": [],
     "points": [
       "Developed Python-based projects, including Discord bot automation and Weather API integration.",
