@@ -1689,6 +1689,7 @@ function mediaVisual(p) {
   let transitionTimer = null;
   let switchToken = 0;
   let dl = null;
+  let counter = null;
 
   const preloadImage = (src) => new Promise((resolve) => {
     const img = new Image();
@@ -1834,6 +1835,10 @@ function mediaVisual(p) {
     if (!isFirst && activeItem === m) return;
 
     tabs.querySelectorAll(".media-tab").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
+    if (counter) {
+      const idx = p.media.indexOf(m);
+      counter.textContent = `${String(idx + 1).padStart(2, "0")} / ${p.media.length}`;
+    }
     if (dl) {
       // The download link follows the open 3D tab
       dl.hidden = m.type !== "stl";
@@ -1862,7 +1867,7 @@ function mediaVisual(p) {
     if (isFirst || !animate) {
       flushTransition();
       if (prevCleanup) prevCleanup();
-      frame.replaceChildren();
+      frame.querySelectorAll(".media-slide").forEach((node) => node.remove());
       applyFrameClasses(m, preloadedMedia);
       const nextSlide = buildSlide(m, preloadedMedia);
       frame.append(nextSlide);
@@ -1934,9 +1939,14 @@ function mediaVisual(p) {
     }, 450);
   };
 
-  p.media.forEach((m) => {
-    const btn = el("button", "media-tab", m.label);
+  p.media.forEach((m, i) => {
+    const btn = el("button", "media-tab");
     btn.type = "button";
+    btn.append(
+      el("span", "media-tab-num", String(i + 1).padStart(2, "0")),
+      el("span", "media-tab-label", m.label)
+    );
+    btn.setAttribute("aria-label", `${m.label}, media ${i + 1} of ${p.media.length}`);
     btn.addEventListener("click", () => show(m, btn));
     tabs.append(btn);
   });
@@ -1946,7 +1956,37 @@ function mediaVisual(p) {
     tabs.append(dl);
   }
 
-  wrap.append(frame, tabs);
+  const panel = el("div", "media-panel");
+  const panelHead = el("div", "media-panel-head");
+  panelHead.append(el("span", "media-panel-title", "Project gallery"));
+  if (p.media.length > 1) {
+    panelHead.append(el("span", "media-panel-hint", "Choose a tab or use arrows"));
+  }
+  panel.append(panelHead, tabs);
+
+  let chrome = null;
+  if (p.media.length > 1) {
+    chrome = el("div", "media-chrome");
+    counter = el("span", "media-counter", `01 / ${p.media.length}`);
+    const prev = el("button", "media-nav media-prev", "‹");
+    const next = el("button", "media-nav media-next", "›");
+    prev.type = "button";
+    next.type = "button";
+    prev.setAttribute("aria-label", "Previous media");
+    next.setAttribute("aria-label", "Next media");
+    const step = (dir) => {
+      const idx = p.media.indexOf(activeItem);
+      const nextIdx = (idx + dir + p.media.length) % p.media.length;
+      const btn = tabs.querySelectorAll(".media-tab")[nextIdx];
+      show(p.media[nextIdx], btn);
+    };
+    prev.addEventListener("click", () => step(-1));
+    next.addEventListener("click", () => step(1));
+    chrome.append(prev, next, counter);
+  }
+
+  wrap.append(frame, panel);
+  if (chrome) frame.append(chrome);
   show(p.media[0], tabs.querySelector(".media-tab"));
   return wrap;
 }

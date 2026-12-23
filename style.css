@@ -426,19 +426,78 @@ img { display: block; max-width: 100%; }
 .project:hover .visual-frame img { transform: scale(1.04); filter: saturate(1) contrast(1.05) brightness(1); }
 
 /* Image / 3D switcher */
-.media-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+.media-panel { margin-top: 1rem; }
+.project-interactive .media .media-panel { margin-top: 0; }
+.media-panel-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 0.35rem 1rem; flex-wrap: wrap;
+  margin-bottom: 0.6rem;
+}
+.media-panel-title {
+  display: inline-flex; align-items: center; gap: 0.45rem;
+  font-family: var(--mono); font-size: 0.64rem; letter-spacing: 1.6px; text-transform: uppercase;
+  color: var(--accent-2);
+}
+.media-panel-title::before {
+  content: ""; width: 6px; height: 6px; border-radius: 50%;
+  background: var(--accent); box-shadow: 0 0 8px var(--accent);
+}
+.media-panel-hint { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.7px; color: var(--text-3); }
+.media-tabs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0; }
 .media-tab {
+  display: inline-flex; align-items: center; gap: 0.45rem;
   font-family: var(--mono); font-size: 0.7rem; letter-spacing: 1px; text-transform: uppercase;
-  padding: 0.45rem 0.9rem; border-radius: 999px; cursor: pointer;
+  padding: 0.45rem 0.9rem 0.45rem 0.7rem; border-radius: 999px; cursor: pointer;
   border: 1px solid var(--border); background: var(--surface); color: var(--text-2);
   transition: all .25s var(--ease);
 }
-.media-tab:hover { border-color: var(--border-hover); color: var(--text); }
-.media-tab[aria-pressed="true"] { border-color: rgba(45,212,191,0.5); background: var(--accent-soft); color: var(--accent); }
+.media-tab-num { font-size: 0.58rem; letter-spacing: 0.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.media-tab:hover { border-color: var(--border-hover); color: var(--text); transform: translateY(-1px); }
+.media-tab:active { transform: translateY(0) scale(0.98); }
+.media-tab[aria-pressed="true"] {
+  border-color: rgba(45,212,191,0.5); background: var(--accent-soft); color: var(--accent);
+  box-shadow: 0 0 0 1px rgba(45,212,191,0.14), 0 6px 18px rgba(0,0,0,0.28);
+}
+.media-tab[aria-pressed="true"] .media-tab-num { color: var(--accent); }
 .media-tab:focus-visible, .media-download:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .media-download { margin-left: auto; font-family: var(--mono); font-size: 0.7rem; letter-spacing: 1px; color: var(--text-3); transition: color .25s; }
 .media-download:hover { color: var(--accent); }
 .media-download[hidden] { display: none; }
+
+/* Always-visible slideshow chrome: clear affordance for casual visitors */
+.media-chrome { position: absolute; inset: 0; z-index: 3; pointer-events: none; font-family: var(--mono); }
+.media-counter {
+  position: absolute; top: 0.75rem; right: 0.75rem;
+  padding: 0.3rem 0.55rem; border-radius: 999px;
+  border: 1px solid rgba(161,220,219,0.25);
+  background: rgba(6,13,9,0.72); backdrop-filter: blur(8px);
+  color: var(--accent-2); font-size: 0.62rem; letter-spacing: 1px;
+  font-variant-numeric: tabular-nums;
+}
+.media-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(161,220,219,0.28);
+  background: rgba(6,13,9,0.72); backdrop-filter: blur(8px);
+  color: var(--text); font-size: 1.15rem; line-height: 1; padding: 0 0 0.08rem;
+  cursor: pointer; pointer-events: auto; opacity: 0.8;
+  transition: opacity .2s, border-color .2s, background .2s, transform .2s;
+}
+.media-nav:hover { opacity: 1; border-color: rgba(120,207,110,0.6); background: rgba(15,35,22,0.9); }
+.media-nav:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.media-nav:active { transform: translateY(-50%) scale(0.94); }
+.media-prev { left: 0.75rem; }
+.media-next { right: 0.75rem; }
+.visual-frame.is-schematic .media-chrome { display: none; }
+@media (max-width: 560px) {
+  .media-nav { width: 2rem; height: 2rem; font-size: 1rem; }
+  .media-prev { left: 0.5rem; }
+  .media-next { right: 0.5rem; }
+  .media-counter { top: 0.5rem; right: 0.5rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .media-tab, .media-nav { transition: none; }
+}
 
 /* Interactive wiring schematic (Balancing Birotor) */
 .visual-frame.is-schematic {
