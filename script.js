@@ -15,6 +15,12 @@ function el(tag, className, text) {
   return node;
 }
 
+const CHEVRON_LEFT = "M14.5 5.5 8 12l6.5 6.5";
+const CHEVRON_RIGHT = "M9.5 5.5 16 12l-6.5 6.5";
+function chevronSvg(d) {
+  return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+}
+
 function tagList(items) {
   const wrap = el("div", "tags");
   items.forEach((t) => wrap.append(el("span", "tag", t)));
@@ -64,10 +70,14 @@ function renderProfile(p, projectCount) {
     });
     const title = el("span", "mac-title", "mirza-log");
     const nav = el("div", "mac-nav");
-    const prev = el("button", "mac-arrow", "‹");
+    const prev = el("button", "mac-arrow");
+    prev.type = "button";
+    prev.innerHTML = chevronSvg(CHEVRON_LEFT);
     prev.ariaLabel = "Previous photo";
     const counter = el("span", "mac-counter", "1/3");
-    const next = el("button", "mac-arrow", "›");
+    const next = el("button", "mac-arrow");
+    next.type = "button";
+    next.innerHTML = chevronSvg(CHEVRON_RIGHT);
     next.ariaLabel = "Next photo";
     nav.append(prev, counter, next);
     topbar.append(traffic, title, nav);
@@ -1837,7 +1847,7 @@ function mediaVisual(p) {
     tabs.querySelectorAll(".media-tab").forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
     if (counter) {
       const idx = p.media.indexOf(m);
-      counter.textContent = `${String(idx + 1).padStart(2, "0")} / ${p.media.length}`;
+      counter.textContent = `${idx + 1}/${p.media.length}`;
     }
     if (dl) {
       // The download link follows the open 3D tab
@@ -1964,17 +1974,24 @@ function mediaVisual(p) {
   }
   panel.append(panelHead, tabs);
 
-  let chrome = null;
+  const win = el("div", "media-window");
+  const topbar = el("div", "mac-topbar");
+  const traffic = el("div", "mac-traffic");
+  ["red", "yellow", "green"].forEach((c) => {
+    traffic.append(el("span", "mac-dot mac-dot-" + c));
+  });
+  const logName = p.log || `${p.id.split("-")[0]}-log`;
+  const winTitle = el("span", "mac-title", logName);
+  topbar.append(traffic, winTitle);
   if (p.media.length > 1) {
-    chrome = el("div", "media-chrome");
-    counter = el("span", "media-counter", `01 / ${p.media.length}`);
-    const chevron = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-    const prev = el("button", "media-nav media-prev");
-    const next = el("button", "media-nav media-next");
-    prev.innerHTML = chevron("M14.5 5.5 8 12l6.5 6.5");
-    next.innerHTML = chevron("M9.5 5.5 16 12l-6.5 6.5");
+    const nav = el("div", "mac-nav");
+    counter = el("span", "mac-counter", `1/${p.media.length}`);
+    const prev = el("button", "mac-arrow");
+    const next = el("button", "mac-arrow");
     prev.type = "button";
     next.type = "button";
+    prev.innerHTML = chevronSvg(CHEVRON_LEFT);
+    next.innerHTML = chevronSvg(CHEVRON_RIGHT);
     prev.setAttribute("aria-label", "Previous media");
     next.setAttribute("aria-label", "Next media");
     const step = (dir) => {
@@ -1985,11 +2002,12 @@ function mediaVisual(p) {
     };
     prev.addEventListener("click", () => step(-1));
     next.addEventListener("click", () => step(1));
-    chrome.append(prev, next, counter);
+    nav.append(prev, counter, next);
+    topbar.append(nav);
   }
+  win.append(topbar, frame);
 
-  wrap.append(frame, panel);
-  if (chrome) frame.append(chrome);
+  wrap.append(win, panel);
   show(p.media[0], tabs.querySelector(".media-tab"));
   return wrap;
 }

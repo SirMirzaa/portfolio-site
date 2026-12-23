@@ -255,7 +255,8 @@
         "fit": "contain"
       }
     ],
-    "links": {}
+    "links": {},
+    "log": "balancing-log"
   },
   {
     "id": "boost-converter-pid",
@@ -372,7 +373,8 @@
     ],
     "links": {
       "github": "https://github.com/SirMirzaa/Boost-Converter-PID-Digital-Anti-Windup"
-    }
+    },
+    "log": "boost-log"
   },
   {
     "id": "fpga-stopwatch-dotmatrix",
@@ -428,7 +430,8 @@
     ],
     "links": {
       "Drive": "https://drive.google.com/drive/folders/1q6ZJy5h7Ni76kciybMpmEZvHsp8TaM1g"
-    }
+    },
+    "log": "fpga-log"
   },
   {
     "id": "gimbal-stabilizer",
@@ -523,7 +526,8 @@
         "fit": "contain"
       }
     ],
-    "links": {}
+    "links": {},
+    "log": "gimbal-log"
   },
   {
     "id": "smart-hydration-bottle",
@@ -597,7 +601,8 @@
         "src": "assets/models/h2o-halo-lid.stl"
       }
     ],
-    "links": {}
+    "links": {},
+    "log": "bottle-log"
   },
   {
     "id": "climate-impact-calculator",
@@ -659,7 +664,8 @@
         "src": "assets/images/calculator/form.jpg"
       }
     ],
-    "links": {}
+    "links": {},
+    "log": "climate-log"
   },
   {
     "id": "robotics-development",
@@ -751,6 +757,7 @@
         "src": "assets/images/basketball/3.jpg"
       }
     ],
-    "links": {}
+    "links": {},
+    "log": "basketball-log"
   }
 ]

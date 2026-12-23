@@ -253,9 +253,11 @@ img { display: block; max-width: 100%; }
   background: rgba(161,220,219,0.08);
   color: #a1dcdb; font-size: 16px; line-height: 1;
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
-  transition: background .2s, border-color .2s;
+  transition: background .2s, border-color .2s, transform .2s;
 }
+.mac-arrow svg { width: 13px; height: 13px; display: block; pointer-events: none; }
 .mac-arrow:hover { background: rgba(161,220,219,0.18); border-color: rgba(161,220,219,0.5); }
+.mac-arrow:active { transform: scale(0.92); background: rgba(161,220,219,0.22); }
 .mac-arrow:focus-visible { outline: 2px solid #a1dcdb; outline-offset: 2px; }
 .mac-counter {
   font-family: var(--mono); font-size: 0.8rem;
@@ -463,71 +465,23 @@ img { display: block; max-width: 100%; }
 .media-download:hover { color: var(--accent); }
 .media-download[hidden] { display: none; }
 
-/* Always-visible slideshow chrome: clear affordance for casual visitors */
-.media-chrome { position: absolute; inset: 0; z-index: 3; pointer-events: none; font-family: var(--mono); }
-/* Apple-style frosted glass pill (iOS Photos / macOS Quick Look feel) */
-.media-counter {
-  position: absolute; top: 0.75rem; right: 0.75rem;
-  padding: 0.32rem 0.65rem; border-radius: 999px;
-  border: 1px solid rgba(255,255,255,0.24);
-  background: rgba(20,28,22,0.38);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 4px 14px rgba(0,0,0,0.3);
-  color: rgba(244,248,234,0.95); font-size: 0.62rem; letter-spacing: 0.9px;
-  font-variant-numeric: tabular-nums;
+/* Mac-style window chrome around project media */
+.media-window {
+  border-radius: 14px; overflow: hidden;
+  border: 1px solid rgba(161,220,219,0.16);
+  background: #080f0b;
+  box-shadow: 0 18px 44px rgba(0,0,0,0.55);
 }
-/* Apple-style Liquid Glass circular chevron buttons */
-.media-nav {
-  position: absolute; top: 50%; transform: translateY(-50%);
-  width: 2.5rem; height: 2.5rem; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  border: 1px solid rgba(255,255,255,0.28); padding: 0;
-  background: linear-gradient(180deg, rgba(255,255,255,0.22), rgba(255,255,255,0.10));
-  -webkit-backdrop-filter: blur(22px) saturate(180%);
-  backdrop-filter: blur(22px) saturate(180%);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,0.38),
-    inset 0 -1px 0 rgba(0,0,0,0.16),
-    0 8px 24px rgba(0,0,0,0.35);
-  color: #f4f8ea;
-  cursor: pointer; pointer-events: auto;
-  transition: background .2s var(--ease), border-color .2s var(--ease), transform .2s var(--ease), box-shadow .2s var(--ease);
-}
-.media-nav::before {
-  content: ""; position: absolute; inset: 1px; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(180deg, rgba(255,255,255,0.30), rgba(255,255,255,0) 55%);
-}
-.media-nav svg {
-  position: relative; z-index: 1;
-  width: 1.05rem; height: 1.05rem; display: block;
-  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.35));
-}
-@media (hover: hover) {
-  .media-nav:hover {
-    background: linear-gradient(180deg, rgba(255,255,255,0.34), rgba(255,255,255,0.18));
-    border-color: rgba(255,255,255,0.46);
-    transform: translateY(-50%) scale(1.04);
-  }
-}
-.media-nav:focus-visible { outline: 2px solid rgba(255,255,255,0.85); outline-offset: 3px; }
-.media-nav:active {
-  transform: translateY(-50%) scale(0.92);
-  background: linear-gradient(180deg, rgba(255,255,255,0.30), rgba(255,255,255,0.14));
-  box-shadow: inset 0 1px 0 rgba(255,255,255,0.3), 0 4px 12px rgba(0,0,0,0.3);
-}
-.media-prev { left: 0.75rem; }
-.media-next { right: 0.75rem; }
-.visual-frame.is-schematic .media-chrome { display: none; }
+.media-window .visual-frame { border: 0; border-radius: 0; box-shadow: none; }
+.media-window .mac-arrow { width: 30px; height: 30px; border-radius: 9px; }
+.media-window .mac-arrow svg { width: 14px; height: 14px; }
 @media (max-width: 560px) {
-  .media-nav { width: 2.1rem; height: 2.1rem; }
-  .media-nav svg { width: 0.9rem; height: 0.9rem; }
-  .media-prev { left: 0.5rem; }
-  .media-next { right: 0.5rem; }
-  .media-counter { top: 0.5rem; right: 0.5rem; }
+  .media-window .mac-arrow { width: 28px; height: 28px; }
+  .media-window .mac-topbar { padding: 8px 10px; gap: 8px; }
+  .media-window .mac-nav { gap: 7px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .media-tab, .media-nav { transition: none; }
+  .media-tab { transition: none; }
 }
 
 /* Interactive wiring schematic (Balancing Birotor) */
