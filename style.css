@@ -1623,3 +1623,80 @@ html.cursor-on .cursor-dot, html.cursor-on .cursor-ring { opacity: 1; }
   .scroll-hint, .timeline-photo, .cert-card, .cert-open,
   .biro-slider input[type="range"]::-webkit-slider-thumb { transition: none; }
 }
+
+/* ---------- Interactive glass touch: light under cursor, edge glint, spring press ---------- */
+@property --kx-g { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --kx-x { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --kx-y { syntax: "<length>"; inherits: true; initial-value: 0px; }
+@property --kx-r { syntax: "<length>"; inherits: true; initial-value: 80px; }
+
+.glass-touch {
+  --kx-ga: 0.28;
+  --kx-gs: 0.12;
+  --kx-gw: 150 232 140;
+  --kx-g: 0;
+  --kx-x: 0px;
+  --kx-y: 0px;
+  --kx-r: 80px;
+  --kx-light: radial-gradient(circle var(--kx-r) at var(--kx-x) var(--kx-y),
+    rgb(255 255 255 / calc(var(--kx-g) * var(--kx-ga))),
+    rgb(255 255 255 / calc(var(--kx-g) * var(--kx-ga) * 0.3)) 42%,
+    rgb(var(--kx-gw) / calc(var(--kx-g) * var(--kx-gs))));
+  --kx-edge: radial-gradient(circle calc(var(--kx-r) * 0.8) at var(--kx-x) var(--kx-y),
+    rgb(255 255 255 / calc(var(--kx-g) * 0.92)),
+    rgb(var(--kx-gw) / calc(var(--kx-g) * 0.5)) 55%,
+    transparent);
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+}
+.glass-touch-rel { position: relative; }
+
+.glass-touch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: var(--kx-light);
+  opacity: 0;
+}
+.glass-touch.kx-on::before { opacity: 1; }
+
+.glass-touch-ring::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 3;
+  padding: 1.5px;
+  background: var(--kx-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+}
+.glass-touch-ring.kx-on::after { opacity: 1; }
+
+/* Photo and certificate surfaces: light glides above the image, not behind it */
+.timeline-photo.glass-touch::before,
+.cert-card.glass-touch::before { z-index: 2; }
+.timeline-photo.glass-touch { --kx-ga: 0.30; --kx-gs: 0.20; }
+.cert-card.glass-touch { --kx-ga: 0.16; --kx-gs: 0.06; }
+
+/* Social buttons wrap an icon + label, so the glass circle tracks the icon only */
+.social-btn.glass-touch { --kx-ga: 0.22; --kx-gs: 0.10; }
+.social-btn.glass-touch::before,
+.social-btn.glass-touch.glass-touch-ring::after {
+  inset: 0 auto auto 50%;
+  width: 64px;
+  height: 64px;
+  margin-left: -32px;
+  border-radius: 50%;
+  transition: top 0.35s var(--ease);
+}
+.social-btn.glass-touch::before { z-index: 2; }
+.social-btn.glass-touch.kx-on::before,
+.social-btn.glass-touch.kx-on.glass-touch-ring::after { top: -4px; }

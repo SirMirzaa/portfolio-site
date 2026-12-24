@@ -298,6 +298,120 @@ function setupCursor() {
   document.documentElement.addEventListener("pointerleave", () => root.classList.remove("cursor-on"));
 }
 
+/* ---------- Interactive glass touch: light follows cursor, edge glints, body springs back ---------- */
+function setupGlassTouch() {
+  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a";
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const states = new Map();
+  let px = 0, py = 0, active = [], pressed = false, raf = 0, last = 0;
+
+  const release = (node) => {
+    states.delete(node);
+    node.classList.remove("kx-on");
+    ["--kx-g", "--kx-x", "--kx-y", "--kx-r", "translate", "scale"].forEach((p) => node.style.removeProperty(p));
+  };
+
+  const prepare = (node, x, y) => {
+    node.classList.add("glass-touch");
+    if (getComputedStyle(node).position === "static") node.classList.add("glass-touch-rel");
+    if (getComputedStyle(node, "::after").content === "none") node.classList.add("glass-touch-ring");
+    const r = node.getBoundingClientRect();
+    states.set(node, {
+      g: 0, x: 0, y: 0, l: 0, vx: 0, vy: 0, vl: 0,
+      cx: x - r.left, cy: y - r.top,
+      a: reduce.matches ? 0 : Math.min(4, node.offsetHeight * 0.07 + 0.6),
+    });
+    node.classList.add("kx-on");
+  };
+
+  const spring = (s, key, target, dt) => {
+    const vk = "v" + key;
+    s[vk] += ((target - s[key]) * 300 - s[vk] * 17) * dt;
+    s[key] += s[vk] * dt;
+    return Math.abs(s[vk]) > 0.05 || Math.abs(target - s[key]) > 0.02;
+  };
+
+  const tick = (now) => {
+    raf = 0;
+    const dt = Math.max(0.004, Math.min(0.03, (now - last) / 1000));
+    last = now;
+    let alive = false;
+    states.forEach((s, node) => {
+      const w = node.offsetWidth, h = node.offsetHeight;
+      if (!w) { release(node); return; }
+      const st = node.style;
+      const r = node.getBoundingClientRect();
+      const on = active.includes(node) && !node.disabled;
+      const nx = (px - r.left) / r.width;
+      const ny = (py - r.top) / r.height;
+      const norm = (p) => Math.max(-1, Math.min(1, p * 2 - 1));
+      let moving = false;
+      if (on) {
+        const X = nx * w, Y = ny * h, k = Math.min(1, dt * 20);
+        s.cx += (X - s.cx) * k;
+        s.cy += (Y - s.cy) * k;
+        moving = Math.abs(X - s.cx) + Math.abs(Y - s.cy) > 0.3;
+      }
+      const tg = on ? (pressed ? 1 : 0.78) : 0;
+      s.g += (tg - s.g) * Math.min(1, dt * (on ? 14 : 8));
+      if (Math.abs(tg - s.g) > 0.004) moving = true; else s.g = tg;
+      if (s.a) {
+        moving = spring(s, "x", on ? norm(nx) * s.a : 0, dt) || moving;
+        moving = spring(s, "y", on ? norm(ny) * s.a * 0.8 : 0, dt) || moving;
+        moving = spring(s, "l", on ? s.a * (pressed ? 1 : 0.4) : 0, dt) || moving;
+        const ax = Math.abs(s.x), ay = Math.abs(s.y);
+        st.translate = s.x.toFixed(2) + "px " + s.y.toFixed(2) + "px";
+        const sx = 1 + Math.max(-0.08, Math.min(0.12, 2 * (s.l + ax * 0.6 - ay * 0.3) / w));
+        const sy = 1 + Math.max(-0.08, Math.min(0.12, 2 * (s.l + ay * 0.6 - ax * 0.3) / h));
+        st.scale = sx.toFixed(4) + " " + sy.toFixed(4);
+      }
+      st.setProperty("--kx-g", s.g.toFixed(3));
+      st.setProperty("--kx-x", s.cx.toFixed(1) + "px");
+      st.setProperty("--kx-y", s.cy.toFixed(1) + "px");
+      st.setProperty("--kx-r", (Math.max(34, Math.min(300, Math.max(w, h) * 0.85)) * (0.3 + 0.9 * s.g)).toFixed(1) + "px");
+      if (moving) alive = true; else if (!on) release(node);
+    });
+    if (alive && states.size) raf = requestAnimationFrame(tick);
+  };
+
+  const send = (e) => {
+    const left = e.type === "pointercancel" || e.type === "pointerleave" || (e.type === "pointerup" && e.pointerType !== "mouse");
+    px = e.clientX;
+    py = e.clientY;
+    if (e.type === "pointerdown") pressed = true;
+    if (e.type === "pointerup" || left) pressed = false;
+    active = [];
+    const target = e.target instanceof Element ? e.target : null;
+    if (!left && target) {
+      let node = target.closest(SELECTOR);
+      while (node) {
+        if (!node.disabled) {
+          active.push(node);
+          if (!states.has(node)) prepare(node, px, py);
+        }
+        const parent = node.parentElement;
+        node = parent ? parent.closest(SELECTOR) : null;
+      }
+    }
+    if (!raf && (states.size || active.length)) {
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+  };
+  ["pointermove", "pointerdown", "pointerup", "pointercancel"].forEach((type) =>
+    window.addEventListener(type, send, { passive: true })
+  );
+  document.documentElement.addEventListener("pointerleave", send);
+  window.addEventListener("blur", () => {
+    active = [];
+    pressed = false;
+    if (!raf && states.size) {
+      last = performance.now();
+      raf = requestAnimationFrame(tick);
+    }
+  });
+}
+
 /* ---------- 3D model viewer (three.js, loaded only when needed) ---------- */
 // Keep the first WebGL payload small. The hero does not need STL or orbit
 // controls, and the birotor does not need GLTF/RoomEnvironment.
@@ -2376,6 +2490,7 @@ async function init() {
   const boot = setupLoader();
   boot.step(8);
   setupCursor();
+  setupGlassTouch();
   document.getElementById("year").textContent = new Date().getFullYear();
   const heroModel = document.getElementById("hero-model");
   setupLightbox();
