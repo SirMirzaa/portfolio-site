@@ -52,7 +52,7 @@
     "organization": "Gamaforce UGM",
     "logo": "assets/images/logos/gamaforce-light.png",
     "url": "https://gamaforce.wg.ugm.ac.id/",
-    "role": "Electronics Trainee (UAV Team)",
+    "role": "Electronics Trainee (Lele Terbang UAV Team)",
     "location": "Yogyakarta, Indonesia",
     "period": "Nov 2025",
     "points": [
@@ -60,13 +60,11 @@
     ],
     "galleryLayout": "grid",
     "photos": [
-      "assets/images/gamaforce/1.jpg",
       "assets/images/gamaforce/2.jpg",
       "assets/images/gamaforce/3.jpg",
       "assets/images/gamaforce/4.jpg",
       "assets/images/gamaforce/WhatsApp Image 2026-12-19 at 20.22.15 (1).jpeg",
       "assets/images/gamaforce/WhatsApp Image 2026-12-19 at 20.22.15 (2).jpeg",
-      "assets/images/gamaforce/WhatsApp Image 2026-12-19 at 20.22.19.jpeg",
       "assets/images/gamaforce/WhatsApp Video 2026-12-19 at 20.22.17.mp4"
     ]
   },
