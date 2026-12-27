@@ -296,6 +296,36 @@
     "image": "",
     "media": [
       {
+        "type": "video",
+        "label": "System overview",
+        "src": "assets/videos/boost/boost-system-overview.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Boost topology",
+        "src": "assets/videos/boost/boost-topology.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Digital PID",
+        "src": "assets/videos/boost/boost-digital-pid.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Cloud dashboard",
+        "src": "assets/videos/boost/boost-cloud-dashboard.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Hardware test",
+        "src": "assets/videos/boost/boost-hardware-test.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Conclusion",
+        "src": "assets/videos/boost/boost-conclusion.mp4"
+      },
+      {
         "type": "pcb3d",
         "label": "Boost 3D",
         "boards": [
