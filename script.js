@@ -277,7 +277,7 @@ function setupLoader() {
           sessionStorage.setItem("booted", "1");
           setTimeout(() => loader.remove(), 900);
           resolve();
-        }, 2600);
+        }, 1900);
       };
       step(100);
       if (shown >= 100) onFull();
