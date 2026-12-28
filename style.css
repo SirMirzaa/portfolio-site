@@ -1163,7 +1163,7 @@ img { display: block; max-width: 100%; }
 .loader.is-done { opacity: 0; visibility: hidden; }
 @keyframes loader-fallback { to { opacity: 0; visibility: hidden; } }
 html.is-loading { overflow: hidden; }
-.loader-inner { width: min(260px, 70vw); }
+.loader-inner { width: min(260px, 70vw); position: relative; }
 .loader-mark {
   font-family: "Great Vibes", cursive; font-size: 2.6rem; line-height: 1;
   text-align: center; margin-bottom: 1.4rem; color: var(--text);
@@ -1182,22 +1182,27 @@ html.is-loading { overflow: hidden; }
 @keyframes loader-in { from { opacity: 0; transform: translateY(8px); } }
 
 /* Doom reveal animation (after loading completes) */
+/* Doom reveal animation (replaces SirMirzaa text after loading completes) */
 .doom-reveal {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.8s var(--ease);
+  transition: opacity 0.3s;
+}
+.loader.show-doom .loader-mark {
+  opacity: 0;
 }
 .loader.show-doom .doom-reveal {
   opacity: 1;
 }
 .doom-reveal img {
-  width: 400px;
-  height: 400px;
+  width: 180px;
+  height: 180px;
   object-fit: contain;
+  display: block;
   animation: doom-explode 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 @keyframes doom-explode {
