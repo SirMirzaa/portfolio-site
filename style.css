@@ -1176,6 +1176,47 @@ html.is-loading { overflow: hidden; }
 .loader-pct { color: var(--text-2); font-variant-numeric: tabular-nums; }
 @keyframes loader-in { from { opacity: 0; transform: translateY(8px); } }
 
+/* Doom reveal animation (after loading completes) */
+.doom-reveal {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s var(--ease);
+}
+.loader.show-doom .doom-reveal {
+  opacity: 1;
+}
+.doom-reveal img {
+  max-width: min(500px, 90vw);
+  max-height: 90vh;
+  object-fit: contain;
+  animation: doom-enter 2.5s var(--ease) forwards;
+}
+@keyframes doom-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.85);
+    filter: brightness(0.5) blur(8px);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1) blur(0px);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+    filter: brightness(1.2);
+  }
+}
+
 /* ---------- Custom cursor ---------- */
 html.has-cursor, html.has-cursor * { cursor: none !important; }
 html.has-cursor dialog[open], html.has-cursor dialog[open] * { cursor: auto !important; }

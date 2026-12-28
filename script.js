@@ -269,13 +269,15 @@ function setupLoader() {
     setTimeout(() => {
       onFull = () => {
         onFull = null;
+        // After bar reaches 100%, show Doom mask reveal animation
+        loader.classList.add("show-doom");
         setTimeout(() => {
           loader.classList.add("is-done");
           root.classList.remove("is-loading");
           sessionStorage.setItem("booted", "1");
           setTimeout(() => loader.remove(), 900);
           resolve();
-        }, 250);
+        }, 2600);
       };
       step(100);
       if (shown >= 100) onFull();
