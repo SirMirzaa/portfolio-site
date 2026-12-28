@@ -1858,6 +1858,12 @@ function mediaVisual(p) {
     frame.style.transition = "";
   };
 
+  const setFitRatio = (w, h) => {
+    if (!w || !h) return;
+    frame.style.setProperty("--fit-ratio", String(w / h));
+    frame.classList.toggle("is-wide", w >= h);
+  };
+
   const applyFrameClasses = (m, mediaEl) => {
     frame.classList.toggle("is-3d", m.type === "stl" || m.type === "pcb3d");
     frame.classList.toggle("is-schematic", m.type === "schematic");
@@ -1867,11 +1873,12 @@ function mediaVisual(p) {
       const w = mediaEl.videoWidth || mediaEl.naturalWidth || 0;
       const h = mediaEl.videoHeight || mediaEl.naturalHeight || 0;
       if (w && h) {
-        frame.classList.toggle("is-wide", w >= h);
+        setFitRatio(w, h);
         return;
       }
     }
     frame.classList.remove("is-wide");
+    frame.style.removeProperty("--fit-ratio");
   };
 
   const buildSlide = (m, preloadedMedia) => {
@@ -1914,9 +1921,10 @@ function mediaVisual(p) {
       video.setAttribute("aria-label", `${p.title}: ${m.label}`);
       if (m.fit === "contain") {
         const syncVideoFit = () => {
-          if (!video.videoWidth || !video.videoHeight || activeSlide !== slide) return;
-          frame.classList.toggle("is-wide", video.videoWidth >= video.videoHeight);
+          if (!video.videoWidth || !video.videoHeight || slide.classList.contains("is-leaving")) return;
+          setFitRatio(video.videoWidth, video.videoHeight);
         };
+        slide._syncFit = syncVideoFit;
         video.addEventListener("loadedmetadata", syncVideoFit, { once: true });
         slide.append(video);
         if (video.readyState >= 1) syncVideoFit();
@@ -1936,14 +1944,19 @@ function mediaVisual(p) {
       if (!preloadedMedia) img.src = m.src;
       img.alt = `${p.title}: ${m.label}`;
       img.loading = "eager";
-      if (m.fit === "contain" && !preloadedMedia) {
+      if (m.fit === "contain") {
         const syncFit = () => {
-          if (!img.naturalWidth || !img.naturalHeight || activeSlide !== slide) return;
-          frame.classList.toggle("is-wide", img.naturalWidth >= img.naturalHeight);
+          if (!img.naturalWidth || !img.naturalHeight || slide.classList.contains("is-leaving")) return;
+          setFitRatio(img.naturalWidth, img.naturalHeight);
         };
-        img.addEventListener("load", syncFit, { once: true });
-        slide.append(img);
-        if (img.complete) syncFit();
+        slide._syncFit = syncFit;
+        if (!preloadedMedia) {
+          img.addEventListener("load", syncFit, { once: true });
+          slide.append(img);
+          if (img.complete) syncFit();
+        } else {
+          slide.append(img);
+        }
       } else {
         slide.append(img);
       }
@@ -1998,6 +2011,7 @@ function mediaVisual(p) {
       activeSlide = nextSlide;
       activeItem = m;
       activeCleanup = nextSlide._cleanup;
+      if (nextSlide._syncFit) nextSlide._syncFit();
       return;
     }
 
@@ -2050,6 +2064,7 @@ function mediaVisual(p) {
     activeSlide = nextSlide;
     activeItem = m;
     activeCleanup = nextSlide._cleanup;
+    if (nextSlide._syncFit) nextSlide._syncFit();
 
     transitionTimer = setTimeout(() => {
       if (token !== switchToken) return;
