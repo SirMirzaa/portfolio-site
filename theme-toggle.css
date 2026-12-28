@@ -1,11 +1,69 @@
 /* ========== Theme Toggle Button ========== */
+.nav-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+.nav-tools .theme-toggle { margin-left: 0; }
+
+/* Logo avatar next to the toggle */
+.nav-avatar {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255,255,255,0.20);
+  border-radius: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 55%, rgba(255,255,255,0.10) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.38),
+    inset 0 -1px 0 rgba(0,0,0,0.22),
+    0 6px 18px rgba(0,0,0,0.28);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  transition: all 0.3s var(--ease);
+}
+.nav-avatar:hover {
+  border-color: var(--border-hover);
+  background: var(--accent-soft);
+  transform: scale(1.08);
+}
+.nav-avatar:active { transform: scale(0.95); }
+.nav-avatar:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.avatar-img {
+  position: absolute;
+  inset: 2px;
+  width: calc(100% - 4px);
+  height: calc(100% - 4px);
+  object-fit: cover;
+  object-position: 50% 35%;
+  transition: opacity 0.3s;
+}
+.avatar-light { opacity: 0; }
+[data-theme="light"] .avatar-dark { opacity: 0; }
+[data-theme="light"] .avatar-light { opacity: 1; }
+
 .theme-toggle {
   position: relative;
   width: 40px;
   height: 40px;
-  border: 1px solid var(--border);
+  border: 1px solid rgba(255,255,255,0.20);
   border-radius: 50%;
-  background: var(--surface);
+  background: linear-gradient(180deg, rgba(255,255,255,0.20) 0%, rgba(255,255,255,0.05) 55%, rgba(255,255,255,0.10) 100%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.38),
+    inset 0 -1px 0 rgba(0,0,0,0.22),
+    0 6px 18px rgba(0,0,0,0.28);
   color: var(--text);
   cursor: pointer;
   display: inline-flex;
@@ -64,5 +122,9 @@
   .theme-icon {
     width: 18px;
     height: 18px;
+  }
+  .nav-avatar {
+    width: 36px;
+    height: 36px;
   }
 }

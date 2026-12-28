@@ -31,7 +31,8 @@
       <p class="loader-mark">SirMirzaa</p>
       <!-- Doom reveal: appears at SirMirzaa text position after loading completes -->
       <div class="doom-reveal">
-        <img src="assets/images/doom-reveal.png" alt="" aria-hidden="true">
+        <img class="doom-img-dark" src="assets/images/doom-reveal.png" alt="" aria-hidden="true">
+        <img class="doom-img-light" src="assets/images/doom-reveal-light.png" alt="" aria-hidden="true">
       </div>
       <div class="loader-bar"><span></span></div>
       <div class="loader-meta"><span class="loader-step">POWER ON</span><span class="loader-pct">0%</span></div>
@@ -47,14 +48,20 @@
         <li><a href="#certificates">Certificates</a></li>
         <li><a href="#contact">Contact</a></li>
       </ul>
-      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
-        <svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-        <svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42m12.72-12.72 1.42-1.42"/>
-        </svg>
-      </button>
+      <div class="nav-tools">
+        <a href="#top" class="nav-avatar" aria-label="SirMirzaa, back to top">
+          <img class="avatar-img avatar-dark" src="assets/images/doom-reveal.png" alt="" aria-hidden="true">
+          <img class="avatar-img avatar-light" src="assets/images/doom-reveal-light.png" alt="" aria-hidden="true">
+        </a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+          <svg class="theme-icon theme-icon-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg class="theme-icon theme-icon-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72 1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42m12.72-12.72 1.42-1.42"/>
+          </svg>
+        </button>
+      </div>
     </nav>
   </header>
 
