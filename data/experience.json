@@ -41,7 +41,19 @@
     "url": "https://sv.ugm.ac.id/2015/02/12/micro-club-komunitas-mahasiswa-diploma-teknik-elektro-pecinta-robot/",
     "role": "President",
     "location": "Yogyakarta, Indonesia",
-    "period": "2025 - Present",
+    "period": "Dec 2026 - Present",
+    "points": [
+      "Lead the organization in planning robotics projects, team activities, and member development.",
+      "Coordinate division workstreams and oversee project execution across the team."
+    ]
+  },
+  {
+    "organization": "Micro Club UGM",
+    "logo": "assets/images/logos/microclub.png",
+    "url": "https://sv.ugm.ac.id/2015/02/12/micro-club-komunitas-mahasiswa-diploma-teknik-elektro-pecinta-robot/",
+    "role": "Electrical Staff",
+    "location": "Yogyakarta, Indonesia",
+    "period": "Nov 2025 - Dec 2026",
     "points": [
       "Supported robotics projects through electronic system integration: hardware assembly, wiring, and troubleshooting.",
       "Collaborated with team members to ensure proper functionality and performance of robotic systems."
