@@ -1193,7 +1193,9 @@ html.is-loading { overflow: hidden; }
   z-index: 1;
   transition: opacity 0.3s;
 }
-.loader.show-doom .loader-mark {
+.loader.show-doom .loader-mark,
+.loader.show-doom .loader-bar,
+.loader.show-doom .loader-meta {
   opacity: 0;
   transition: opacity 0.25s;
 }
@@ -1205,6 +1207,9 @@ html.is-loading { overflow: hidden; }
   height: 220px;
   object-fit: contain;
   display: block;
+  opacity: 0;
+}
+.loader.show-doom .doom-reveal img {
   animation: doom-explode 1.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
 }
 @keyframes doom-explode {
