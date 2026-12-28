@@ -43,6 +43,9 @@
    /* Mac window & surfaces */
    --mac-bg: #e8dfc8;          /* warm sand */
    --mac-chrome: #d4c9b0;      /* darker sand */
+   
+   /* Typography: serif for elegance */
+   --font-display: "Playfair Display", "Space Grotesk", serif;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -69,8 +72,10 @@ body:not([data-theme="light"])::after {
 body[data-theme="light"]::after {
   content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
+    url('assets/images/marble-light-pattern.png') center/cover no-repeat,
     radial-gradient(circle at 50% -10%, rgba(212,175,55,0.12), transparent 34rem),
     linear-gradient(180deg, #ebe5da 0%, transparent 42%, #e8dfc8 100%);
+  opacity: 0.6;
 }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -1190,30 +1195,30 @@ html.is-loading { overflow: hidden; }
   opacity: 1;
 }
 .doom-reveal img {
-  max-width: min(500px, 90vw);
-  max-height: 90vh;
-  object-fit: contain;
-  animation: doom-enter 2.5s var(--ease) forwards;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.12;
+  animation: doom-enter-subtle 3s var(--ease) forwards;
 }
-@keyframes doom-enter {
+@keyframes doom-enter-subtle {
   0% {
     opacity: 0;
-    transform: scale(0.85);
-    filter: brightness(0.5) blur(8px);
+    transform: scale(1.05);
   }
-  40% {
-    opacity: 1;
+  30% {
+    opacity: 0.12;
     transform: scale(1);
-    filter: brightness(1) blur(0px);
   }
   70% {
-    opacity: 1;
+    opacity: 0.12;
     transform: scale(1);
   }
   100% {
     opacity: 0;
-    transform: scale(1.05);
-    filter: brightness(1.2);
+    transform: scale(1);
   }
 }
 
