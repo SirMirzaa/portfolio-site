@@ -1,8 +1,10 @@
 /* =========================================================
    DOOMSDAY CONTROL TERMINAL — bunker black + phosphor green + pale mint
+   GOD EMPEROR MODE — divine cream + regal gold + midnight brown
    Change the look by editing the variables below.
    ========================================================= */
 :root {
+   /* Dark mode (Doomsday) */
    --bg: #060d09;
    --surface: rgba(114, 178, 139, 0.06);
    --border: rgba(114, 178, 139, 0.24);
@@ -13,6 +15,9 @@
    --accent: #78cf6e;          /* phosphor green / terminal signal */
    --accent-soft: rgba(120, 207, 110, 0.11);
    --accent-2: #a1dcdb;        /* pale mint */
+   --mac-bg: #080f0b;
+   --mac-chrome: #0c1610;
+   
    --radius-lg: 0.35rem;
    --radius: 0.2rem;
   --max: 1200px;
@@ -22,35 +27,72 @@
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
+/* Light mode (God Emperor) */
+[data-theme="light"] {
+   --bg: #f5f0e8;              /* divine cream */
+   --surface: rgba(212, 175, 55, 0.08);
+   --border: rgba(26, 21, 16, 0.14);
+   --border-hover: rgba(212, 175, 55, 0.5);
+   --text: #1a1510;            /* midnight brown */
+   --text-2: rgba(26, 21, 16, 0.75);
+   --text-3: rgba(26, 21, 16, 0.42);
+   --accent: #d4af37;          /* regal gold */
+   --accent-soft: rgba(212, 175, 55, 0.12);
+   --accent-2: #c4972f;        /* deep gold */
+   
+   /* Mac window & surfaces */
+   --mac-bg: #e8dfc8;          /* warm sand */
+   --mac-chrome: #d4c9b0;      /* darker sand */
+}
+
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; overflow-x: clip; }
 body {
   position: relative;
   font-family: var(--font);
-  background:
-    radial-gradient(circle at 50% -10%, rgba(120,207,110,0.09), transparent 34rem),
-    linear-gradient(180deg, #08130d 0%, var(--bg) 42%, #040906 100%);
+  background: var(--bg);
   color: var(--text);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background 0.5s var(--ease), color 0.3s;
+}
+/* Dark mode gradient overlay */
+body:not([data-theme="light"])::after {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% -10%, rgba(120,207,110,0.09), transparent 34rem),
+    linear-gradient(180deg, #08130d 0%, transparent 42%, #040906 100%);
+}
+/* Light mode gradient overlay */
+[data-theme="light"] body::after,
+body[data-theme="light"]::after {
+  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 50% -10%, rgba(212,175,55,0.12), transparent 34rem),
+    linear-gradient(180deg, #ebe5da 0%, transparent 42%, #e8dfc8 100%);
 }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   opacity: 0.17;
   background-image:
-    linear-gradient(rgba(120,207,110,0.045) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(120,207,110,0.045) 1px, transparent 1px);
+    linear-gradient(var(--accent-soft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--accent-soft) 1px, transparent 1px);
   background-size: 32px 32px;
   mask-image: linear-gradient(to bottom, #000, transparent 90%);
+  transition: opacity 0.3s;
 }
-body::after {
+[data-theme="light"] body::before { opacity: 0.09; }
+body > *:not(script):not(style) { position: relative; z-index: 1; }
+/* Scanline overlay */
+body > .scanline-overlay {
   content: ""; position: fixed; inset: 0; z-index: 1000; pointer-events: none;
   opacity: 0.035;
   background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,0.3) 4px);
 }
-body > * { position: relative; z-index: 1; }
-::selection { background: var(--accent); color: #06100a; }
+[data-theme="light"] .scanline-overlay { opacity: 0.02; }
+body > *:not(script):not(style) { position: relative; z-index: 1; }
+::selection { background: var(--accent); color: var(--bg); }
 a { color: inherit; text-decoration: none; }
 ul { list-style: none; }
 img { display: block; max-width: 100%; }
@@ -59,8 +101,10 @@ img { display: block; max-width: 100%; }
 .site-header {
   position: fixed; inset: 0 0 auto 0; z-index: 50;
   backdrop-filter: blur(12px);
-   background: rgba(6, 13, 9, 0.9);
+  background: var(--bg);
+  opacity: 0.95;
   border-bottom: 1px solid var(--border);
+  transition: background 0.3s, border-color 0.3s;
 }
 .nav {
   max-width: var(--max); margin: 0 auto; height: 68px;
@@ -215,10 +259,10 @@ img { display: block; max-width: 100%; }
 /* Mac-style postcard for about photo */
 .about-photo:has(.mac-postcard) {
   aspect-ratio: auto;
-  border: 1px solid rgba(161,220,219,0.16);
+  border: 1px solid var(--border);
   border-radius: 14px;
   box-shadow: 0 18px 44px rgba(0,0,0,0.55);
-  background: #080f0b;
+  background: var(--mac-bg);
 }
 .about-photo:has(.mac-postcard)::before,
 .about-photo:has(.mac-postcard)::after { display: none; }
@@ -229,12 +273,12 @@ img { display: block; max-width: 100%; }
 }
 .mac-postcard {
   display: flex; flex-direction: column;
-  background: #080f0b; border-radius: 14px; overflow: hidden;
+  background: var(--mac-bg); border-radius: 14px; overflow: hidden;
 }
 .mac-topbar {
   display: flex; align-items: center; justify-content: space-between;
   gap: 12px; padding: 10px 14px;
-  background: #0c1610; border-bottom: 1px solid rgba(161,220,219,0.1);
+  background: var(--mac-chrome); border-bottom: 1px solid var(--border);
 }
 .mac-traffic { display: flex; gap: 7px; }
 .mac-dot { width: 11px; height: 11px; border-radius: 50%; display: block; }
@@ -243,40 +287,44 @@ img { display: block; max-width: 100%; }
 .mac-dot-green { background: #28c840; }
 .mac-title {
   font-family: var(--mono); font-size: 0.85rem;
-  color: rgba(227,236,223,0.55); text-align: center; flex: 1;
+  color: var(--text-3); text-align: center; flex: 1;
   letter-spacing: 0.3px;
 }
 .mac-nav { display: flex; align-items: center; gap: 10px; }
 .mac-arrow {
   width: 26px; height: 26px; border-radius: 8px;
-  border: 1px solid rgba(161,220,219,0.2);
-  background: rgba(161,220,219,0.08);
-  color: #a1dcdb; font-size: 16px; line-height: 1;
+  border: 1px solid var(--border);
+  background: var(--accent-soft);
+  color: var(--accent-2); font-size: 16px; line-height: 1;
   cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
   transition: background .2s, border-color .2s, transform .2s;
 }
 .mac-arrow svg { width: 13px; height: 13px; display: block; pointer-events: none; }
-.mac-arrow:hover { background: rgba(161,220,219,0.18); border-color: rgba(161,220,219,0.5); }
+.mac-arrow:hover { background: rgba(161,220,219,0.18); border-color: var(--border-hover); }
 .mac-arrow:active { transform: scale(0.92); background: rgba(161,220,219,0.22); }
-.mac-arrow:focus-visible { outline: 2px solid #a1dcdb; outline-offset: 2px; }
+.mac-arrow:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 2px; }
 .mac-counter {
   font-family: var(--mono); font-size: 0.8rem;
-  color: rgba(227,236,223,0.6); min-width: 28px; text-align: center;
+  color: var(--text-3); min-width: 28px; text-align: center;
 }
 .mac-stage {
   position: relative; width: 100%; aspect-ratio: 3 / 4;
-  overflow: hidden; background: #050b07; padding: 0;
+  overflow: hidden; background: rgba(5, 11, 7, 0.4); padding: 0;
+  transition: background 0.3s;
+}
+[data-theme="light"] .mac-stage {
+  background: rgba(212, 175, 55, 0.08);
 }
 .mac-dots {
   display: flex; justify-content: center; gap: 8px;
-  padding: 12px 0 14px; background: #0c1610;
+  padding: 12px 0 14px; background: var(--mac-chrome);
 }
 .mac-dot-pc {
   width: 8px; height: 8px; border-radius: 50%;
-  background: rgba(161,220,219,0.25); display: block;
+  background: var(--accent-soft); display: block;
   transition: background .25s, transform .25s;
 }
-.mac-dot-pc.is-active { background: #a1dcdb; transform: scale(1.15); }
+.mac-dot-pc.is-active { background: var(--accent-2); transform: scale(1.15); }
 
 .about-summary { font-size: clamp(1.05rem, 1.6vw, 1.3rem); color: var(--text-2); line-height: 1.75; }
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }

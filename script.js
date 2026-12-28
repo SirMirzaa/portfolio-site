@@ -1,3 +1,27 @@
+// ========== Theme Toggle ==========
+// Initialize theme from localStorage or system preference
+(function initTheme() {
+  const stored = localStorage.getItem('theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const theme = stored || (prefersDark ? 'dark' : 'light');
+  document.documentElement.setAttribute('data-theme', theme);
+})();
+
+// Theme toggle button handler
+document.addEventListener('DOMContentLoaded', () => {
+  const toggle = document.getElementById('theme-toggle');
+  if (toggle) {
+    toggle.addEventListener('click', () => {
+      const root = document.documentElement;
+      const current = root.getAttribute('data-theme') || 'dark';
+      const next = current === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('theme', next);
+    });
+  }
+});
+
+// ========== Data Loading & Rendering ==========
 // Loads data from /data/*.json and renders it into index.html.
 // Note: fetch() does not work when opening the file directly (file://).
 // Use a local server, e.g. the VS Code "Live Server" extension.
