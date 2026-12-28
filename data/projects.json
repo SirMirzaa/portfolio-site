@@ -321,11 +321,6 @@
         "src": "assets/videos/boost/boost-hardware-test.mp4"
       },
       {
-        "type": "video",
-        "label": "Conclusion",
-        "src": "assets/videos/boost/boost-conclusion.mp4"
-      },
-      {
         "type": "pcb3d",
         "label": "Boost 3D",
         "boards": [
