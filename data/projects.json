@@ -2,7 +2,7 @@
   {
     "id": "balancing-birotor",
     "title": "Balancing Birotor",
-    "context": "Academic Project, Basic Control Systems Practicum (PSKD), Group 1",
+    "context": "Basic Control System Lab project (Team of 3)",
     "date": "Nov 2026",
     "featured": true,
     "interactive": "birotor",
@@ -261,7 +261,7 @@
   {
     "id": "boost-converter-pid",
     "title": "Boost Converter with Digital PID + Anti-Windup",
-    "context": "Power Electronics PBL + IoT Lab, TRIK UGM (Team of 4)",
+    "context": "Power Electronics PBL + IoT Lab project (Team of 4)",
     "date": "2026",
     "featured": true,
     "tags": [
@@ -461,7 +461,7 @@
   {
     "id": "gimbal-stabilizer",
     "title": "3-Axis Gimbal Stabilizer",
-    "context": "Academic Project, Sensor & Actuator (Team of 4)",
+    "context": "Sensor & Actuator Lab Project (Team of 4)",
     "date": "Jun 2026",
     "featured": true,
     "tags": [
