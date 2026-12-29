@@ -259,6 +259,94 @@
     "log": "balancing-log"
   },
   {
+    "id": "vibrocap",
+    "title": "VIBROCAP",
+    "context": "Engineering Project, TRIK UGM",
+    "date": "Dec 2026",
+    "featured": true,
+    "tags": [
+      "Solar PV",
+      "Supercapacitor",
+      "MPPT",
+      "LVD",
+      "ATS",
+      "ESP32",
+      "INA219",
+      "IoT"
+    ],
+    "highlights": [
+      {
+        "label": "Source",
+        "value": "Hybrid 20 Wp solar + PLN AC"
+      },
+      {
+        "label": "Storage",
+        "value": "51.6 F supercapacitor bank"
+      },
+      {
+        "label": "Charging",
+        "value": "6 V to 14 V in 28 min"
+      }
+    ],
+    "points": [
+      "Built a hybrid power system for an ultrasonic cleaner combining a 20 Wp solar panel (22.2 V / 1.1 A peak) through an MPPT controller set to 14 V and 0.5 A into a 310 F / 6 = 51.6 F supercapacitor bank, charging from 6 V to 14 V in 28 minutes at peak sun.",
+      "Added a Low Voltage Disconnect (LVD) module at 9.5 V to protect the inverter from oscillating between 14 V and 9.5 V, and an Automatic Transfer Switch (ATS) to switch between inverter and PLN AC when the capacitor bank is depleted.",
+      "Designed the manual switch panel with three switches for isolation and protection, and an ESP32 + INA219 monitoring node with an offline WiFi AP dashboard, LittleFS CSV logging and CSV download.",
+      "Documented the DC solar and AC PLN operating flows, polarity and arc-fault risks, and evaluated the ESP32 role and current-sensor options for monitoring cleaner activity."
+    ],
+    "image": "assets/images/vibrocap/unit.jpg",
+    "media": [
+      {
+        "type": "image",
+        "label": "Prototype",
+        "src": "assets/images/vibrocap/unit.jpg"
+      },
+      {
+        "type": "video",
+        "label": "Cleaning test",
+        "src": "assets/videos/vibrocap/vibrocap-cleaning-test.mp4"
+      },
+      {
+        "type": "video",
+        "label": "ESP32 dashboard",
+        "src": "assets/videos/vibrocap/vibrocap-dashboard.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Solar charging",
+        "src": "assets/videos/vibrocap/vibrocap-solar-charging.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Charging curve",
+        "src": "assets/videos/vibrocap/vibrocap-charging-curve.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Terminal wiring",
+        "src": "assets/videos/vibrocap/vibrocap-terminal-wiring.mp4"
+      },
+      {
+        "type": "video",
+        "label": "Switch panel",
+        "src": "assets/videos/vibrocap/vibrocap-switch-panel.mp4"
+      },
+      {
+        "type": "image",
+        "label": "Schematic",
+        "src": "assets/images/vibrocap/schematic.png",
+        "fit": "contain"
+      },
+      {
+        "type": "image",
+        "label": "Wiring modes",
+        "src": "assets/images/vibrocap/wiring-modes.png",
+        "fit": "contain"
+      }
+    ],
+    "links": {}
+  },
+  {
     "id": "boost-converter-pid",
     "title": "Boost Converter with Digital PID + Anti-Windup",
     "context": "Power Electronics PBL + IoT Lab project (Team of 4)",
