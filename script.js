@@ -1828,7 +1828,7 @@ function buildBirotorSchematic() {
 
 /* ---------- VIBROCAP plain-language interactive system flow ---------- */
 function buildVibrocapSchematic() {
-  const ill = (body) => `<svg viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
+  const ill = (body) => body;
   const ILLUS = {
     solar: ill('<rect x="8" y="16" width="40" height="34" rx="3" fill="#16233a" stroke="#3a5a86" stroke-width="1.5"/><path d="M8 26h40M8 36h40M18 16v34M28 16v34M38 16v34" stroke="#4d74a8" stroke-width="1"/><circle cx="48" cy="13" r="6" fill="#ffcf4a"/><path d="M48 3v2M56 5l-1.5 1.5M60 13h-2M40 5l1.5 1.5" stroke="#ffcf4a" stroke-width="1.6" stroke-linecap="round"/>'),
     mppt: ill('<rect x="10" y="12" width="44" height="40" rx="4" fill="#1d5fbf" stroke="#3f84e0" stroke-width="1.5"/><rect x="24" y="22" width="16" height="14" rx="2" fill="#22282f"/><path d="M27 29h10M32 25v8" stroke="#9fb4cc" stroke-width="1.4"/><rect x="14" y="42" width="8" height="7" rx="1" fill="#e0a83c"/><rect x="28" y="42" width="8" height="7" rx="1" fill="#e0a83c"/><rect x="42" y="42" width="8" height="7" rx="1" fill="#e0a83c"/><rect x="14" y="16" width="8" height="4" rx="1" fill="#f2d24b"/><circle cx="46" cy="18" r="2" fill="#ff5a4a"/>'),
@@ -1929,6 +1929,106 @@ function buildVibrocapSchematic() {
     }
   };
 
+  const W = 150, H = 58;
+  const LAYOUTS = {
+    solar: {
+      h: 282,
+      blocks: { solar: [0, 8], mppt: [205, 8], cap: [410, 8], lvd: [410, 108], inverter: [205, 108], ats: [0, 108], cleaner: [0, 208] },
+      wires: [
+        { from: "solar", to: "mppt", label: "sunlight" },
+        { from: "mppt", to: "cap", label: "14 V / 0.5 A" },
+        { from: "cap", to: "lvd", label: "stores charge" },
+        { from: "lvd", to: "inverter", label: "safe cut-off" },
+        { from: "inverter", to: "ats", label: "DC → AC" },
+        { from: "ats", to: "cleaner", label: "auto fallback" }
+      ]
+    },
+    grid: {
+      h: 200,
+      blocks: { grid: [0, 8], terminal: [205, 8], ats: [410, 8], adapter: [0, 122], esp32: [205, 122], cleaner: [410, 122] },
+      wires: [
+        { from: "grid", to: "terminal", label: "wall AC" },
+        { from: "terminal", to: "ats", label: "takes over" },
+        { from: "ats", to: "cleaner", label: "AC out" },
+        { from: "terminal", to: "adapter", label: "5 V 2 A", d: "M280 66 V 96 H 75 V 122" },
+        { from: "adapter", to: "esp32", label: "powers" }
+      ]
+    },
+    monitor: {
+      h: 200,
+      blocks: { mppt: [0, 8], ina219: [205, 8], esp32: [205, 122], dashboard: [410, 122] },
+      wires: [
+        { from: "mppt", to: "ina219", label: "charging line" },
+        { from: "ina219", to: "esp32", label: "I2C" },
+        { from: "esp32", to: "dashboard", label: "WiFi AP" }
+      ]
+    }
+  };
+
+  const wrapName = (name) => {
+    if (name.length <= 14) return [name];
+    const words = name.split(" ");
+    const lines = [words[0]];
+    for (let i = 1; i < words.length; i++) {
+      const last = lines[lines.length - 1];
+      if ((last + " " + words[i]).length <= 14) lines[lines.length - 1] = last + " " + words[i];
+      else lines.push(words[i]);
+    }
+    return lines;
+  };
+
+  const wireGeom = (w, blocks) => {
+    if (w.d) {
+      return { d: w.d, lx: 176, ly: 91 };
+    }
+    const [ax, ay] = blocks[w.from], [bx, by] = blocks[w.to];
+    if (ay === by) {
+      const right = bx > ax;
+      const x1 = ax + (right ? W : 0), x2 = bx + (right ? 0 : W), y = ay + H / 2;
+      return { d: `M${x1} ${y} H${x2}`, lx: (x1 + x2) / 2, ly: y - 7 };
+    }
+    const down = by > ay;
+    const x = ax + W / 2;
+    const y1 = ay + (down ? H : 0), y2 = by + (down ? 0 : H);
+    return { d: `M${x} ${y1} V${y2}`, lx: x + 9, ly: (y1 + y2) / 2 + 3 };
+  };
+
+  const buildDiagram = (mode) => {
+    const cfg = LAYOUTS[mode];
+    const marker = `vc-ar-${mode}`;
+    const wiresSvg = cfg.wires.map((w) => {
+      const g = wireGeom(w, cfg.blocks);
+      const tone = NODES[w.from].tone;
+      return `<g class="vc-wire-g" data-from="${w.from}" data-to="${w.to}">
+        <path class="vc-wire" d="${g.d}" stroke="${tone}" marker-end="url(#${marker})" />
+        <text class="vc-wire-label" x="${g.lx}" y="${g.ly}" text-anchor="middle">${w.label}</text>
+      </g>`;
+    }).join("");
+    const blocksSvg = Object.entries(cfg.blocks).map(([key, [x, y]]) => {
+      const n = NODES[key];
+      const lines = wrapName(n.name);
+      const nameSvg = lines.length > 1
+        ? `<text class="vc-blk-name" x="54" y="${H / 2 - 3}"><tspan x="54" dy="0">${lines[0]}</tspan><tspan x="54" dy="12">${lines[1]}</tspan></text>`
+        : `<text class="vc-blk-name" x="54" y="${H / 2 + 4}" dominant-baseline="middle">${lines[0]}</text>`;
+      return `<g class="vc-blk" transform="translate(${x} ${y})" data-key="${key}" style="--vc-tone:${n.tone}" tabindex="0" role="button" aria-pressed="false" aria-label="${n.name}: ${n.tag}">
+        <rect class="vc-blk-bg" width="${W}" height="${H}" rx="12" />
+        <rect class="vc-blk-bar" x="1" y="10" width="3" height="${H - 20}" rx="1.5" fill="${n.tone}" />
+        <g class="vc-blk-ico" transform="translate(11 10) scale(0.6)">${ILLUS[key]}</g>
+        ${nameSvg}
+        <text class="vc-blk-tag" x="54" y="${H / 2 + (lines.length > 1 ? 19 : 13)}">${n.tag.split(" · ")[0]}</text>
+      </g>`;
+    }).join("");
+    return `<svg class="vc-svg" viewBox="0 0 560 ${cfg.h}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="VIBROCAP block diagram">
+      <defs>
+        <marker id="${marker}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M1 1 L9 5 L1 9 Z" fill="context-stroke" />
+        </marker>
+      </defs>
+      ${wiresSvg}
+      ${blocksSvg}
+    </svg>`;
+  };
+
   const root = el("div", "vibro-sch");
   const head = el("div", "vc-head");
   const title = el("div", "vc-title");
@@ -1960,7 +2060,7 @@ function buildVibrocapSchematic() {
       fig.append(im);
     } else {
       fig.classList.add("is-illus");
-      fig.innerHTML = ILLUS[key];
+      fig.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${ILLUS[key]}</svg>`;
     }
     const main = el("div", "vc-info-main");
     main.append(el("span", "vc-info-tag", n.tag), el("strong", null, n.name), el("p", null, n.detail));
@@ -1970,41 +2070,35 @@ function buildVibrocapSchematic() {
   };
 
   const paintNodes = () => {
-    flow.querySelectorAll(".vc-node").forEach((btn) => {
-      const on = btn.dataset.key === selectedKey;
-      btn.classList.toggle("is-active", on);
-      btn.setAttribute("aria-pressed", String(on));
+    flow.querySelectorAll(".vc-blk").forEach((g) => {
+      const on = g.dataset.key === selectedKey;
+      g.classList.toggle("is-active", on);
+      g.setAttribute("aria-pressed", String(on));
+    });
+    flow.querySelectorAll(".vc-wire-g").forEach((g) => {
+      g.classList.toggle("is-on", g.dataset.from === selectedKey || g.dataset.to === selectedKey);
     });
     renderInfo(selectedKey);
   };
 
-  const buildNode = (key, index) => {
-    const n = NODES[key];
-    const btn = el("button", "vc-node");
-    btn.type = "button";
-    btn.dataset.key = key;
-    btn.style.setProperty("--vc-tone", n.tone);
-    btn.innerHTML = `<span class="vc-ico">${ILLUS[key]}</span>
-      <span class="vc-text"><strong>${n.name}</strong><small>${n.sub}</small></span>
-      <span class="vc-step" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>`;
-    btn.addEventListener("click", () => { selectedKey = key; paintNodes(); });
-    btn.addEventListener("focus", () => { selectedKey = key; paintNodes(); });
-    return btn;
+  const bindDiagram = () => {
+    flow.querySelectorAll(".vc-blk").forEach((g) => {
+      const key = g.dataset.key;
+      const pick = () => { selectedKey = key; paintNodes(); };
+      g.addEventListener("click", pick);
+      g.addEventListener("focus", pick);
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
+      });
+    });
   };
 
   const setMode = (mode) => {
     currentMode = mode;
     Object.entries(modeButtons).forEach(([k, b]) => b.setAttribute("aria-pressed", String(k === mode)));
-    flow.replaceChildren();
-    const cfg = MODES[mode];
-    cfg.steps.forEach(([key], i) => flow.append(buildNode(key, i)));
-    if (cfg.branch) {
-      const branch = el("div", "vc-branch");
-      branch.append(el("span", "vc-branch-label", "Also fed from this line"));
-      cfg.branch.forEach(([key], i) => branch.append(buildNode(key, cfg.steps.length + i)));
-      flow.append(branch);
-    }
-    selectedKey = cfg.steps[0][0];
+    flow.innerHTML = buildDiagram(mode);
+    bindDiagram();
+    selectedKey = MODES[mode].steps[0][0];
     paintNodes();
   };
 
