@@ -1877,7 +1877,7 @@ function buildVibrocapSchematic() {
       facts: ["Sources: inverter + PLN", "Switches without hand input"]
     },
     cleaner: {
-      name: "Ultrasonic cleaner", sub: "The end load", tag: "Load", tone: "#7fd4ff", img: "assets/images/vibrocap/photo-control.png",
+      name: "Ultrasonic cleaner", sub: "The end load", tag: "Load", tone: "#7fd4ff", img: "assets/images/vibrocap/photo-cleaner.png",
       detail: "This is the device being powered. Its ultrasonic transducer agitates water at high frequency inside the tank, cleaning immersed items wherever the unit is placed.",
       facts: ["Load: ultrasonic cleaner", "Run from inverter or PLN"]
     },
