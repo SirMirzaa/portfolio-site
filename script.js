@@ -126,9 +126,9 @@ function renderProfile(p, projectCount) {
     const stage = el("div", "mac-stage");
     const img = el("img", "mac-img");
     img.src = postcardImages[0].src;
-    img.style.objectPosition = postcardImages[0].pos;
     img.alt = p.name;
     img.loading = "lazy";
+    stage.style.setProperty("--stage-img", `url("${postcardImages[0].src}")`);
     stage.append(img);
 
     // Bottom pagination dots
@@ -144,8 +144,10 @@ function renderProfile(p, projectCount) {
 
     const update = (i) => {
       pcIdx = (i + postcardImages.length) % postcardImages.length;
+      img.classList.add("is-switching");
       img.src = postcardImages[pcIdx].src;
-      img.style.objectPosition = postcardImages[pcIdx].pos;
+      stage.style.setProperty("--stage-img", `url("${postcardImages[pcIdx].src}")`);
+      setTimeout(() => img.classList.remove("is-switching"), 30);
       counter.textContent = (pcIdx + 1) + "/" + postcardImages.length;
       dotEls.forEach((d, j) => d.classList.toggle("is-active", j === pcIdx));
     };
@@ -363,37 +365,32 @@ function setupLoader() {
 function setupCursor() {
   if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const dot = el("div", "cursor-dot");
-  const ring = el("div", "cursor-ring");
-  dot.setAttribute("aria-hidden", "true");
-  ring.setAttribute("aria-hidden", "true");
-  document.body.append(dot, ring);
+  const arrow = el("div", "cursor-arrow");
+  arrow.setAttribute("aria-hidden", "true");
+  arrow.innerHTML = `<svg viewBox="0 0 24 28" width="24" height="28" aria-hidden="true">
+    <path d="M3.2 2.2 L3.2 21.4 L8.6 16.8 L12.1 24.8 L15.3 23.4 L11.9 15.6 L19.2 15.2 Z" />
+  </svg>`;
+  document.body.append(arrow);
   const root = document.documentElement;
   root.classList.add("has-cursor");
 
-  let x = -100, y = -100, rx = x, ry = y, raf = 0;
-  const follow = () => {
-    raf = 0;
-    rx += (x - rx) * 0.18;
-    ry += (y - ry) * 0.18;
-    ring.style.transform = `translate(${rx}px, ${ry}px)`;
-    if (Math.abs(x - rx) > 0.1 || Math.abs(y - ry) > 0.1) raf = requestAnimationFrame(follow);
-  };
+  let x = -100, y = -100;
   window.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     x = e.clientX; y = e.clientY;
-    dot.style.transform = `translate(${x}px, ${y}px)`;
+    arrow.style.transform = `translate(${x}px, ${y}px)`;
     root.classList.add("cursor-on");
-    if (!raf) raf = requestAnimationFrame(follow);
   }, { passive: true });
   document.addEventListener("pointerover", (e) => {
     const t = e.target;
-    ring.classList.toggle("is-link", !!t.closest("a, button, .timeline-photo"));
-    ring.classList.toggle("is-drag", t.tagName === "CANVAS");
+    arrow.classList.toggle("is-link", !!t.closest("a, button, .timeline-photo, .stat-box, .other-card, .mac-stage, summary"));
+    arrow.classList.toggle("is-text", !!t.closest("input, textarea, select, [contenteditable='true']"));
+    arrow.classList.toggle("is-drag", t.tagName === "CANVAS");
   });
-  document.addEventListener("pointerdown", () => ring.classList.add("is-down"));
-  document.addEventListener("pointerup", () => ring.classList.remove("is-down"));
+  document.addEventListener("pointerdown", () => arrow.classList.add("is-down"));
+  document.addEventListener("pointerup", () => arrow.classList.remove("is-down"));
   document.documentElement.addEventListener("pointerleave", () => root.classList.remove("cursor-on"));
+  document.addEventListener("pointerenter", () => root.classList.add("cursor-on"));
 }
 
 /* ---------- Interactive glass touch: light follows cursor, edge glints, body springs back ---------- */
@@ -2960,6 +2957,14 @@ function setupClickFX() {
       layer.append(spark);
       setTimeout(() => spark.remove(), 680);
     }
+  }, { passive: true });
+
+  document.addEventListener("pointermove", (e) => {
+    const card = e.target.closest && e.target.closest(".glass");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+    card.style.setProperty("--my", `${e.clientY - r.top}px`);
   }, { passive: true });
 
   const hero = document.querySelector(".hero");
