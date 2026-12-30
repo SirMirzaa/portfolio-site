@@ -297,6 +297,11 @@
     "image": "assets/images/vibrocap/unit.jpg",
     "media": [
       {
+        "type": "schematic",
+        "label": "How it works",
+        "schematic": "vibrocap"
+      },
+      {
         "type": "image",
         "label": "Prototype",
         "src": "assets/images/vibrocap/unit.jpg",

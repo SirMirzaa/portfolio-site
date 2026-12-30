@@ -326,7 +326,7 @@ function setupCursor() {
 
 /* ---------- Interactive glass touch: light follows cursor, edge glints, body springs back ---------- */
 function setupGlassTouch() {
-  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar";
+  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .vc-node, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const states = new Map();
   let px = 0, py = 0, active = [], pressed = false, raf = 0, last = 0;
@@ -1826,6 +1826,214 @@ function buildBirotorSchematic() {
   return root;
 }
 
+/* ---------- VIBROCAP plain-language interactive system flow ---------- */
+function buildVibrocapSchematic() {
+  const icon = (paths) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+  const ICONS = {
+    solar: icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>'),
+    mppt: icon('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M9.5 14l2-4 3 4"/>'),
+    cap: icon('<path d="M4 8h3v8H4zM9 8h3v8H9z"/><path d="M14 8h3v8h-3zM19 8h1.5v8H19zM12 12h2"/><path d="M5.5 4v4M10.5 4v4M15.5 4v4M4 20h16"/>'),
+    lvd: icon('<path d="M12 3l7 3v5c0 4.5-2.9 8-7 10-4.1-2-7-5.5-7-10V6l7-3z"/><path d="M12 8v4l2.5 1.5"/>'),
+    inverter: icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6 14c1.5-5 3-5 4.5 0s3 5 4.5 0 2-4 3-2"/><path d="M6 9h2M16 9h2"/>'),
+    ats: icon('<path d="M4 7h13M13 3l4 4-4 4"/><path d="M20 17H7M11 13l-4 4 4 4"/>'),
+    cleaner: icon('<path d="M4 9h16v10a2 2 0 01-2 2H6a2 2 0 01-2-2V9z"/><path d="M8 6c0-2 1.5-3 4-3s4 1 4 3"/><path d="M7 13c1.2-1.2 2.4-1.2 3.6 0s2.4 1.2 3.6 0 2.4-1.2 3.8 0"/><path d="M7 17c1.2-1.2 2.4-1.2 3.6 0s2.4 1.2 3.6 0 2.4-1.2 3.8 0"/>'),
+    grid: icon('<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0V8z"/><path d="M12 18v3"/>'),
+    terminal: icon('<rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="7" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="17" cy="12" r="1.3"/>'),
+    ina219: icon('<path d="M4 16a8 8 0 1116 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.4"/><path d="M4 20h16"/>'),
+    esp32: icon('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 6V3M15 6V3M9 21v-3M15 21v-3M6 9H3M6 15H3M21 9h-3M21 15h-3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>'),
+    dashboard: icon('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 18.5h4"/><path d="M9.5 11.5c1.5-2.5 3.5-2.5 5 0"/><circle cx="12" cy="13" r="1"/>'),
+    adapter: icon('<rect x="5" y="3" width="14" height="12" rx="2"/><path d="M12 15v6M8 21h8"/><path d="M9 7h6M9 10h4"/>'),
+  };
+
+  const NODES = {
+    solar: {
+      name: "Solar panel", sub: "20 Wp · up to 22.2 V", tag: "Source · sunlight",
+      detail: "A 20 Wp solar panel turns sunlight into DC electricity. At peak sun it produces roughly 22.2 V and 1.1 A.",
+      facts: ["Peak: 22.2 V / 1.1 A", "Rated 20 Wp"]
+    },
+    mppt: {
+      name: "MPPT controller", sub: "Output set to 14 V / 0.5 A", tag: "Regulator",
+      detail: "The MPPT controller harvests as much energy as it can from the panel and steadies the output at 14 V and 0.5 A, the level the supercapacitors need.",
+      facts: ["Output: 14 V · 0.5 A", "Needs 12 V+ to charge"]
+    },
+    cap: {
+      name: "Supercapacitor bank", sub: "310 F / 6 = 51.6 F", tag: "Energy storage",
+      detail: "Six 310 F supercapacitors in series store 51.6 F of charge. They fill far faster than a battery: 6 V to 14 V in only 28 minutes at peak sun.",
+      facts: ["Bank: 51.6 F", "Charge time: 28 min"]
+    },
+    lvd: {
+      name: "LVD module", sub: "Low Voltage Disconnect at 9.5 V", tag: "Protection",
+      detail: "The inverter needs at least 9.5 V to run. The LVD switches the load off at that limit, so the inverter does not flicker on and off as the capacitors drain.",
+      facts: ["Cut-off: 9.5 V", "Protects the inverter"]
+    },
+    inverter: {
+      name: "Inverter", sub: "DC → AC for the cleaner", tag: "Converter",
+      detail: "The inverter converts the stored DC power into AC power, which is what the ultrasonic cleaner's heating and transducer circuits expect.",
+      facts: ["Input: 9.5 V+ DC", "Output: AC"]
+    },
+    ats: {
+      name: "ATS (auto switch)", sub: "Inverter ↔ PLN wall power", tag: "Automatic transfer",
+      detail: "The Automatic Transfer Switch watches both power sources. When the inverter shuts down, it moves the cleaner over to the PLN wall supply automatically.",
+      facts: ["Sources: inverter + PLN", "Switches without hand input"]
+    },
+    cleaner: {
+      name: "Ultrasonic cleaner", sub: "The end load", tag: "Load",
+      detail: "This is the device being powered. Its ultrasonic transducer agitates water at high frequency inside the tank, cleaning immersed items wherever the unit is placed.",
+      facts: ["Load: ultrasonic cleaner", "Run from inverter or PLN"]
+    },
+    grid: {
+      name: "PLN wall socket", sub: "AC grid backup", tag: "Source · grid",
+      detail: "The PLN wall socket supplies AC power whenever the supercapacitors are depleted or sunlight is unavailable.",
+      facts: ["AC supply", "Backup source"]
+    },
+    terminal: {
+      name: "Terminal block", sub: "AC inlet and 5 V adapter feed", tag: "Distribution",
+      detail: "A simple terminal block connects the wall plug to the ATS and feeds a 5 V 2 A adapter that powers the ESP32 monitoring circuit.",
+      facts: ["Input: PLN AC", "Feeds: ATS + 5 V adapter"]
+    },
+    ina219: {
+      name: "INA219 sensor", sub: "Measures V · A · W", tag: "Sensing",
+      detail: "The INA219 sits on the charging line between the MPPT controller and the supercapacitors. It measures voltage, current, and power, producing a new reading every 2 seconds.",
+      facts: ["Bus: I2C", "Log interval: 2 s"]
+    },
+    esp32: {
+      name: "ESP32", sub: "Local WiFi AP + logger", tag: "Controller",
+      detail: "The ESP32 reads the INA219, serves the dashboard from its own WiFi hotspot, and saves readings as a CSV file in flash memory (LittleFS).",
+      facts: ["Hotspot: VIBROCAP", "Storage: LittleFS CSV"]
+    },
+    dashboard: {
+      name: "Web dashboard", sub: "Phone browser · no internet", tag: "Interface",
+      detail: "Join the ESP32's WiFi network and open the dashboard in a phone browser. It shows charging time, a live fill gauge, voltage, current, power, a history list, and a CSV download.",
+      facts: ["Offline AP mode", "Live gauge + CSV export"]
+    },
+    adapter: {
+      name: "5 V adapter", sub: "Powers the ESP32", tag: "Low-voltage supply",
+      detail: "A small 5 V 2 A adapter fed from the PLN terminal keeps the ESP32 running whenever grid power is present, independent of the solar side.",
+      facts: ["Output: 5 V · 2 A", "Supplies ESP32"]
+    }
+  };
+
+  const MODES = {
+    solar: {
+      label: "Solar mode",
+      steps: [
+        ["solar", "sunlight"], ["mppt", "14 V / 0.5 A"], ["cap", "stores charge"],
+        ["lvd", "safe cut-off"], ["inverter", "DC → AC"], ["ats", "auto fallback"], ["cleaner", "cleans"]
+      ]
+    },
+    grid: {
+      label: "PLN grid mode",
+      steps: [
+        ["grid", "wall AC"], ["terminal", "split feed"], ["ats", "takes over"], ["cleaner", "cleans"]
+      ],
+      branch: [["adapter", "5 V 2 A"], ["esp32", "runs monitor"]]
+    },
+    monitor: {
+      label: "Monitoring",
+      steps: [
+        ["mppt", "charging path"], ["ina219", "senses V / A / W"], ["esp32", "logs + serves"], ["dashboard", "phone view"]
+      ]
+    }
+  };
+
+  const root = el("div", "vibro-sch");
+  const head = el("div", "vc-head");
+  const title = el("div", "vc-title");
+  title.append(el("span", "sch-live-dot"), document.createTextNode("How VIBROCAP works"), el("em", null, "· tap a block to understand it"));
+  const modes = el("div", "vc-modes");
+  head.append(title, modes);
+
+  const body = el("div", "vc-body");
+  const flow = el("div", "vc-flow");
+  const info = el("div", "vc-info");
+  info.setAttribute("aria-live", "polite");
+  body.append(flow, info);
+  root.append(head, body);
+
+  const ARROW_LABELS = {
+    solar: ["sunlight", "regulated", "stores charge", "safe cut-off", "DC → AC", "auto fallback"],
+    grid: ["wall AC", "split feed", "takes over"],
+    monitor: ["charging path", "senses V / A / W", "logs + serves"]
+  };
+  const modeButtons = {};
+  let currentMode = "solar";
+  let selectedKey = "solar";
+
+  const renderInfo = (key) => {
+    const n = NODES[key];
+    const main = el("div", "vc-info-main");
+    main.append(el("span", "vc-info-tag", n.tag), el("strong", null, n.name), el("p", null, n.detail));
+    const facts = el("div", "vc-facts");
+    n.facts.forEach((f) => facts.append(el("span", "vc-fact", f)));
+    info.replaceChildren(main, facts);
+  };
+
+  const paintNodes = () => {
+    flow.querySelectorAll(".vc-node").forEach((btn) => {
+      const on = btn.dataset.key === selectedKey;
+      btn.classList.toggle("is-active", on);
+      btn.setAttribute("aria-pressed", String(on));
+    });
+    renderInfo(selectedKey);
+  };
+
+  const buildNode = (key) => {
+    const n = NODES[key];
+    const btn = el("button", "vc-node");
+    btn.type = "button";
+    btn.dataset.key = key;
+    btn.innerHTML = `<span class="vc-ico">${ICONS[key]}</span>
+      <span class="vc-text"><strong>${n.name}</strong><small>${n.sub}</small></span>`;
+    btn.addEventListener("click", () => { selectedKey = key; paintNodes(); });
+    btn.addEventListener("focus", () => { selectedKey = key; paintNodes(); });
+    return btn;
+  };
+
+  const setMode = (mode) => {
+    currentMode = mode;
+    Object.entries(modeButtons).forEach(([k, b]) => b.setAttribute("aria-pressed", String(k === mode)));
+    flow.replaceChildren();
+    const cfg = MODES[mode];
+    cfg.steps.forEach(([key], i) => {
+      if (i > 0) {
+        const arrow = el("span", "vc-arrow");
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.append(el("span", "vc-arrow-line", "↓"), el("span", "vc-arrow-label", ARROW_LABELS[mode][i - 1]));
+        flow.append(arrow);
+      }
+      flow.append(buildNode(key));
+    });
+    if (cfg.branch) {
+      const branch = el("div", "vc-branch");
+      branch.append(el("span", "vc-branch-label", "Also from this feed"));
+      cfg.branch.forEach(([key, label], i) => {
+        if (i > 0) {
+          const arrow = el("span", "vc-arrow");
+          arrow.setAttribute("aria-hidden", "true");
+          arrow.append(el("span", "vc-arrow-line", "↓"), el("span", "vc-arrow-label", label));
+          branch.append(arrow);
+        }
+        branch.append(buildNode(key));
+      });
+      flow.append(branch);
+    }
+    selectedKey = cfg.steps[0][0];
+    paintNodes();
+  };
+
+  Object.entries(MODES).forEach(([key, cfg]) => {
+    const btn = el("button", "vc-mode", cfg.label);
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", String(key === currentMode));
+    btn.addEventListener("click", () => setMode(key));
+    modeButtons[key] = btn;
+    modes.append(btn);
+  });
+
+  setMode("solar");
+  return root;
+}
+
 /* ---------- Projects ---------- */
 // Image/3D switcher for projects that define a `media` list
 function mediaVisual(p) {
@@ -1912,7 +2120,7 @@ function mediaVisual(p) {
     let slideCleanup = null;
 
     if (m.type === "schematic") {
-      slide.append(buildBirotorSchematic());
+      slide.append(m.schematic === "vibrocap" ? buildVibrocapSchematic() : buildBirotorSchematic());
     } else if (m.type === "pcb3d") {
       slideCleanup = mountPCBViewer(slide, m.boards);
     } else if (m.type === "stl" && m.parts) {
