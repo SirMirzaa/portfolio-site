@@ -92,93 +92,185 @@ function renderProfile(p, projectCount) {
   if (p.photo) {
     const fig = document.getElementById("about-photo");
 
-    // Mac-style postcard with dark doomsday theme
+    // Earth-1218 variant ID card: lanyard, layered 3D card, flip and hologram modes
     const postcardImages = [
-      { src: "assets/images/ME.jpg", pos: "center" },
-      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.22 (1).jpeg", pos: "center 28%" },
-      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (2).jpeg", pos: "center 100%" }
+      { src: "assets/images/ME.jpg", ar: "xMidYMid slice" },
+      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.22 (1).jpeg", ar: "xMidYMin slice" },
+      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (2).jpeg", ar: "xMidYMax slice" }
     ];
     let pcIdx = 0;
+    let flip = 0, rx = 0, ry = 0, dragTarget = 0, held = false;
 
-    const card = el("div", "tva-card");
-    card.innerHTML = `
-      <header class="tva-head">
-        <div class="tva-head-row">
-          <span class="tva-agency">Doomsday Variance Authority</span>
-          <span class="tva-badge">DVA</span>
-        </div>
-        <div class="tva-logo" aria-hidden="true"><span>D</span><span>V</span><span>A</span></div>
-        <p class="tva-subject">Mirza Pramiandra · Instrumentation &amp; Control</p>
-        <p class="tva-id">ID DVA-711-2026-MPB · Clearance: Chronal</p>
-      </header>
-      <div class="tva-photo-shell">
-        <div class="tva-photo" role="button" tabindex="0" aria-label="Next photo">
-          <img class="tva-img" alt="${p.name}" loading="lazy">
+    const rig = el("div", "earth-rig");
+    rig.innerHTML = `
+      <svg class="earth-strap" viewBox="0 0 120 170" aria-hidden="true">
+        <path d="M5 0L50 120H70L115 0H88L60 85L32 0Z" fill="#15281c"/>
+        <text font-size="8" fill="#8fe09b" letter-spacing="2" transform="translate(16 4) rotate(69)">EARTH-1218 · SIR</text>
+        <rect x="42" y="115" width="36" height="40" rx="5" fill="#222b25"/>
+        <rect x="50" y="150" width="20" height="20" fill="#9aa89e"/>
+      </svg>
+      <div class="earth-stage" tabindex="0" role="button" aria-label="Earth-1218 variant ID card. Activate to cycle photos.">
+        <div class="earth-card">
+          <div class="earth-face earth-front">
+            <svg class="earth-layer" style="--z:0px" viewBox="0 0 600 940" aria-hidden="true">
+          <path d="M50 0H550L600 50V890L550 940H50L0 890V50Z" fill="#6fbf7d"/>
+          <g fill="none" stroke="#07130c">
+            <path d="M22 70L60 30V300L42 325V880M578 70L540 30V300L558 325V880" stroke-width="7"/>
+            <path d="M38 90L76 52V285M562 90L524 52V285" stroke-width="2"/>
+            <path d="M36 141H85L105 121H125M564 141H515L495 121H475M36 160H80L95 148M564 160H520L505 148" stroke-width="4"/>
+          </g>
+          <path d="M60 370Q60 330 105 318H170L190 300H410L430 318H495Q540 330 540 370V760L500 800V850L540 870V910H360V870H240V910H60V870L100 850V800L60 760Z" fill="#07130c"/>
+        </svg>
+            <svg class="earth-layer" style="--z:22px" viewBox="0 0 600 940" aria-hidden="true">
+          <defs><clipPath id="earthWin"><path d="M140 420Q140 375 185 375H415Q460 375 460 420V770H140Z"/></clipPath></defs>
+          <g clip-path="url(#earthWin)">
+            <rect x="140" y="375" width="320" height="395" fill="#2c4a36"/>
+            <text class="earth-hint" x="300" y="575" font-size="28" fill="#cfe8d4"></text>
+            <image class="earth-photo" x="140" y="375" width="320" height="395" preserveAspectRatio="xMidYMid slice"/>
+          </g>
+          <path d="M128 782V418Q128 363 183 363H417Q472 363 472 418V782Z" fill="none" stroke="#8fe09b" stroke-width="3"/>
+        </svg>
+            <svg class="earth-layer" style="--z:48px" viewBox="0 0 600 940" aria-hidden="true">
+          <rect x="105" y="46" width="390" height="54" fill="#07130c"/>
+          <text x="300" y="82" font-size="27" letter-spacing="2" fill="#8fe09b">EARTH-1218 VARIANT</text>
+          <text class="earth-id" x="300" y="138" font-size="24" letter-spacing="3" fill="#07130c">1218-2026-000001</text>
+          <g fill="#8fe09b"><path d="M78 480h26l-26 26zM104 484v26h-26z"/><path d="M522 480h-26l26 26zM496 484v26h26z"/><path d="M78 514h26l-26 26zM104 518v26h-26z"/><path d="M522 514h-26l26 26zM496 518v26h26z"/><path d="M78 548h26l-26 26zM104 552v26h-26z"/><path d="M522 548h-26l26 26zM496 552v26h26z"/><path d="M78 582h26l-26 26zM104 586v26h-26z"/><path d="M522 582h-26l26 26zM496 586v26h26z"/><path d="M78 616h26l-26 26zM104 620v26h-26z"/><path d="M522 616h-26l26 26zM496 620v26h26z"/><path d="M78 650h26l-26 26zM104 654v26h-26z"/><path d="M522 650h-26l26 26zM496 654v26h26z"/><path d="M78 684h26l-26 26zM104 688v26h-26z"/><path d="M522 684h-26l26 26zM496 688v26h26z"/></g>
+          <rect x="112" y="792" width="376" height="52" fill="#6fbf7d"/>
+          <text class="earth-name" x="300" y="830" font-size="31" letter-spacing="1" fill="#07130c">MIRZA PRAMIANDRA</text>
+        </svg>
+            <svg class="earth-layer" style="--z:75px" viewBox="0 0 600 940" aria-hidden="true">
+          <g transform="translate(7 7) translate(300 232) scale(1.22 1) translate(-308 -225)" fill="#3d7a49"><path d="M165 165H285L270 198H190L180 206L190 214H255L285 240V262L255 285H135L150 252H235L245 244L235 236H170L140 212V188Z"/><path d="M300 165H362L325 285H300Z M368 165H372L335 285H331Z"/><path fill-rule="evenodd" d="M385 165H450L478 190V218L455 236L482 285H428L406 242V285H375L385 250ZM406 196V216H438L446 209V203L438 196Z"/></g>
+          <g transform="translate(0 0) translate(300 232) scale(1.22 1) translate(-308 -225)" fill="#07130c"><path d="M165 165H285L270 198H190L180 206L190 214H255L285 240V262L255 285H135L150 252H235L245 244L235 236H170L140 212V188Z"/><path d="M300 165H362L325 285H300Z M368 165H372L335 285H331Z"/><path fill-rule="evenodd" d="M385 165H450L478 190V218L455 236L482 285H428L406 242V285H375L385 250ZM406 196V216H438L446 209V203L438 196Z"/></g>
+        </svg>
+            <div class="earth-holo" aria-hidden="true"></div>
+            <div class="earth-glare" aria-hidden="true"></div>
+          </div>
+          <div class="earth-face earth-back">
+            <svg class="earth-layer" viewBox="0 0 600 940" aria-hidden="true">
+          <path d="M50 0H550L600 50V890L550 940H50L0 890V50Z" fill="#0c1b12"/>
+          <g fill="none" stroke="#c9a45c" stroke-width="3">
+            <circle cx="300" cy="420" r="70"/><circle cx="300" cy="420" r="130"/><circle cx="300" cy="420" r="190"/>
+            <rect x="210" y="330" width="180" height="180" transform="rotate(0 300 420)"/>
+            <rect x="210" y="330" width="180" height="180" transform="rotate(30 300 420)"/>
+            <rect x="210" y="330" width="180" height="180" transform="rotate(60 300 420)"/>
+            <path d="M58 18H542L582 58V882L542 922H58L18 882V58Z"/>
+          </g>
+          <text x="300" y="720" font-size="30" letter-spacing="4" fill="#d8ffdf">PROPERTY OF DOOM</text>
+          <text x="300" y="765" font-size="19" letter-spacing="3" fill="#9dffb0">IF FOUND, DO NOT PRUNE</text>
+        </svg>
+          </div>
         </div>
       </div>
-      <footer class="tva-foot">
-        <div class="tva-barcode" aria-hidden="true"></div>
-        <div class="tva-meta-row">
-          <span class="tva-code">MP-711-2026-DOOM</span>
-          <div class="tva-dots"></div>
-        </div>
-      </footer>
+      <div class="earth-controls">
+        <button class="earth-arrow earth-prev" type="button" aria-label="Previous photo">${chevronSvg(CHEVRON_LEFT)}</button>
+        <div class="earth-dots"></div>
+        <button class="earth-arrow earth-next" type="button" aria-label="Next photo">${chevronSvg(CHEVRON_RIGHT)}</button>
+        <span class="earth-sep" aria-hidden="true"></span>
+        <button class="earth-pill earth-flip" type="button" aria-pressed="false">Flip card</button>
+        <button class="earth-pill earth-holo-btn" type="button" aria-pressed="false">Hologram</button>
+      </div>
     `;
-    const img = card.querySelector(".tva-img");
-    const photo = card.querySelector(".tva-photo");
-    const dots = card.querySelector(".tva-dots");
+    const stage = rig.querySelector(".earth-stage");
+    const card = rig.querySelector(".earth-card");
+    const front = rig.querySelector(".earth-front");
+    const photo = rig.querySelector(".earth-photo");
+    const dotsWrap = rig.querySelector(".earth-dots");
+    const flipBtn = rig.querySelector(".earth-flip");
+    const holoBtn = rig.querySelector(".earth-holo-btn");
 
-    const nav = el("div", "tva-nav");
-    const prev = el("button", "tva-arrow");
-    prev.type = "button";
-    prev.innerHTML = chevronSvg(CHEVRON_LEFT);
-    prev.setAttribute("aria-label", "Previous photo");
-    const counter = el("span", "tva-counter", "1/3");
-    const next = el("button", "tva-arrow");
-    next.type = "button";
-    next.innerHTML = chevronSvg(CHEVRON_RIGHT);
-    next.setAttribute("aria-label", "Next photo");
-    nav.append(prev, counter, next);
-    photo.append(nav);
+    photo.setAttribute("href", postcardImages[0].src);
+    photo.setAttribute("preserveAspectRatio", postcardImages[0].ar);
 
-    img.src = postcardImages[0].src;
-    img.style.objectPosition = postcardImages[0].pos;
+    const draw = () => {
+      card.style.transform = `rotateX(${rx}deg) rotateY(${ry + flip}deg)`;
+    };
+
+    const look = (e) => {
+      const r = stage.getBoundingClientRect();
+      const x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+      const y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height));
+      ry = (x - 0.5) * 34;
+      rx = (0.5 - y) * 22;
+      card.style.setProperty("--x", (x * 100).toFixed(1) + "%");
+      card.style.setProperty("--y", (y * 100).toFixed(1) + "%");
+      draw();
+      if (held) dragTarget = Math.max(-35, Math.min(35, (window.innerWidth / 2 - e.clientX) / 6));
+    };
+
+    stage.addEventListener("pointerdown", (e) => {
+      held = true;
+      try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+      stage.classList.add("is-grabbing");
+      look(e);
+    });
+    stage.addEventListener("pointermove", look);
+    const release = () => {
+      held = false;
+      dragTarget = 0;
+      stage.classList.remove("is-grabbing");
+    };
+    stage.addEventListener("pointerup", release);
+    stage.addEventListener("pointercancel", release);
+    stage.addEventListener("pointerleave", () => {
+      if (!held) { rx = 0; ry = 0; draw(); }
+    });
+
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      let sway = 14, velocity = 0;
+      const tick = () => {
+        velocity += (dragTarget - sway) * 0.012;
+        velocity *= 0.975;
+        sway += velocity;
+        rig.style.transform = `rotate(${sway.toFixed(3)}deg)`;
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
 
     const dotEls = postcardImages.map((_, i) => {
-      const d = el("button", "tva-dot" + (i === 0 ? " is-active" : ""));
+      const d = el("button", "earth-dot" + (i === 0 ? " is-active" : ""));
       d.type = "button";
       d.setAttribute("aria-label", `Show subject photo ${i + 1} of ${postcardImages.length}`);
       d.addEventListener("click", (e) => { e.stopPropagation(); update(i); });
-      dots.append(d);
+      dotsWrap.append(d);
       return d;
     });
 
     const update = (i) => {
       pcIdx = (i + postcardImages.length) % postcardImages.length;
-      img.classList.add("is-switching");
-      img.src = postcardImages[pcIdx].src;
-      img.style.objectPosition = postcardImages[pcIdx].pos;
-      setTimeout(() => img.classList.remove("is-switching"), 30);
-      counter.textContent = (pcIdx + 1) + "/" + postcardImages.length;
+      photo.classList.add("is-switching");
+      photo.setAttribute("href", postcardImages[pcIdx].src);
+      photo.setAttribute("preserveAspectRatio", postcardImages[pcIdx].ar);
+      setTimeout(() => photo.classList.remove("is-switching"), 30);
       dotEls.forEach((d, j) => d.classList.toggle("is-active", j === pcIdx));
-      card.classList.remove("is-switch");
-      void card.offsetWidth;
-      card.classList.add("is-switch");
     };
 
-    prev.addEventListener("click", (e) => { e.stopPropagation(); update(pcIdx - 1); });
-    next.addEventListener("click", (e) => { e.stopPropagation(); update(pcIdx + 1); });
-    photo.addEventListener("click", (e) => {
-      if (e.target.closest(".tva-nav")) return;
-      update(pcIdx + 1);
-    });
-    photo.addEventListener("keydown", (e) => {
+    front.addEventListener("click", () => update(pcIdx + 1));
+    stage.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); update(pcIdx + 1); }
       if (e.key === "ArrowLeft") { e.preventDefault(); update(pcIdx - 1); }
       if (e.key === "ArrowRight") { e.preventDefault(); update(pcIdx + 1); }
     });
+    rig.querySelector(".earth-prev").addEventListener("click", () => update(pcIdx - 1));
+    rig.querySelector(".earth-next").addEventListener("click", () => update(pcIdx + 1));
 
-    fig.append(card);
+    flipBtn.addEventListener("click", () => {
+      flip = flip ? 0 : 180;
+      const flipped = flip === 180;
+      flipBtn.setAttribute("aria-pressed", String(flipped));
+      flipBtn.textContent = flipped ? "Show front" : "Flip card";
+      card.style.transition = "transform .7s cubic-bezier(.2,.8,.2,1)";
+      draw();
+      setTimeout(() => { card.style.transition = ""; }, 740);
+    });
+
+    holoBtn.addEventListener("click", () => {
+      const on = card.classList.toggle("is-ghost");
+      holoBtn.setAttribute("aria-pressed", String(on));
+    });
+
+    draw();
+    fig.append(rig);
     fig.hidden = false;
   }
 
@@ -243,10 +335,10 @@ function renderProfile(p, projectCount) {
 
   const c = p.contact;
   const links = [
-    c.instagram && { key: "instagram", label: "Instagram", href: c.instagram },
-    c.github && { key: "github", label: "GitHub", href: c.github },
-    c.email && { key: "gmail", label: "Gmail", href: `mailto:${c.email}` },
-    c.linkedin && { key: "linkedin", label: "LinkedIn", href: c.linkedin },
+    c.linkedin && { key: "linkedin", label: "LinkedIn", sub: "Mirza Pramiandra Bhirawa", href: c.linkedin },
+    c.instagram && { key: "instagram", label: "Instagram", sub: "View profile", href: c.instagram },
+    c.github && { key: "github", label: "GitHub", sub: "View profile", href: c.github },
+    c.email && { key: "gmail", label: "Gmail", sub: "Send a message", href: `mailto:${c.email}` },
   ].filter(Boolean);
 
   const socialLink = (l, className) => {
@@ -261,8 +353,11 @@ function renderProfile(p, projectCount) {
   const contact = document.getElementById("contact-list");
   links.forEach((l) => {
     const li = el("li", "reveal");
-    const a = socialLink(l, "social-btn");
-    a.append(el("span", "social-label", l.label));
+    const a = el("a", "social-btn contact-card");
+    a.href = l.href;
+    a.setAttribute("aria-label", `${l.label}: ${l.sub}`);
+    a.innerHTML = `${CONTACT_DECO[l.key]}<span class="contact-icon">${ICONS[l.key]}</span><b class="social-label">${l.label}</b><span class="social-sub">${l.sub}</span>`;
+    if (!l.href.startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; }
     li.append(a);
     contact.append(li);
   });
@@ -311,6 +406,15 @@ const ICONS = {
   gmail: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h-.5A1.5 1.5 0 0 1 2 18.5V6.8a1.8 1.8 0 0 1 2.9-1.4L12 11l7.1-5.6A1.8 1.8 0 0 1 22 6.8v11.7a1.5 1.5 0 0 1-1.5 1.5H20"/><path d="M4 20V9.4l8 6.1 8-6.1V20"/></svg>',
   linkedin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>',
 };
+
+// Fiberglass contact cards: decorative line-art motifs from the new contact design
+const CONTACT_DECO = {
+  linkedin: `<svg class="contact-deco" aria-hidden="true" viewBox="0 0 130 130" preserveAspectRatio="xMaxYMid slice"><g fill="none" class="deco-a" stroke-width="1.5"><circle cx="48" cy="65" r="14"/><circle cx="104" cy="65" r="14" class="deco-b"/><circle cx="48" cy="65" r="28"/><circle cx="104" cy="65" r="28" class="deco-b"/><circle cx="48" cy="65" r="42"/><circle cx="104" cy="65" r="42" class="deco-b"/></g></svg>`,
+  instagram: `<svg class="contact-deco" aria-hidden="true" viewBox="0 0 130 130" preserveAspectRatio="xMaxYMid slice"><g fill="none" class="deco-a" stroke-width="1.5"><path d="M80 55L100 47L119 37L139 34L156 34"/><path d="M80 55L100 67L119 71L136 88L155 96"/><path d="M80 55L80 74L82 93L74 108L69 126"/><path d="M80 55L78 75L72 87L69 104L57 122"/><path d="M80 55L61 70L48 83L28 92L11 97"/><path d="M80 55L61 53L46 42L26 33L7 19"/><path d="M80 55L75 41L76 30L64 10L48 -7"/><path d="M80 55L73 36L82 17L94 -3L102 -22"/><path d="M80 55L96 41L116 38L131 28L137 20"/></g></svg>`,
+  github: `<svg class="contact-deco" aria-hidden="true" viewBox="0 0 130 130" preserveAspectRatio="xMaxYMid slice"><g fill="none" class="deco-a" stroke-width="1.5"><circle cx="80" cy="65" r="52"/><circle cx="80" cy="65" r="44" stroke-dasharray="3 7" stroke-width="6"/><rect x="54" y="39" width="52" height="52"/><rect x="54" y="39" width="52" height="52" transform="rotate(45 80 65)"/><circle cx="80" cy="65" r="14"/></g></svg>`,
+  gmail: `<svg class="contact-deco" aria-hidden="true" viewBox="0 0 130 130" preserveAspectRatio="xMaxYMid slice"><g fill="none" class="deco-a" stroke-width="1.5"><path d="M0 -6l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="16" cy="3" r="2"/><path d="M34 -6l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="50" cy="3" r="2"/><path d="M68 -6l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="84" cy="3" r="2"/><path d="M102 -6l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="118" cy="3" r="2"/><path d="M136 -6l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="152" cy="3" r="2"/><path d="M17 24l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="33" cy="33" r="2"/><path d="M51 24l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="67" cy="33" r="2"/><path d="M85 24l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="101" cy="33" r="2"/><path d="M119 24l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="135" cy="33" r="2"/><path d="M0 54l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="16" cy="63" r="2"/><path d="M34 54l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="50" cy="63" r="2"/><path d="M68 54l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="84" cy="63" r="2"/><path d="M102 54l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="118" cy="63" r="2"/><path d="M136 54l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="152" cy="63" r="2"/><path d="M17 84l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="33" cy="93" r="2"/><path d="M51 84l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="67" cy="93" r="2"/><path d="M85 84l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="101" cy="93" r="2"/><path d="M119 84l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="135" cy="93" r="2"/><path d="M0 114l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="16" cy="123" r="2"/><path d="M34 114l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="50" cy="123" r="2"/><path d="M68 114l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="84" cy="123" r="2"/><path d="M102 114l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="118" cy="123" r="2"/><path d="M136 114l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="152" cy="123" r="2"/></g></svg>`,
+};
+
 
 /* ---------- Boot screen ---------- */
 // Progress follows real milestones; the bar eases toward the latest target
@@ -410,7 +514,7 @@ function setupCursor() {
 
 /* ---------- Interactive glass touch: light follows cursor, edge glints, body springs back ---------- */
 function setupGlassTouch() {
-  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .timeline-toggle, .mac-dot-pc, .tva-arrow, .tva-dot, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar";
+  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .timeline-toggle, .mac-dot-pc, .earth-arrow, .earth-dot, .earth-pill, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const states = new Map();
   let px = 0, py = 0, active = [], pressed = false, raf = 0, last = 0;
