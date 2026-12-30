@@ -54,7 +54,7 @@ function tagList(items) {
 function projectLinks(links) {
   if (!links || !Object.keys(links).length) return null;
   const wrap = el("div", "project-links");
-  const labels = { github: "View on GitHub", demo: "Open demo", report: "Read report" };
+  const labels = { github: "View on GitHub", demo: "Open demo", report: "Read report", dashboard: "Open dashboard" };
   Object.entries(links).forEach(([key, href]) => {
     if (!href) return;
     const a = el("a", "project-link", labels[key] || key);
@@ -1405,7 +1405,7 @@ function createBirotorLab(presetsData) {
   panel.append(scopeWrap);
 
   root.append(stage, panel);
-  root.append(el("p", "biro-footnote", "Physics model and PID law match the PySide6 GUI + ESP32 firmware: unstable 1-DOF plant, 50 Hz ESC, 6° I-zone."));
+  root.append(el("p", "biro-footnote", "The physics model and PID law correspond to the PySide6 GUI and ESP32 firmware: an unstable 1-DOF plant, 50 Hz ESC, and 6° I-zone."));
 
   let scopeCtx = null;
   let scopeSize = { w: 0, h: 0 };
@@ -1638,55 +1638,55 @@ function buildBirotorSchematic() {
     {
       key: "mpu", tag: "IMU SENSOR", name: "MPU6050", sub: "Gyro + accel",
       x: 414, y: 22, w: 172, h: 76, signal: "i2c",
-      detail: "6-axis inertial sensor that measures beam tilt and angular rate. Its I2C readings feed the complementary filter and the PID loop inside the ESP32.",
+      detail: "A 6-axis inertial sensor that gauges beam tilt and angular rate. Its I2C readings furnish the complementary filter and the PID loop within the ESP32.",
       meta: [["Bus", "I2C (SDA / SCL)"], ["Output", "Tilt angle + rate"]]
     },
     {
       key: "esp32", tag: "CENTRAL CONTROLLER", name: "ESP32", sub: "Microcontroller",
       x: 395, y: 190, w: 210, h: 102, signal: "pwm",
-      detail: "Runs the PID angle loop. Reads the MPU6050 over I2C, sends 50 Hz PWM to both ESCs, polls both limit switches and streams telemetry to the GUI over USB serial.",
+      detail: "Executes the PID angle loop. It reads the MPU6050 over I2C, dispatches 50 Hz PWM to both ESCs, polls both limit switches, and streams telemetry to the GUI over USB serial.",
       meta: [["Links", "I2C · 2× PWM · 2× GPIO · UART"], ["Job", "PID loop + telemetry"]]
     },
     {
       key: "escL", tag: "LEFT DRIVE", name: "ESC 30A", sub: "30 A driver",
       x: 218, y: 206, w: 144, h: 78, signal: "pwm",
-      detail: "Electronic speed controller for the left rotor. Turns the low-current PWM command from the ESP32 into three-phase power for the left A2212 motor.",
+      detail: "Electronic speed controller for the left rotor. It converts the low-current PWM command from the ESP32 into three-phase power for the left A2212 motor.",
       meta: [["Input", "PWM from ESP32"], ["Output", "3-phase, 30 A"]]
     },
     {
       key: "escR", tag: "RIGHT DRIVE", name: "ESC 30A", sub: "30 A driver",
       x: 638, y: 206, w: 144, h: 78, signal: "pwm",
-      detail: "Electronic speed controller for the right rotor. Turns the low-current PWM command from the ESP32 into three-phase power for the right A2212 motor.",
+      detail: "Electronic speed controller for the right rotor. It converts the low-current PWM command from the ESP32 into three-phase power for the right A2212 motor.",
       meta: [["Input", "PWM from ESP32"], ["Output", "3-phase, 30 A"]]
     },
     {
       key: "motorL", tag: "LEFT ACTUATOR", name: "Motor A2212", sub: "CW · 1045R",
       x: 36, y: 198, w: 148, h: 92, signal: "pwm",
-      detail: "Brushless outrunner on the left arm with a 1045R propeller, rotating clockwise (CW). Paired with the right CCW rotor so reaction torque cancels.",
+      detail: "Brushless outrunner mounted on the left arm with a 1045R propeller, rotating clockwise (CW). Paired with the right CCW rotor so that reaction torque cancels out.",
       meta: [["Motor", "A2212 brushless"], ["Rotor", "CW + 1045R prop"]]
     },
     {
       key: "motorR", tag: "RIGHT ACTUATOR", name: "Motor A2212", sub: "CCW · 1045",
       x: 816, y: 198, w: 148, h: 92, signal: "pwm",
-      detail: "Brushless outrunner on the right arm with a 1045 propeller, rotating counter-clockwise (CCW). Differential thrust tilts the beam.",
+      detail: "Brushless outrunner mounted on the right arm with a 1045 propeller, rotating counter-clockwise (CCW). Differential thrust tilts the beam.",
       meta: [["Motor", "A2212 brushless"], ["Rotor", "CCW + 1045 prop"]]
     },
     {
       key: "limL", tag: "LEFT END-STOP", name: "Limit switch", sub: "Left travel guard",
       x: 160, y: 388, w: 172, h: 74, signal: "gpio",
-      detail: "Lever switch at the left end of travel. Pulls a GPIO input on the ESP32 when the beam tilts too far, so the controller can cut thrust and protect the rig.",
+      detail: "Lever switch positioned at the left end of travel. It pulls a GPIO input on the ESP32 whenever the beam tilts excessively, enabling the controller to cut thrust and safeguard the rig.",
       meta: [["Signal", "Digital GPIO input"], ["Type", "Lever end-stop"]]
     },
     {
       key: "limR", tag: "RIGHT END-STOP", name: "Limit switch", sub: "Right travel guard",
       x: 668, y: 388, w: 172, h: 74, signal: "gpio",
-      detail: "Lever switch at the right end of travel. Pulls a GPIO input on the ESP32 when the beam tilts too far, so the controller can cut thrust and protect the rig.",
+      detail: "Lever switch positioned at the right end of travel. It pulls a GPIO input on the ESP32 whenever the beam tilts excessively, enabling the controller to cut thrust and safeguard the rig.",
       meta: [["Signal", "Digital GPIO input"], ["Type", "Lever end-stop"]]
     },
     {
       key: "gui", tag: "HOST MONITOR", name: "GUI laptop", sub: "Serial telemetry",
       x: 400, y: 500, w: 200, h: 82, signal: "serial",
-      detail: "Laptop dashboard linked over USB serial. Sends setpoints and PID gains to the ESP32 and plots live angle, PWM and response curves while the rig runs.",
+      detail: "Laptop dashboard linked over USB serial. It transmits setpoints and PID gains to the ESP32 while plotting live angle, PWM, and response curves as the rig operates.",
       meta: [["Link", "USB serial"], ["View", "Live plot + PID controls"]]
     }
   ];
@@ -2556,7 +2556,7 @@ async function init() {
   } catch (err) {
     console.error(err);
     document.getElementById("hero-name").textContent =
-      "Failed to load data. Run the site through a local server (e.g. Live Server).";
+      "Data could not be retrieved. Please serve the site through a local server, such as Live Server.";
   }
   // Fonts are decorative here; do not hold the boot screen for a slow font
   // request or any WebGL/model work.

@@ -3,7 +3,7 @@
     "title": "Kulinarea Volunteer Certificate",
     "issuer": "Kulinarea, GIK UGM",
     "date": "Aug 2026",
-    "summary": "Certificate of appreciation for volunteering at Kulinarea 2026, held at GIK UGM on 7 to 9 August 2026.",
+    "summary": "Certificate of appreciation conferred for volunteering at Kulinarea 2026, convened at GIK UGM from 7 to 9 August 2026.",
     "image": "assets/images/certificates/kulinarea-volunteer.jpg",
     "pdf": "assets/certi/Certi KulinArea.pdf"
   },
@@ -11,7 +11,7 @@
     "title": "Python Course Certificate",
     "issuer": "Kodland",
     "date": "Feb 2024",
-    "summary": "48 hours across 32 classes covering Python basics, conditionals, loops, functions, Pygame Zero games, Tkinter apps, and an introduction to AI.",
+    "summary": "48 hours across 32 classes encompassing Python fundamentals, conditionals, loops, functions, Pygame Zero games, Tkinter applications, and an introductory foray into AI.",
     "image": "assets/images/certificates/kodland-python.jpg",
     "pdf": "assets/certi/MIRZA PRAMIANDRA BHIRAWA_ _IND-912-THU-19 (10-17).pdf"
   },
@@ -19,7 +19,7 @@
     "title": "Python PRO Course Certificate",
     "issuer": "Kodland",
     "date": "Dec 2024",
-    "summary": "48 hours across 32 classes covering OOP, APIs, Discord AI bots, web apps, GitHub version control, UI/UX design, and machine learning basics.",
+    "summary": "48 hours across 32 classes encompassing object-oriented programming, APIs, Discord AI bots, web applications, GitHub version control, UI/UX design, and foundational machine learning.",
     "image": "assets/images/certificates/kodland-python-pro.jpg",
     "pdf": "assets/certi/Mirza Pramiandra Bhirawa_ _IND-1544- SAT-11 (13-17).pdf"
   }

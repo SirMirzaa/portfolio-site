@@ -96,6 +96,30 @@ body > .scanline-overlay {
   background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,0.3) 4px);
 }
 [data-theme="light"] .scanline-overlay { opacity: 0.02; }
+/* Darkhold rune motif: arcane sigils woven across both themes */
+body > .darkhold-overlay {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  background: var(--accent);
+  opacity: 0.14;
+  -webkit-mask-image: url('assets/images/darkhold-pattern.svg');
+  mask-image: url('assets/images/darkhold-pattern.svg');
+  -webkit-mask-repeat: repeat;
+  mask-repeat: repeat;
+  -webkit-mask-size: 780px 780px;
+  mask-size: 780px 780px;
+  -webkit-mask-position: 0 0;
+  mask-position: 0 0;
+  animation: darkhold-drift 180s linear infinite;
+  transition: opacity 0.5s var(--ease);
+}
+[data-theme="light"] .darkhold-overlay { opacity: 0.2; }
+@keyframes darkhold-drift {
+  from { -webkit-mask-position: 0 0; mask-position: 0 0; }
+  to { -webkit-mask-position: 780px 780px; mask-position: 780px 780px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .darkhold-overlay { animation: none; }
+}
 body > *:not(script):not(style) { position: relative; z-index: 1; }
 ::selection { background: var(--accent); color: var(--bg); }
 a { color: inherit; text-decoration: none; }

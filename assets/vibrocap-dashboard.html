@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>VIBROCAP · ESP32 Charging Monitor</title>
+<style>
+  /* System fonts only: the ESP32 hosts this as its own offline WiFi AP,
+     so a phone connected to it has no route to fetch external assets. */
+  :root{
+    --bg:#000;
+    --hair: rgba(255,255,255,0.10);
+    --text:#f2f2f3;
+    --dim:#8a8a8e;
+    --faint:#4d4d50;
+    --green:#32d74b;
+    --amber:#ff9f0a;
+    --blue:#0a84ff;
+  }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; background:var(--bg); color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased; }
+  .mono{ font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace; font-variant-numeric:tabular-nums; }
+
+  #app{ max-width:440px; margin:0 auto; min-height:100dvh;
+    padding: max(22px, env(safe-area-inset-top)) 22px calc(40px + env(safe-area-inset-bottom)); }
+
+  header{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:34px; }
+  .wordmark{ font-size:13px; font-weight:600; letter-spacing:0.14em; text-transform:uppercase; color:var(--dim); }
+  .state{ font-size:13px; font-weight:500; }
+  .state.live{ color:var(--green); }
+  .state.sim{ color:var(--amber); }
+
+  .hero{ text-align:center; padding: 6px 0 26px; }
+  .hero-label{ font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px; }
+  .hero-time{ font-size:96px; font-weight:700; letter-spacing:-0.03em; line-height:1; }
+  .hero-time.full{ color:var(--green); }
+  .hero-sub{ font-size:13px; color:var(--faint); margin-top:10px; }
+
+  .gauge{ margin: 0 0 30px; }
+  .gauge-shell{
+    position:relative; height:30px; border:1.5px solid var(--hair);
+    border-radius:8px; padding:3px; display:flex;
+  }
+  .gauge-shell::after{
+    content:''; position:absolute; right:-6px; top:50%; transform:translateY(-50%);
+    width:4px; height:12px; background:var(--hair); border-radius:0 2px 2px 0;
+  }
+  .gauge-fill{ height:100%; border-radius:5px; background:var(--blue); transition:width .5s ease, background .5s ease; }
+  .gauge-scale{ display:flex; justify-content:space-between; margin-top:8px; font-size:11px; color:var(--faint); }
+
+  .list{ border-top:1px solid var(--hair); }
+  .row{ display:flex; justify-content:space-between; align-items:center;
+    padding:14px 2px; border-bottom:1px solid var(--hair); }
+  .row-label{ font-size:15px; color:var(--text); }
+  .row-value{ font-size:15px; color:var(--dim); }
+  .row-value b{ color:var(--text); font-weight:600; }
+
+  .log{ margin-top:30px; }
+  .log-title{ font-size:12px; color:var(--dim); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:10px; }
+  .log-rows{ max-height:170px; overflow-y:auto; }
+  .log-row{ display:flex; justify-content:space-between; padding:7px 0;
+    font-size:12px; border-bottom:1px solid var(--hair); }
+  .log-row span:first-child{ color:var(--faint); }
+  .log-row span:last-child{ color:var(--dim); }
+
+  .btn{ display:block; width:100%; margin-top:26px; text-align:center;
+    background:var(--text); color:#000; border:none; border-radius:12px;
+    padding:15px; font-size:15px; font-weight:600; cursor:pointer; transition:opacity .15s; }
+  .btn:active{ opacity:.7; }
+
+  .footnote{ text-align:center; font-size:11px; color:var(--faint); margin-top:16px; }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <header>
+    <span class="wordmark">Vibrocap</span>
+    <span class="state" id="stateText">Connecting</span>
+  </header>
+
+  <div class="hero">
+    <div class="hero-label">Charging time</div>
+    <div class="hero-time mono" id="heroTime">0:00</div>
+    <div class="hero-sub" id="heroSub">Awaiting telemetry</div>
+  </div>
+
+  <div class="gauge">
+    <div class="gauge-shell"><div class="gauge-fill" id="gaugeFill" style="width:0%"></div></div>
+    <div class="gauge-scale mono">
+      <span id="scaleLow">6.0V</span>
+      <span id="scaleHigh">14.3V</span>
+    </div>
+  </div>
+
+  <div class="list">
+    <div class="row"><span class="row-label">Voltage</span><span class="row-value mono"><b id="vVoltage">--</b> V</span></div>
+    <div class="row"><span class="row-label">Current</span><span class="row-value mono"><b id="vCurrent">--</b> A</span></div>
+    <div class="row"><span class="row-label">Power</span><span class="row-value mono"><b id="vPower">--</b> W</span></div>
+  </div>
+
+  <div class="log">
+    <div class="log-title">History</div>
+    <div class="log-rows" id="logRows"></div>
+  </div>
+
+  <button class="btn" id="downloadBtn">Download CSV</button>
+  <div class="footnote">INA219 · MPPT-to-supercapacitor path (charging side)</div>
+
+</div>
+
+<script>
+const CONFIG = {
+  V_FULL: 14.3,
+  POLL_MS: 1500,
+  DATA_ENDPOINT: '/data',
+  DOWNLOAD_ENDPOINT: '/download',
+  MAX_LOG_ROWS: 40,
+};
+
+document.getElementById('scaleHigh').textContent = CONFIG.V_FULL.toFixed(1) + 'V';
+
+const els = {
+  stateText: document.getElementById('stateText'),
+  heroTime: document.getElementById('heroTime'),
+  heroSub: document.getElementById('heroSub'),
+  gaugeFill: document.getElementById('gaugeFill'),
+  scaleLow: document.getElementById('scaleLow'),
+  vVoltage: document.getElementById('vVoltage'),
+  vCurrent: document.getElementById('vCurrent'),
+  vPower: document.getElementById('vPower'),
+  logRows: document.getElementById('logRows'),
+  downloadBtn: document.getElementById('downloadBtn'),
+};
+
+let readings = [];
+let sessionStart = null;      // moment the current charging cycle is detected
+let fullElapsed = null;       // frozen elapsed time once full charge is reached
+let lastPct = 0;
+let cycleFloorVoltage = null; // bottom of the gauge, taken from the first reading of each cycle
+
+function fmt(n, d=2){ return Number.isFinite(n) ? n.toFixed(d) : '--'; }
+function fmtTime(sec){
+  const m = Math.floor(sec/60), s = Math.floor(sec%60);
+  return `${m}:${String(s).padStart(2,'0')}`;
+}
+
+function applyReading({voltage, current, power}){
+  els.vVoltage.textContent = fmt(voltage);
+  els.vCurrent.textContent = fmt(current);
+  els.vPower.textContent = fmt(power, 1);
+
+  // The gauge floor is the first voltage observed in the cycle rather than
+  // a fixed figure: a supercapacitor may begin charging from any residual level.
+  if (cycleFloorVoltage === null) {
+    cycleFloorVoltage = voltage;
+    els.scaleLow.textContent = fmt(voltage, 1) + 'V';
+  }
+
+  const span = Math.max(0.1, CONFIG.V_FULL - cycleFloorVoltage);
+  const pct = Math.max(0, Math.min(100, (voltage - cycleFloorVoltage) / span * 100));
+  els.gaugeFill.style.width = pct + '%';
+  els.gaugeFill.style.background = pct >= 100 ? 'var(--green)' : 'var(--blue)';
+
+  // Detect a fresh charging cycle: the percentage drops back to a low level
+  // after climbing high, meaning the supercapacitor was discharged or reset.
+  if (lastPct > 60 && pct < 20) {
+    sessionStart = null; fullElapsed = null; cycleFloorVoltage = voltage;
+    els.scaleLow.textContent = fmt(voltage, 1) + 'V';
+  }
+  lastPct = pct;
+
+  if (sessionStart === null && pct < 100) sessionStart = Date.now();
+
+  els.heroTime.classList.remove('full');
+  if (pct >= 100){
+    if (fullElapsed === null && sessionStart !== null){
+      fullElapsed = (Date.now() - sessionStart) / 1000;
+    }
+    const shown = fullElapsed !== null ? fullElapsed : 0;
+    els.heroTime.textContent = fmtTime(shown);
+    els.heroTime.classList.add('full');
+    els.heroSub.textContent = 'Fully charged';
+  } else if (sessionStart !== null){
+    const elapsed = (Date.now() - sessionStart) / 1000;
+    els.heroTime.textContent = fmtTime(elapsed);
+    els.heroSub.textContent = `Charging · ${Math.round(pct)}%`;
+  } else {
+    els.heroTime.textContent = '0:00';
+    els.heroSub.textContent = 'Awaiting telemetry';
+  }
+
+  const t = new Date().toLocaleTimeString('en-GB', {hour12:false});
+  readings.push({t, voltage, current, power});
+  if (readings.length > 500) readings.shift();
+  const row = document.createElement('div');
+  row.className = 'log-row mono';
+  row.innerHTML = `<span>${t}</span><span>${fmt(voltage)}V · ${fmt(current)}A · ${fmt(power,1)}W</span>`;
+  els.logRows.prepend(row);
+  while (els.logRows.children.length > CONFIG.MAX_LOG_ROWS) els.logRows.lastChild.remove();
+}
+
+function setState(live){
+  els.stateText.textContent = live ? 'Live' : 'Simulation';
+  els.stateText.className = 'state ' + (live ? 'live' : 'sim');
+}
+
+// Simulation fallback: the curve climbs gradually from a random starting point to V_FULL, then repeats.
+const SIM_START = 6.0;
+let simVoltage = SIM_START;
+
+async function tick(){
+  try {
+    const res = await fetch(CONFIG.DATA_ENDPOINT, { cache:'no-store' });
+    if (!res.ok) throw new Error('bad response');
+    setState(true);
+    applyReading(await res.json());
+  } catch (e) {
+    setState(false);
+    simVoltage = Math.min(CONFIG.V_FULL + 0.05, simVoltage + 0.07 + Math.random()*0.02);
+    const current = simVoltage >= CONFIG.V_FULL ? 0.05 : 0.4 + Math.random()*0.15;
+    applyReading({ voltage: Math.min(simVoltage, CONFIG.V_FULL), current, power: simVoltage*current });
+    if (simVoltage >= CONFIG.V_FULL + 0.04) simVoltage = SIM_START;
+  }
+}
+
+els.downloadBtn.addEventListener('click', async () => {
+  try {
+    const res = await fetch(CONFIG.DOWNLOAD_ENDPOINT);
+    if (!res.ok) throw new Error('no endpoint');
+    triggerDownload(await res.blob(), 'vibrocap_log.csv');
+  } catch (e) {
+    const header = 'timestamp,voltage_v,current_a,power_w\n';
+    const rows = readings.map(r => `${r.t},${r.voltage.toFixed(3)},${r.current.toFixed(3)},${r.power.toFixed(3)}`).join('\n');
+    triggerDownload(new Blob([header + rows], {type:'text/csv'}), 'vibrocap_log_local.csv');
+  }
+});
+
+function triggerDownload(blob, filename){
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+tick();
+setInterval(tick, CONFIG.POLL_MS);
+</script>
+</body>
+</html>

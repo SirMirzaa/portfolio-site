@@ -3,13 +3,22 @@
   "title": "Instrumentation & Control Engineering Student",
   "location": "Yogyakarta, Indonesia",
   "photo": "assets/images/ME.jpg",
-  "tagline": "I design and build hardware that can sense, think, and act, from custom PCBs and embedded firmware to robots and control systems.",
+  "tagline": "I design and construct hardware endowed with perception, reasoning, and actuation, encompassing bespoke PCBs and embedded firmware as well as robots and control systems.",
   "stats": [
-    { "value": "6", "label": "Organizations & Teams" },
-    { "value": "3+", "label": "Custom PCBs" },
-    { "value": "2", "label": "Robotics & UAV teams" }
+    {
+      "value": "6",
+      "label": "Organizations & Teams"
+    },
+    {
+      "value": "3+",
+      "label": "Custom PCBs"
+    },
+    {
+      "value": "2",
+      "label": "Robotics & UAV teams"
+    }
   ],
-  "summary": "Instrumentation and Control Engineering student with a strong interest in robotics, embedded systems, and automation. Experienced in building integrated hardware and software projects, including PCB design and AI-based applications. Analytical, adaptable, and committed to continuous improvement.",
+  "summary": "Instrumentation and Control Engineering undergraduate with a pronounced enthusiasm for robotics, embedded systems, and automation. Demonstrated capacity for constructing integrated hardware and software solutions, including custom PCB design and AI-driven applications. Methodical, adaptable, and unreservedly committed to continuous refinement.",
   "contact": {
     "email": "firstmirza472@gmail.com",
     "github": "https://github.com/SirMirzaa",
@@ -38,19 +47,39 @@
   "skills": [
     {
       "category": "Programming & Software",
-      "items": ["Python", "C++ (Arduino IDE, VSCode)", "MATLAB/Simulink", "API Integration", "HTML", "CSS"]
+      "items": [
+        "Python",
+        "C++ (Arduino IDE, VSCode)",
+        "MATLAB/Simulink",
+        "API Integration",
+        "HTML",
+        "CSS"
+      ]
     },
     {
       "category": "Electronics & Hardware",
-      "items": ["PCB Design (KiCad)", "PCB CNC Milling", "Circuit Wiring & Integration", "Embedded Systems (ESP32, Arduino)"]
+      "items": [
+        "PCB Design (KiCad)",
+        "PCB CNC Milling",
+        "Circuit Wiring & Integration",
+        "Embedded Systems (ESP32, Arduino)"
+      ]
     },
     {
       "category": "Engineering Tools",
-      "items": ["Autodesk Inventor", "Mission Planner GCS", "KiCad", "Proteus"]
+      "items": [
+        "Autodesk Inventor",
+        "Mission Planner GCS",
+        "KiCad",
+        "Proteus"
+      ]
     },
     {
       "category": "Languages",
-      "items": ["Indonesian: Native", "English: Intermediate"]
+      "items": [
+        "Indonesian: Native",
+        "English: Intermediate"
+      ]
     }
   ]
 }
