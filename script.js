@@ -15,8 +15,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const root = document.documentElement;
       const current = root.getAttribute('data-theme') || 'dark';
       const next = current === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      localStorage.setItem('theme', next);
+      const apply = () => {
+        root.setAttribute('data-theme', next);
+        localStorage.setItem('theme', next);
+      };
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (document.startViewTransition && !reduce) document.startViewTransition(apply);
+      else apply();
     });
   }
 });
@@ -45,9 +50,20 @@ function chevronSvg(d) {
   return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 }
 
-function tagList(items) {
+function tagList(items, interactive = false) {
   const wrap = el("div", "tags");
-  items.forEach((t) => wrap.append(el("span", "tag", t)));
+  items.forEach((t) => {
+    if (!interactive) { wrap.append(el("span", "tag", t)); return; }
+    const btn = el("button", "tag tag-btn", t);
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", "false");
+    btn.addEventListener("click", () => {
+      const on = btn.classList.toggle("is-on");
+      btn.setAttribute("aria-pressed", String(on));
+      wrap.dispatchEvent(new CustomEvent("tagtoggle", { bubbles: true }));
+    });
+    wrap.append(btn);
+  });
   return wrap;
 }
 
@@ -118,7 +134,10 @@ function renderProfile(p, projectCount) {
     // Bottom pagination dots
     const dots = el("div", "mac-dots");
     const dotEls = postcardImages.map((_, i) => {
-      const d = el("span", "mac-dot-pc" + (i === 0 ? " is-active" : ""));
+      const d = el("button", "mac-dot-pc" + (i === 0 ? " is-active" : ""));
+      d.type = "button";
+      d.setAttribute("aria-label", `Show photo ${i + 1} of ${postcardImages.length}`);
+      d.addEventListener("click", () => update(i));
       dots.append(d);
       return d;
     });
@@ -133,6 +152,13 @@ function renderProfile(p, projectCount) {
 
     prev.onclick = () => update(pcIdx - 1);
     next.onclick = () => update(pcIdx + 1);
+    stage.tabIndex = 0;
+    stage.setAttribute("role", "button");
+    stage.setAttribute("aria-label", "Next photo");
+    stage.addEventListener("click", () => update(pcIdx + 1));
+    stage.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); update(pcIdx + 1); }
+    });
 
     card.append(topbar, stage, dots);
     fig.append(card);
@@ -143,7 +169,13 @@ function renderProfile(p, projectCount) {
   const statData = (p.stats || []).concat([{ value: `${projectCount}+`, label: "Projects" }]);
   statData.forEach((s) => {
     const box = el("div", "stat-box glass reveal");
+    box.dataset.value = s.value;
     box.append(el("strong", null, s.value), el("span", null, s.label));
+    box.addEventListener("click", () => {
+      box.classList.remove("is-pulse");
+      void box.offsetWidth;
+      box.classList.add("is-pulse");
+    });
     stats.append(box);
   });
 
@@ -179,7 +211,16 @@ function renderProfile(p, projectCount) {
   const skills = document.getElementById("skills-list");
   p.skills.forEach((s) => {
     const card = el("div", "skill-card glass reveal");
-    card.append(el("h4", null, s.category), tagList(s.items));
+    const head = el("div", "skill-head");
+    const count = el("span", "skill-count", `0/${s.items.length}`);
+    head.append(el("h4", null, s.category), count);
+    const tags = tagList(s.items, true);
+    tags.addEventListener("tagtoggle", () => {
+      const n = tags.querySelectorAll(".tag-btn.is-on").length;
+      count.textContent = `${n}/${s.items.length}`;
+      count.classList.toggle("is-on", n > 0);
+    });
+    card.append(head, tags);
     skills.append(card);
   });
 
@@ -209,7 +250,38 @@ function renderProfile(p, projectCount) {
     contact.append(li);
   });
   const email = document.getElementById("contact-email");
-  if (c.email) { email.href = `mailto:${c.email}`; email.textContent = c.email; } else email.remove();
+  if (c.email) {
+    email.href = `mailto:${c.email}`;
+    const emailText = el("span", "contact-email-text", c.email);
+    const badge = el("span", "copy-badge", "Copy");
+    badge.setAttribute("aria-live", "polite");
+    email.replaceChildren(emailText, badge);
+    email.addEventListener("click", async (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      let ok = false;
+      try {
+        await navigator.clipboard.writeText(c.email);
+        ok = true;
+      } catch (err) {
+        const field = document.createElement("textarea");
+        field.value = c.email;
+        field.setAttribute("readonly", "");
+        field.style.cssText = "position:fixed;opacity:0";
+        document.body.appendChild(field);
+        field.select();
+        try { ok = document.execCommand("copy"); } catch (err2) { ok = false; }
+        field.remove();
+      }
+      badge.textContent = ok ? "Copied" : "Copy failed";
+      email.classList.toggle("is-copied", ok);
+      clearTimeout(email._copyTimer);
+      email._copyTimer = setTimeout(() => {
+        badge.textContent = "Copy";
+        email.classList.remove("is-copied");
+      }, 1800);
+    });
+  } else email.remove();
 
   const rail = document.getElementById("social-rail");
   links.forEach((l) => rail.append(socialLink(l, "rail-link")));
@@ -326,7 +398,7 @@ function setupCursor() {
 
 /* ---------- Interactive glass touch: light follows cursor, edge glints, body springs back ---------- */
 function setupGlassTouch() {
-  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .vc-node, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar";
+  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .timeline-toggle, .mac-dot-pc, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const states = new Map();
   let px = 0, py = 0, active = [], pressed = false, raf = 0, last = 0;
@@ -2548,10 +2620,24 @@ function renderProjects(projects, birotorPresets) {
 
   projects.filter((p) => !p.featured).forEach((p) => {
     const card = el("article", "other-card glass reveal");
-    card.append(el("p", "meta", `${p.context} · ${p.date}`), el("h4", null, p.title));
+    const toggle = el("button", "other-toggle");
+    toggle.type = "button";
+    toggle.setAttribute("aria-expanded", "false");
+    toggle.append(el("p", "meta", `${p.context} · ${p.date}`));
+    const titleRow = el("div", "other-title-row");
+    titleRow.append(el("h4", null, p.title), el("span", "other-plus"));
+    toggle.append(titleRow);
+    const body = el("div", "other-body");
+    const inner = el("div");
     const ul = el("ul");
     p.points.forEach((pt) => ul.append(el("li", null, pt)));
-    card.append(ul, tagList(p.tags));
+    inner.append(ul, tagList(p.tags));
+    body.append(inner);
+    toggle.addEventListener("click", () => {
+      const open = card.classList.toggle("is-open");
+      toggle.setAttribute("aria-expanded", String(open));
+    });
+    card.append(toggle, body);
     others.append(card);
   });
 }
@@ -2584,12 +2670,30 @@ function renderExperience(items) {
     } else {
       identity.append(heading);
     }
-    head.append(identity);
-    if (x.period) head.append(el("span", "meta", x.period));
-    entry.append(head, el("p", "timeline-role", x.role));
+    const side = el("div", "timeline-side");
+    if (x.period) side.append(el("span", "meta", x.period));
+    const toggleBtn = el("button", "timeline-toggle");
+    toggleBtn.type = "button";
+    toggleBtn.setAttribute("aria-expanded", "true");
+    toggleBtn.setAttribute("aria-label", `Collapse ${x.organization} details`);
+    toggleBtn.innerHTML = chevronSvg(CHEVRON_RIGHT);
+    side.append(toggleBtn);
+    head.append(identity, side);
+    const body = el("div", "timeline-body");
+    const inner = el("div", "timeline-body-inner");
+    body.append(inner);
+    entry.append(head, body);
+    const toggleEntry = () => {
+      const collapsed = entry.classList.toggle("is-collapsed");
+      toggleBtn.setAttribute("aria-expanded", String(!collapsed));
+      toggleBtn.setAttribute("aria-label", `${collapsed ? "Expand" : "Collapse"} ${x.organization} details`);
+    };
+    toggleBtn.addEventListener("click", (e) => { e.stopPropagation(); toggleEntry(); });
+    head.addEventListener("click", (e) => { if (e.target.closest("a, button")) return; toggleEntry(); });
+    inner.append(el("p", "timeline-role", x.role));
     const ul = el("ul");
     x.points.forEach((pt) => ul.append(el("li", null, pt)));
-    entry.append(ul);
+    inner.append(ul);
 
     if (x.photos && x.photos.length) {
       const isVideoSrc = (s) => /\.(mp4|mov|webm)$/i.test(s);
@@ -2610,7 +2714,7 @@ function renderExperience(items) {
             btn.addEventListener("click", () => openLightbox(photoItems, i, x.organization));
             grid.append(btn);
           });
-          entry.append(grid);
+          inner.append(grid);
         }
         const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         videoItems.forEach((src, i) => {
@@ -2637,7 +2741,7 @@ function renderExperience(items) {
             io.observe(wrap);
           }
           wrap.append(video);
-          entry.append(wrap);
+          inner.append(wrap);
         });
       } else {
         const strip = el("div", "timeline-photos");
@@ -2664,7 +2768,7 @@ function renderExperience(items) {
           btn.addEventListener("click", () => openLightbox(x.photos, i, x.organization));
           strip.append(btn);
         });
-        entry.append(strip);
+        inner.append(strip);
       }
     }
     list.append(entry);
@@ -2773,6 +2877,103 @@ function setupLightbox() {
   });
 }
 
+/* ---------- Page chrome: scroll progress, header, active nav ---------- */
+function setupChrome() {
+  const header = document.querySelector(".site-header");
+  const bar = document.getElementById("scroll-progress");
+  const links = [...document.querySelectorAll(".nav-links a[href^='#']")];
+  const targets = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const update = () => {
+    if (header) header.classList.toggle("is-scrolled", window.scrollY > 24);
+    if (bar) {
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = `scaleX(${room > 0 ? Math.min(1, window.scrollY / room) : 0})`;
+    }
+    const line = window.innerHeight * 0.38;
+    let current = null;
+    targets.forEach((sec, i) => {
+      if (sec.getBoundingClientRect().top <= line) current = i;
+    });
+    if (links.length && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = links.length - 1;
+    links.forEach((a, i) => a.classList.toggle("is-active", i === current));
+  };
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  update();
+}
+
+/* ---------- Stats count-up ---------- */
+function setupStats() {
+  const boxes = [...document.querySelectorAll(".stat-box")];
+  if (!boxes.length) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  boxes.forEach((box) => {
+    const strong = box.querySelector("strong");
+    if (!strong) return;
+    const raw = box.dataset.value || strong.textContent;
+    const match = String(raw).match(/^(\d+)(.*)$/);
+    if (!match || reduce) return;
+    const target = Number(match[1]);
+    const suffix = match[2] || "";
+    const run = () => {
+      const start = performance.now();
+      const tick = (now) => {
+        const p = Math.min(1, (now - start) / 750);
+        const eased = 1 - Math.pow(1 - p, 3);
+        strong.textContent = `${Math.round(target * eased)}${suffix}`;
+        if (p < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+    strong.textContent = `0${suffix}`;
+    const io = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { io.disconnect(); run(); }
+    }, { threshold: 0.4 });
+    io.observe(box);
+  });
+}
+
+/* ---------- Click feedback: ring + sparks, spell boost ---------- */
+function setupClickFX() {
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const layer = el("div", "click-fx-layer");
+  layer.setAttribute("aria-hidden", "true");
+  document.body.append(layer);
+  document.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0) return;
+    const x = e.clientX, y = e.clientY;
+    if (!x && !y) return;
+    if (e.pointerType !== "mouse" && !e.target.closest("a, button, .stat-box, .cert-card, .tag-btn, .other-card")) return;
+    const ring = el("span", "click-ring");
+    ring.style.left = x + "px";
+    ring.style.top = y + "px";
+    layer.append(ring);
+    setTimeout(() => ring.remove(), 600);
+    for (let i = 0; i < 5; i++) {
+      const angle = (Math.PI * 2 * i) / 5 + Math.random() * 0.7;
+      const dist = 16 + Math.random() * 18;
+      const spark = el("span", "click-spark");
+      spark.style.left = x + "px";
+      spark.style.top = y + "px";
+      spark.style.setProperty("--sx", `${Math.cos(angle) * dist}px`);
+      spark.style.setProperty("--sy", `${Math.sin(angle) * dist}px`);
+      layer.append(spark);
+      setTimeout(() => spark.remove(), 680);
+    }
+  }, { passive: true });
+
+  const hero = document.querySelector(".hero");
+  document.querySelectorAll(".logo, .nav-avatar").forEach((node) => {
+    node.addEventListener("click", () => {
+      if (!hero) return;
+      hero.classList.remove("is-spell-boost");
+      void hero.offsetWidth;
+      hero.classList.add("is-spell-boost");
+      setTimeout(() => hero.classList.remove("is-spell-boost"), 1300);
+    });
+  });
+}
+
 /* ---------- Scroll reveal ---------- */
 function setupReveal() {
   const observer = new IntersectionObserver(
@@ -2821,6 +3022,8 @@ async function init() {
   boot.step(8);
   setupCursor();
   setupGlassTouch();
+  setupChrome();
+  setupClickFX();
   document.getElementById("year").textContent = new Date().getFullYear();
   const heroModel = document.getElementById("hero-model");
   setupLightbox();
@@ -2838,6 +3041,7 @@ async function init() {
       loadJSON("data/birotor-presets.json").catch(() => null),
     ]);
     renderProfile(profile, projects.length);
+    setupStats();
     renderProjects(projects, birotorPresets);
     renderExperience(experience);
     renderCertificates(certificates);
