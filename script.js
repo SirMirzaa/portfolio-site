@@ -104,8 +104,8 @@ function renderProfile(p, projectCount) {
     const rig = el("div", "earth-rig");
     rig.innerHTML = `
       <svg class="earth-strap" viewBox="0 0 120 170" aria-hidden="true">
-        <path d="M5 0L50 120H70L115 0H88L60 85L32 0Z" fill="#15281c"/>
-        <text font-size="8" fill="#8fe09b" letter-spacing="2" transform="translate(16 4) rotate(69)">EARTH-1218 · SIR</text>
+        <path d="M5 0L50 120H70L115 0H88L60 85L32 0Z" fill="#0b1e13"/>
+        <text font-size="8" fill="#78cf6e" letter-spacing="2" transform="translate(16 4) rotate(69)">EARTH-1218 · SIR</text>
         <rect x="42" y="115" width="36" height="40" rx="5" fill="#222b25"/>
         <rect x="50" y="150" width="20" height="20" fill="#9aa89e"/>
       </svg>
@@ -113,51 +113,112 @@ function renderProfile(p, projectCount) {
         <div class="earth-card">
           <div class="earth-face earth-front">
             <svg class="earth-layer" style="--z:0px" viewBox="0 0 600 940" aria-hidden="true">
-          <path d="M50 0H550L600 50V890L550 940H50L0 890V50Z" fill="#6fbf7d"/>
-          <g fill="none" stroke="#07130c">
-            <path d="M22 70L60 30V300L42 325V880M578 70L540 30V300L558 325V880" stroke-width="7"/>
-            <path d="M38 90L76 52V285M562 90L524 52V285" stroke-width="2"/>
-            <path d="M36 141H85L105 121H125M564 141H515L495 121H475M36 160H80L95 148M564 160H520L505 148" stroke-width="4"/>
-          </g>
-          <path d="M60 370Q60 330 105 318H170L190 300H410L430 318H495Q540 330 540 370V760L500 800V850L540 870V910H360V870H240V910H60V870L100 850V800L60 760Z" fill="#07130c"/>
-        </svg>
+              <path d="M50 0H550L600 50V890L550 940H50L0 890V50Z" fill="#0b1e13"/>
+              <g fill="none" stroke="#78cf6e">
+                <path d="M50 0H550L600 50V890L550 940H50L0 890V50Z" stroke-width="3"/>
+                <path d="M24 70L62 28V298L44 324V882M576 70L538 28V298L556 324V882" stroke-width="5" opacity=".55"/>
+                <path d="M40 90L78 50V282M560 90L522 50V282" stroke-width="1.6" opacity=".7"/>
+                <path d="M34 146H84L104 126H124M566 146H516L496 126H476M34 166H78L94 154M566 166H522L506 154" stroke-width="3.5" opacity=".8"/>
+              </g>
+              <g fill="none" stroke="#78cf6e" opacity=".12">
+                <circle cx="300" cy="470" r="286"/><circle cx="300" cy="470" r="262" stroke-dasharray="2 8"/>
+              </g>
+            </svg>
             <svg class="earth-layer" style="--z:22px" viewBox="0 0 600 940" aria-hidden="true">
-          <defs><clipPath id="earthWin"><path d="M140 420Q140 375 185 375H415Q460 375 460 420V770H140Z"/></clipPath></defs>
-          <g clip-path="url(#earthWin)">
-            <rect x="140" y="375" width="320" height="395" fill="#2c4a36"/>
-            <text class="earth-hint" x="300" y="575" font-size="28" fill="#cfe8d4"></text>
-            <image class="earth-photo" x="140" y="375" width="320" height="395" preserveAspectRatio="xMidYMid slice"/>
-          </g>
-          <path d="M128 782V418Q128 363 183 363H417Q472 363 472 418V782Z" fill="none" stroke="#8fe09b" stroke-width="3"/>
-        </svg>
+              <defs><clipPath id="earthWin"><path d="M88 240Q88 214 114 214H486Q512 214 512 240V722Q512 748 486 748H114Q88 748 88 722Z"/></clipPath></defs>
+              <rect x="76" y="202" width="448" height="546" rx="26" fill="#07130c" opacity=".55"/>
+              <g clip-path="url(#earthWin)">
+                <rect x="88" y="214" width="424" height="534" fill="#163223"/>
+                <text class="earth-hint" x="300" y="495" font-size="25" fill="#a1dcdb"></text>
+                <image class="earth-photo" x="88" y="214" width="424" height="534" preserveAspectRatio="xMidYMid slice"/>
+              </g>
+              <g fill="none" stroke="#78cf6e">
+                <path d="M76 736V234Q76 200 110 200H490Q524 200 524 234V736" stroke-width="3"/>
+                <path d="M82 730V234Q82 206 111 206H489Q518 206 518 234V730" stroke-width="1" opacity=".5"/>
+              </g>
+            </svg>
             <svg class="earth-layer" style="--z:48px" viewBox="0 0 600 940" aria-hidden="true">
-          <rect x="105" y="46" width="390" height="54" fill="#07130c"/>
-          <text x="300" y="82" font-size="27" letter-spacing="2" fill="#8fe09b">EARTH-1218 VARIANT</text>
-          <text class="earth-id" x="300" y="138" font-size="24" letter-spacing="3" fill="#07130c">1218-2026-000001</text>
-          <g fill="#8fe09b"><path d="M78 480h26l-26 26zM104 484v26h-26z"/><path d="M522 480h-26l26 26zM496 484v26h26z"/><path d="M78 514h26l-26 26zM104 518v26h-26z"/><path d="M522 514h-26l26 26zM496 518v26h26z"/><path d="M78 548h26l-26 26zM104 552v26h-26z"/><path d="M522 548h-26l26 26zM496 552v26h26z"/><path d="M78 582h26l-26 26zM104 586v26h-26z"/><path d="M522 582h-26l26 26zM496 586v26h26z"/><path d="M78 616h26l-26 26zM104 620v26h-26z"/><path d="M522 616h-26l26 26zM496 620v26h26z"/><path d="M78 650h26l-26 26zM104 654v26h-26z"/><path d="M522 650h-26l26 26zM496 654v26h26z"/><path d="M78 684h26l-26 26zM104 688v26h-26z"/><path d="M522 684h-26l26 26zM496 688v26h26z"/></g>
-          <rect x="112" y="792" width="376" height="52" fill="#6fbf7d"/>
-          <text class="earth-name" x="300" y="830" font-size="31" letter-spacing="1" fill="#07130c">MIRZA PRAMIANDRA</text>
-        </svg>
+              <rect x="58" y="40" width="484" height="58" rx="7" fill="#78cf6e"/>
+              <g fill="none" stroke="#07130c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M80 53L98 69L80 85"/><path d="M96 53L114 69L96 85"/>
+              </g>
+              <text x="336" y="78" font-size="25" letter-spacing="2.2" fill="#07130c">TIME VARIANCE AUTHORITY</text>
+              <text x="300" y="135" font-size="17" letter-spacing="4.5" fill="#a1dcdb">EARTH-1218 · VARIANT ID</text>
+              <text class="earth-id" x="300" y="179" font-size="35" letter-spacing="1.8" fill="#e3ecdf">1218-2007-001301</text>
+              <g fill="#78cf6e" opacity=".72">
+                <path d="M48 300h18l-18 18zM66 303v18h-18z"/>
+                <path d="M48 360h18l-18 18zM66 363v18h-18z"/>
+                <path d="M48 420h18l-18 18zM66 423v18h-18z"/>
+                <path d="M48 480h18l-18 18zM66 483v18h-18z"/>
+                <path d="M48 540h18l-18 18zM66 543v18h-18z"/>
+                <path d="M48 600h18l-18 18zM66 603v18h-18z"/>
+                <path d="M48 660h18l-18 18zM66 663v18h-18z"/>
+                <path d="M552 300h-18l18 18zM534 303v18h18z"/>
+                <path d="M552 360h-18l18 18zM534 363v18h18z"/>
+                <path d="M552 420h-18l18 18zM534 423v18h18z"/>
+                <path d="M552 480h-18l18 18zM534 483v18h18z"/>
+                <path d="M552 540h-18l18 18zM534 543v18h18z"/>
+                <path d="M552 600h-18l18 18zM534 603v18h18z"/>
+                <path d="M552 660h-18l18 18zM534 663v18h18z"/>
+              </g>
+            </svg>
             <svg class="earth-layer" style="--z:75px" viewBox="0 0 600 940" aria-hidden="true">
-          <g transform="translate(7 7) translate(300 232) scale(1.22 1) translate(-308 -225)" fill="#3d7a49"><path d="M165 165H285L270 198H190L180 206L190 214H255L285 240V262L255 285H135L150 252H235L245 244L235 236H170L140 212V188Z"/><path d="M300 165H362L325 285H300Z M368 165H372L335 285H331Z"/><path fill-rule="evenodd" d="M385 165H450L478 190V218L455 236L482 285H428L406 242V285H375L385 250ZM406 196V216H438L446 209V203L438 196Z"/></g>
-          <g transform="translate(0 0) translate(300 232) scale(1.22 1) translate(-308 -225)" fill="#07130c"><path d="M165 165H285L270 198H190L180 206L190 214H255L285 240V262L255 285H135L150 252H235L245 244L235 236H170L140 212V188Z"/><path d="M300 165H362L325 285H300Z M368 165H372L335 285H331Z"/><path fill-rule="evenodd" d="M385 165H450L478 190V218L455 236L482 285H428L406 242V285H375L385 250ZM406 196V216H438L446 209V203L438 196Z"/></g>
-        </svg>
+              <g transform="translate(300 818)" fill="none" stroke="#78cf6e" stroke-linecap="round" stroke-linejoin="round">
+                <circle r="64" stroke-width="2.2"/>
+                <circle r="57" stroke-width="1.1" stroke-dasharray="2 5" opacity=".8"/>
+                <path d="M0 -44L44 0L0 44L-44 0Z" stroke-width="1.6" opacity=".9"/>
+                <path d="M0 -27L27 0L0 27L-27 0Z" stroke-width="2"/>
+                <path d="M0 -20V20M-15 -9L0 4L15 -9M-15 9H15" stroke-width="2.2"/>
+                <g stroke-width="1.8">
+                  <g transform="rotate(0) translate(0 -50)"><path d="M0 -5V5M0 -5L4 -1M0 1L4 5"/></g>
+                  <g transform="rotate(30) translate(0 -50)"><path d="M-4 -5L0 -1L4 -5M0 -1V5"/></g>
+                  <g transform="rotate(60) translate(0 -50)"><path d="M-4 -5V5M4 -5V5M-4 -1L4 2"/></g>
+                  <g transform="rotate(90) translate(0 -50)"><path d="M-4 -5H4M0 -5V5M0 1L4 4"/></g>
+                  <g transform="rotate(120) translate(0 -50)"><path d="M-4 -5L0 0L4 -5M0 0V5"/></g>
+                  <g transform="rotate(150) translate(0 -50)"><path d="M0 -5V5M-4 -3L4 2"/></g>
+                  <g transform="rotate(180) translate(0 -50)"><path d="M0 -5V5M-4 -5L0 -1L4 -5"/></g>
+                  <g transform="rotate(210) translate(0 -50)"><path d="M-4 5L0 1L4 5M0 1V-5"/></g>
+                  <g transform="rotate(240) translate(0 -50)"><path d="M-4 -5V5M4 5V-5M-4 1H4"/></g>
+                  <g transform="rotate(270) translate(0 -50)"><path d="M0 -5V5M-4 0H4M0 0L4 -4"/></g>
+                  <g transform="rotate(300) translate(0 -50)"><path d="M-4 -5L4 -5M0 -5V5"/></g>
+                  <g transform="rotate(330) translate(0 -50)"><path d="M0 -5V5M-4 4L4 -2"/></g>
+                </g>
+              </g>
+              <text x="300" y="902" font-size="13" letter-spacing="3.6" fill="#a1dcdb">DARKHOLD SEAL · BOUND TO EARTH-1218</text>
+            </svg>
             <div class="earth-holo" aria-hidden="true"></div>
             <div class="earth-glare" aria-hidden="true"></div>
           </div>
           <div class="earth-face earth-back">
             <svg class="earth-layer" viewBox="0 0 600 940" aria-hidden="true">
-          <path d="M50 0H550L600 50V890L550 940H50L0 890V50Z" fill="#0c1b12"/>
-          <g fill="none" stroke="#c9a45c" stroke-width="3">
-            <circle cx="300" cy="420" r="70"/><circle cx="300" cy="420" r="130"/><circle cx="300" cy="420" r="190"/>
-            <rect x="210" y="330" width="180" height="180" transform="rotate(0 300 420)"/>
-            <rect x="210" y="330" width="180" height="180" transform="rotate(30 300 420)"/>
-            <rect x="210" y="330" width="180" height="180" transform="rotate(60 300 420)"/>
-            <path d="M58 18H542L582 58V882L542 922H58L18 882V58Z"/>
-          </g>
-          <text x="300" y="720" font-size="30" letter-spacing="4" fill="#d8ffdf">PROPERTY OF DOOM</text>
-          <text x="300" y="765" font-size="19" letter-spacing="3" fill="#9dffb0">IF FOUND, DO NOT PRUNE</text>
-        </svg>
+              <path d="M50 0H550L600 50V890L550 940H50L0 890V50Z" fill="#0a1a10"/>
+              <g fill="none" stroke="#78cf6e">
+                <path d="M58 18H542L582 58V882L542 922H58L18 882V58Z" stroke-width="2.6"/>
+                <path d="M78 40H522L560 78V862L522 900H78L40 862V78Z" stroke-width="1.2" opacity=".45"/>
+              </g>
+              <g transform="translate(300 390)" fill="none" stroke="#78cf6e" stroke-linecap="round" stroke-linejoin="round">
+                <circle r="176" stroke-width="2.2"/>
+                <circle r="160" stroke-width="1" stroke-dasharray="2 7" opacity=".8"/>
+                <g stroke-width="2.2">
+                  <g transform="rotate(0) translate(0 -139)"><path d="M-6 -9V9M-6 -9L6 -3L-6 3"/></g>
+                  <g transform="rotate(45) translate(0 -139)"><path d="M0 -9V9M-6 -5L6 4"/></g>
+                  <g transform="rotate(90) translate(0 -139)"><path d="M-6 -9L0 -3L6 -9M0 -3V9"/></g>
+                  <g transform="rotate(135) translate(0 -139)"><path d="M-6 -9H6M0 -9V9M-6 2L6 9"/></g>
+                  <g transform="rotate(180) translate(0 -139)"><path d="M0 -9V9M-6 -9L6 -3L-6 3"/></g>
+                  <g transform="rotate(225) translate(0 -139)"><path d="M-6 -9V9M6 -9V9M-6 0L6 5"/></g>
+                  <g transform="rotate(270) translate(0 -139)"><path d="M-6 9L0 3L6 9M0 3V-9"/></g>
+                  <g transform="rotate(315) translate(0 -139)"><path d="M-6 9H6M0 9V-9M-6 -2L6 -9"/></g>
+                </g>
+                <path d="M0 -112L112 0L0 112L-112 0Z" stroke-width="2.2"/>
+                <path d="M0 -78L78 0L0 78L-78 0Z" stroke-width="1.6" opacity=".85"/>
+                <path d="M0 -48L48 0L0 48L-48 0Z" stroke-width="2.2"/>
+                <path d="M0 -28V28M-22 -13L0 7L22 -13M-22 14H22" stroke-width="2.6"/>
+              </g>
+              <text x="300" y="692" font-size="36" letter-spacing="3" fill="#e3ecdf">PROPERTY OF DOOM</text>
+              <text x="300" y="734" font-size="20" letter-spacing="2.6" fill="#78cf6e">IF FOUND, DO NOT PRUNE</text>
+              <text x="300" y="806" font-size="15" letter-spacing="3.2" fill="#a1dcdb">TIME VARIANCE AUTHORITY</text>
+              <text x="300" y="842" font-size="14" letter-spacing="3" fill="#78cf6e" opacity=".75">1218-2007-001301</text>
+            </svg>
           </div>
         </div>
       </div>
