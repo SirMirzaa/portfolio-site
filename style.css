@@ -2369,3 +2369,208 @@ html.cursor-on .cursor-arrow { opacity: 1; }
 @media (prefers-reduced-motion: reduce) {
   .social-btn::before, .rail-link::before { animation: none; }
 }
+
+
+/* ---------- About: Doomsday Variance Authority ID card ---------- */
+:root {
+  --tva-bg1: #0c1710;
+  --tva-bg2: #060d08;
+  --tva-ink: #e9ffe5;
+  --tva-muted: #8fae95;
+  --tva-line: #59b968;
+  --tva-accent: #8dff9c;
+  --tva-glow: rgba(110, 240, 130, 0.16);
+}
+[data-theme="light"] {
+  --tva-bg1: #fbf3e0;
+  --tva-bg2: #ecdebb;
+  --tva-ink: #1f190b;
+  --tva-muted: #7c6939;
+  --tva-line: #b0862a;
+  --tva-accent: #966a12;
+  --tva-glow: rgba(176, 134, 42, 0.18);
+}
+.about-photo:has(.tva-card) {
+  aspect-ratio: auto;
+  max-width: 392px;
+  margin: 0 auto;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 26px 46px rgba(0,0,0,0.5)) drop-shadow(0 0 34px var(--tva-glow));
+}
+[data-theme="light"] .about-photo:has(.tva-card) {
+  filter: drop-shadow(0 20px 34px rgba(90,66,20,0.22)) drop-shadow(0 0 30px var(--tva-glow));
+}
+.about-photo:has(.tva-card)::before,
+.about-photo:has(.tva-card)::after { display: none; }
+.tva-card {
+  position: relative; isolation: isolate; width: 100%;
+  padding: 1.05rem 1.1rem 0.95rem;
+  color: var(--tva-ink);
+  background:
+    radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--tva-accent) 12%, transparent), transparent 60%),
+    linear-gradient(165deg, var(--tva-bg1), var(--tva-bg2));
+  clip-path: polygon(0 22px, 22px 0, calc(100% - 22px) 0, 100% 22px,
+    100% calc(100% - 22px), calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px));
+  transition: transform .45s var(--ease);
+}
+.tva-card:hover { transform: translateY(-4px); }
+.tva-card::before {
+  content: ""; position: absolute; inset: 8px; z-index: 2; pointer-events: none;
+  border: 1px solid color-mix(in srgb, var(--tva-line) 55%, transparent);
+  clip-path: polygon(0 18px, 18px 0, calc(100% - 18px) 0, 100% 18px,
+    100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px));
+}
+.tva-card::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-color: var(--tva-line);
+  -webkit-mask: url("assets/images/darkhold-pattern.svg") center / 540px no-repeat;
+  mask: url("assets/images/darkhold-pattern.svg") center / 540px no-repeat;
+  opacity: 0.10; mix-blend-mode: screen;
+}
+[data-theme="light"] .tva-card::after { opacity: 0.09; mix-blend-mode: multiply; }
+.tva-card > * { position: relative; z-index: 1; }
+
+.tva-head {
+  text-align: center; padding-bottom: 0.65rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--tva-line) 48%, transparent);
+}
+.tva-head-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  font-family: var(--font-display); font-size: 0.58rem; font-weight: 600;
+  letter-spacing: 0.13em; text-transform: uppercase;
+}
+.tva-badge {
+  flex: 0 0 auto; padding: 0.1rem 0.36rem; border-radius: 2px;
+  border: 1px solid var(--tva-line); color: var(--tva-accent);
+  font-size: 0.54rem; line-height: 1.3;
+}
+.tva-logo {
+  display: flex; justify-content: center; align-items: baseline; gap: 0.01em;
+  margin: 0.32rem 0 0.18rem;
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(2.9rem, 5.4vw, 3.85rem); line-height: 0.84; letter-spacing: -0.07em;
+  color: var(--tva-ink);
+  text-shadow: 0 0 26px color-mix(in srgb, var(--tva-accent) 26%, transparent);
+}
+[data-theme="light"] .tva-logo { text-shadow: none; }
+.tva-logo span:nth-child(2) { color: var(--tva-accent); }
+.tva-logo span:nth-child(3) { transform: skewX(-6deg); }
+.tva-subject {
+  font-family: var(--font-display); font-size: 0.72rem; font-weight: 600;
+  letter-spacing: 0.015em; color: var(--tva-ink);
+}
+.tva-id {
+  margin-top: 0.16rem; font-family: var(--mono); font-size: 0.54rem;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--tva-muted);
+}
+
+.tva-photo-shell { position: relative; padding: 0.8rem 15px 0.75rem; }
+.tva-photo-shell::before,
+.tva-photo-shell::after {
+  content: ""; position: absolute; top: 0.85rem; bottom: 0.8rem; width: 7px;
+  opacity: 0.55;
+  background: repeating-linear-gradient(to bottom, var(--tva-line) 0 1px, transparent 1px 9px);
+}
+.tva-photo-shell::before { left: 3px; }
+.tva-photo-shell::after { right: 3px; }
+.tva-photo {
+  position: relative; aspect-ratio: 3 / 4; overflow: hidden; cursor: pointer;
+  background: #050b07;
+  border: 1px solid color-mix(in srgb, var(--tva-line) 68%, transparent);
+  clip-path: polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px,
+    100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.tva-photo::before {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0 1px, transparent 1px 4px),
+    radial-gradient(circle at 50% 36%, transparent 48%, rgba(0,0,0,0.38) 100%);
+  mix-blend-mode: multiply;
+}
+.tva-photo::after {
+  content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  border: 1px solid rgba(255,255,255,0.14);
+  clip-path: polygon(0 12px, 12px 0, calc(100% - 12px) 0, 100% 12px,
+    100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0 calc(100% - 12px));
+}
+.about-photo .tva-img {
+  position: relative; z-index: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  filter: saturate(0.88) contrast(1.06);
+  transition: opacity .25s var(--ease), transform .5s var(--ease);
+}
+.tva-img.is-switching { opacity: 0; transform: scale(1.015); }
+.tva-card.is-switch .tva-photo::before { animation: tva-scan .5s var(--ease); }
+@keyframes tva-scan {
+  0% { box-shadow: inset 0 0 70px 12px color-mix(in srgb, var(--tva-accent) 45%, transparent); }
+  100% { box-shadow: inset 0 0 0 0 transparent; }
+}
+
+.tva-nav {
+  position: absolute; left: 50%; bottom: 0.7rem; transform: translateX(-50%);
+  z-index: 2; display: flex; align-items: center; gap: 0.45rem;
+  padding: 0.26rem 0.42rem; border-radius: 999px;
+  border: 1px solid rgba(200,255,200,0.26);
+  background: linear-gradient(180deg, rgba(18,32,21,0.74), rgba(5,11,7,0.82));
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.22), 0 8px 20px rgba(0,0,0,0.42);
+}
+.tva-arrow {
+  width: 28px; height: 28px; border-radius: 50%; padding: 0;
+  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+  border: 1px solid rgba(190,255,195,0.34);
+  background: linear-gradient(180deg, rgba(140,255,160,0.26), rgba(120,207,110,0.08));
+  color: #eaffdf;
+  transition: transform .2s var(--ease), background .2s, border-color .2s;
+}
+.tva-arrow svg { width: 13px; height: 13px; display: block; pointer-events: none; }
+.tva-arrow:hover {
+  border-color: rgba(215,255,205,0.68);
+  background: linear-gradient(180deg, rgba(140,255,160,0.42), rgba(120,207,110,0.16));
+}
+.tva-arrow:active { transform: scale(0.92); }
+.tva-counter {
+  font-family: var(--mono); font-size: 0.64rem; letter-spacing: 0.06em;
+  color: #e6ffe6; min-width: 2.2em; text-align: center;
+}
+
+.tva-foot { display: grid; gap: 0.45rem; }
+.tva-barcode {
+  height: 26px; border-radius: 1px; opacity: 0.8;
+  background: repeating-linear-gradient(90deg,
+    var(--tva-ink) 0 1px, transparent 1px 3px,
+    var(--tva-ink) 3px 5px, transparent 5px 7px,
+    var(--tva-ink) 7px 8px, transparent 8px 12px,
+    var(--tva-ink) 12px 15px, transparent 15px 17px);
+}
+.tva-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.tva-code {
+  font-family: var(--mono); font-size: 0.56rem; letter-spacing: 0.12em;
+  color: var(--tva-muted);
+}
+.tva-dots { display: flex; gap: 7px; padding: 2px 2px; }
+.tva-dot {
+  width: 8px; height: 8px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--tva-line); background: transparent;
+  transition: transform .25s var(--ease), background .25s, box-shadow .25s;
+}
+.tva-dot:hover { transform: scale(1.25); }
+.tva-dot.is-active {
+  background: var(--tva-accent); border-color: var(--tva-accent);
+  box-shadow: 0 0 10px var(--tva-accent);
+}
+.tva-arrow:focus-visible, .tva-dot:focus-visible, .tva-photo:focus-visible {
+  outline: 2px solid var(--tva-accent); outline-offset: 3px;
+}
+@media (max-width: 900px) {
+  .about-photo:has(.tva-card) { max-width: 360px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tva-card, .tva-arrow, .tva-dot, .about-photo .tva-img { transition: none; }
+  .tva-card.is-switch .tva-photo::before { animation: none; }
+}

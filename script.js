@@ -100,44 +100,55 @@ function renderProfile(p, projectCount) {
     ];
     let pcIdx = 0;
 
-    const card = el("div", "mac-postcard");
+    const card = el("div", "tva-card");
+    card.innerHTML = `
+      <header class="tva-head">
+        <div class="tva-head-row">
+          <span class="tva-agency">Doomsday Variance Authority</span>
+          <span class="tva-badge">DVA</span>
+        </div>
+        <div class="tva-logo" aria-hidden="true"><span>D</span><span>V</span><span>A</span></div>
+        <p class="tva-subject">Mirza Pramiandra · Instrumentation &amp; Control</p>
+        <p class="tva-id">ID DVA-711-2026-MPB · Clearance: Chronal</p>
+      </header>
+      <div class="tva-photo-shell">
+        <div class="tva-photo" role="button" tabindex="0" aria-label="Next photo">
+          <img class="tva-img" alt="${p.name}" loading="lazy">
+        </div>
+      </div>
+      <footer class="tva-foot">
+        <div class="tva-barcode" aria-hidden="true"></div>
+        <div class="tva-meta-row">
+          <span class="tva-code">MP-711-2026-DOOM</span>
+          <div class="tva-dots"></div>
+        </div>
+      </footer>
+    `;
+    const img = card.querySelector(".tva-img");
+    const photo = card.querySelector(".tva-photo");
+    const dots = card.querySelector(".tva-dots");
 
-    // Top bar: traffic lights, title, nav arrows + counter
-    const topbar = el("div", "mac-topbar");
-    const traffic = el("div", "mac-traffic");
-    ["red", "yellow", "green"].forEach((c) => {
-      traffic.append(el("span", "mac-dot mac-dot-" + c));
-    });
-    const title = el("span", "mac-title", "mirza-log");
-    const nav = el("div", "mac-nav");
-    const prev = el("button", "mac-arrow");
+    const nav = el("div", "tva-nav");
+    const prev = el("button", "tva-arrow");
     prev.type = "button";
     prev.innerHTML = chevronSvg(CHEVRON_LEFT);
-    prev.ariaLabel = "Previous photo";
-    const counter = el("span", "mac-counter", "1/3");
-    const next = el("button", "mac-arrow");
+    prev.setAttribute("aria-label", "Previous photo");
+    const counter = el("span", "tva-counter", "1/3");
+    const next = el("button", "tva-arrow");
     next.type = "button";
     next.innerHTML = chevronSvg(CHEVRON_RIGHT);
-    next.ariaLabel = "Next photo";
+    next.setAttribute("aria-label", "Next photo");
     nav.append(prev, counter, next);
-    topbar.append(traffic, title, nav);
+    photo.append(nav);
 
-    // Stage
-    const stage = el("div", "mac-stage");
-    const img = el("img", "mac-img");
     img.src = postcardImages[0].src;
-    img.alt = p.name;
-    img.loading = "lazy";
     img.style.objectPosition = postcardImages[0].pos;
-    stage.append(img);
 
-    // Bottom pagination dots
-    const dots = el("div", "mac-dots");
     const dotEls = postcardImages.map((_, i) => {
-      const d = el("button", "mac-dot-pc" + (i === 0 ? " is-active" : ""));
+      const d = el("button", "tva-dot" + (i === 0 ? " is-active" : ""));
       d.type = "button";
-      d.setAttribute("aria-label", `Show photo ${i + 1} of ${postcardImages.length}`);
-      d.addEventListener("click", () => update(i));
+      d.setAttribute("aria-label", `Show subject photo ${i + 1} of ${postcardImages.length}`);
+      d.addEventListener("click", (e) => { e.stopPropagation(); update(i); });
       dots.append(d);
       return d;
     });
@@ -150,19 +161,23 @@ function renderProfile(p, projectCount) {
       setTimeout(() => img.classList.remove("is-switching"), 30);
       counter.textContent = (pcIdx + 1) + "/" + postcardImages.length;
       dotEls.forEach((d, j) => d.classList.toggle("is-active", j === pcIdx));
+      card.classList.remove("is-switch");
+      void card.offsetWidth;
+      card.classList.add("is-switch");
     };
 
-    prev.onclick = () => update(pcIdx - 1);
-    next.onclick = () => update(pcIdx + 1);
-    stage.tabIndex = 0;
-    stage.setAttribute("role", "button");
-    stage.setAttribute("aria-label", "Next photo");
-    stage.addEventListener("click", () => update(pcIdx + 1));
-    stage.addEventListener("keydown", (e) => {
+    prev.addEventListener("click", (e) => { e.stopPropagation(); update(pcIdx - 1); });
+    next.addEventListener("click", (e) => { e.stopPropagation(); update(pcIdx + 1); });
+    photo.addEventListener("click", (e) => {
+      if (e.target.closest(".tva-nav")) return;
+      update(pcIdx + 1);
+    });
+    photo.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); update(pcIdx + 1); }
+      if (e.key === "ArrowLeft") { e.preventDefault(); update(pcIdx - 1); }
+      if (e.key === "ArrowRight") { e.preventDefault(); update(pcIdx + 1); }
     });
 
-    card.append(topbar, stage, dots);
     fig.append(card);
     fig.hidden = false;
   }
@@ -395,7 +410,7 @@ function setupCursor() {
 
 /* ---------- Interactive glass touch: light follows cursor, edge glints, body springs back ---------- */
 function setupGlassTouch() {
-  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .timeline-toggle, .mac-dot-pc, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar";
+  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .timeline-toggle, .mac-dot-pc, .tva-arrow, .tva-dot, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const states = new Map();
   let px = 0, py = 0, active = [], pressed = false, raf = 0, last = 0;
