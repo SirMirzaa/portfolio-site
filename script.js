@@ -95,8 +95,8 @@ function renderProfile(p, projectCount) {
     // Mac-style postcard with dark doomsday theme
     const postcardImages = [
       { src: "assets/images/ME.jpg", pos: "center" },
-      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.22 (1).jpeg", pos: "center 25%" },
-      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (2).jpeg", pos: "center 80%" }
+      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.22 (1).jpeg", pos: "center 28%" },
+      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (2).jpeg", pos: "center 100%" }
     ];
     let pcIdx = 0;
 
@@ -128,7 +128,7 @@ function renderProfile(p, projectCount) {
     img.src = postcardImages[0].src;
     img.alt = p.name;
     img.loading = "lazy";
-    stage.style.setProperty("--stage-img", `url("${postcardImages[0].src}")`);
+    img.style.objectPosition = postcardImages[0].pos;
     stage.append(img);
 
     // Bottom pagination dots
@@ -146,7 +146,7 @@ function renderProfile(p, projectCount) {
       pcIdx = (i + postcardImages.length) % postcardImages.length;
       img.classList.add("is-switching");
       img.src = postcardImages[pcIdx].src;
-      stage.style.setProperty("--stage-img", `url("${postcardImages[pcIdx].src}")`);
+      img.style.objectPosition = postcardImages[pcIdx].pos;
       setTimeout(() => img.classList.remove("is-switching"), 30);
       counter.textContent = (pcIdx + 1) + "/" + postcardImages.length;
       dotEls.forEach((d, j) => d.classList.toggle("is-active", j === pcIdx));

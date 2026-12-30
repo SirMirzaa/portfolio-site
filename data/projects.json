@@ -336,30 +336,6 @@
         "label": "Charging curve",
         "src": "assets/videos/vibrocap/vibrocap-charging-curve.mp4",
         "fit": "contain"
-      },
-      {
-        "type": "video",
-        "label": "Terminal wiring",
-        "src": "assets/videos/vibrocap/vibrocap-terminal-wiring.mp4",
-        "fit": "contain"
-      },
-      {
-        "type": "video",
-        "label": "Switch panel",
-        "src": "assets/videos/vibrocap/vibrocap-switch-panel.mp4",
-        "fit": "contain"
-      },
-      {
-        "type": "image",
-        "label": "Schematic",
-        "src": "assets/images/vibrocap/schematic.png",
-        "fit": "contain"
-      },
-      {
-        "type": "image",
-        "label": "Wiring modes",
-        "src": "assets/images/vibrocap/wiring-modes.png",
-        "fit": "contain"
       }
     ],
     "links": {

@@ -340,8 +340,8 @@ img { display: block; max-width: 100%; }
 .about-photo:has(.mac-postcard) .mac-img, .mac-img {
   position: relative; z-index: 1;
   width: 100%; height: 100%;
-  object-fit: contain; object-position: center;
-  filter: drop-shadow(0 10px 24px rgba(0,0,0,0.35)); border-radius: 0; display: block;
+  object-fit: cover; object-position: center;
+  filter: none; border-radius: 0; display: block;
   transition: opacity .25s var(--ease), transform .45s var(--ease);
 }
 .mac-img.is-switching { opacity: 0; transform: scale(0.985); }
@@ -386,14 +386,7 @@ img { display: block; max-width: 100%; }
   overflow: hidden; background: rgba(5, 11, 7, 0.4); padding: 0;
   transition: background 0.3s; isolation: isolate;
 }
-.mac-stage::before {
-  content: ""; position: absolute; inset: -12%; z-index: 0;
-  background-image: var(--stage-img, none);
-  background-size: cover; background-position: center;
-  filter: blur(24px) saturate(1.25) brightness(0.72);
-  transform: scale(1.12); opacity: 0.85;
-  transition: background-image 0.3s;
-}
+.mac-stage::before { content: none; }
 [data-theme="light"] .mac-stage {
   background: rgba(212, 175, 55, 0.08);
 }
@@ -2341,4 +2334,38 @@ html.cursor-on .cursor-arrow { opacity: 1; }
 .visual-frame .vc-figure img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: center; background: transparent; }
 @media (max-width: 600px) {
   .vc-figure:has(img) { height: 180px; }
+}
+
+
+/* ---------- Darkhold rune halo on social icons ---------- */
+.social-btn { position: relative; }
+.social-btn::before,
+.rail-link::before {
+  content: ""; position: absolute; pointer-events: none; z-index: 0;
+  background: var(--accent);
+  -webkit-mask: url("assets/images/darkhold-rune-ring.svg") center / contain no-repeat;
+  mask: url("assets/images/darkhold-rune-ring.svg") center / contain no-repeat;
+  opacity: 0.5; transform-origin: 50% 50%;
+  animation: rune-spin 30s linear infinite;
+  transition: opacity .3s var(--ease);
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--accent) 45%, transparent));
+}
+.social-btn::before {
+  width: 90px; height: 90px; top: -13px; left: 50%; margin-left: -45px;
+}
+.social-btn svg, .social-btn .social-label { position: relative; z-index: 1; }
+.social-btn:hover::before { opacity: 0.95; animation-duration: 8s; }
+.rail-link { position: relative; }
+.rail-link::before {
+  width: 56px; height: 56px; top: -10px; left: -10px; opacity: 0.42;
+}
+.rail-link svg { position: relative; z-index: 1; }
+.rail-link:hover::before { opacity: 0.9; animation-duration: 8s; }
+@keyframes rune-spin { to { transform: rotate(360deg); } }
+[data-theme="light"] .social-btn::before,
+[data-theme="light"] .rail-link::before { opacity: 0.4; filter: none; }
+[data-theme="light"] .social-btn:hover::before,
+[data-theme="light"] .rail-link:hover::before { opacity: 0.85; }
+@media (prefers-reduced-motion: reduce) {
+  .social-btn::before, .rail-link::before { animation: none; }
 }
