@@ -1828,86 +1828,86 @@ function buildBirotorSchematic() {
 
 /* ---------- VIBROCAP plain-language interactive system flow ---------- */
 function buildVibrocapSchematic() {
-  const icon = (paths) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
-  const ICONS = {
-    solar: icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8"/>'),
-    mppt: icon('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/><path d="M9.5 14l2-4 3 4"/>'),
-    cap: icon('<path d="M4 8h3v8H4zM9 8h3v8H9z"/><path d="M14 8h3v8h-3zM19 8h1.5v8H19zM12 12h2"/><path d="M5.5 4v4M10.5 4v4M15.5 4v4M4 20h16"/>'),
-    lvd: icon('<path d="M12 3l7 3v5c0 4.5-2.9 8-7 10-4.1-2-7-5.5-7-10V6l7-3z"/><path d="M12 8v4l2.5 1.5"/>'),
-    inverter: icon('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M6 14c1.5-5 3-5 4.5 0s3 5 4.5 0 2-4 3-2"/><path d="M6 9h2M16 9h2"/>'),
-    ats: icon('<path d="M4 7h13M13 3l4 4-4 4"/><path d="M20 17H7M11 13l-4 4 4 4"/>'),
-    cleaner: icon('<path d="M4 9h16v10a2 2 0 01-2 2H6a2 2 0 01-2-2V9z"/><path d="M8 6c0-2 1.5-3 4-3s4 1 4 3"/><path d="M7 13c1.2-1.2 2.4-1.2 3.6 0s2.4 1.2 3.6 0 2.4-1.2 3.8 0"/><path d="M7 17c1.2-1.2 2.4-1.2 3.6 0s2.4 1.2 3.6 0 2.4-1.2 3.8 0"/>'),
-    grid: icon('<path d="M9 3v5M15 3v5M6 8h12v4a6 6 0 01-12 0V8z"/><path d="M12 18v3"/>'),
-    terminal: icon('<rect x="3" y="7" width="18" height="10" rx="2"/><circle cx="7" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="17" cy="12" r="1.3"/>'),
-    ina219: icon('<path d="M4 16a8 8 0 1116 0"/><path d="M12 16l4-5"/><circle cx="12" cy="16" r="1.4"/><path d="M4 20h16"/>'),
-    esp32: icon('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 6V3M15 6V3M9 21v-3M15 21v-3M6 9H3M6 15H3M21 9h-3M21 15h-3"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/>'),
-    dashboard: icon('<rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M10 18.5h4"/><path d="M9.5 11.5c1.5-2.5 3.5-2.5 5 0"/><circle cx="12" cy="13" r="1"/>'),
-    adapter: icon('<rect x="5" y="3" width="14" height="12" rx="2"/><path d="M12 15v6M8 21h8"/><path d="M9 7h6M9 10h4"/>'),
+  const ill = (body) => `<svg viewBox="0 0 64 64" aria-hidden="true">${body}</svg>`;
+  const ILLUS = {
+    solar: ill('<rect x="8" y="16" width="40" height="34" rx="3" fill="#16233a" stroke="#3a5a86" stroke-width="1.5"/><path d="M8 26h40M8 36h40M18 16v34M28 16v34M38 16v34" stroke="#4d74a8" stroke-width="1"/><circle cx="48" cy="13" r="6" fill="#ffcf4a"/><path d="M48 3v2M56 5l-1.5 1.5M60 13h-2M40 5l1.5 1.5" stroke="#ffcf4a" stroke-width="1.6" stroke-linecap="round"/>'),
+    mppt: ill('<rect x="10" y="12" width="44" height="40" rx="4" fill="#1d5fbf" stroke="#3f84e0" stroke-width="1.5"/><rect x="24" y="22" width="16" height="14" rx="2" fill="#22282f"/><path d="M27 29h10M32 25v8" stroke="#9fb4cc" stroke-width="1.4"/><rect x="14" y="42" width="8" height="7" rx="1" fill="#e0a83c"/><rect x="28" y="42" width="8" height="7" rx="1" fill="#e0a83c"/><rect x="42" y="42" width="8" height="7" rx="1" fill="#e0a83c"/><rect x="14" y="16" width="8" height="4" rx="1" fill="#f2d24b"/><circle cx="46" cy="18" r="2" fill="#ff5a4a"/>'),
+    cap: ill('<rect x="12" y="30" width="14" height="26" rx="3" fill="#2a63c9"/><ellipse cx="19" cy="31" rx="7" ry="3.5" fill="#c9d2dd"/><rect x="16" y="22" width="6" height="8" fill="#9aa5b1"/><rect x="33" y="30" width="14" height="26" rx="3" fill="#2f6fd6"/><ellipse cx="40" cy="31" rx="7" ry="3.5" fill="#c9d2dd"/><rect x="37" y="22" width="6" height="8" fill="#9aa5b1"/><path d="M52 20c3 0 5 2 5 5M14 14h12" stroke="#6fd38a" stroke-width="1.8" stroke-linecap="round"/><path d="M52 10l4 4-4 4" stroke="#6fd38a" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>'),
+    lvd: ill('<rect x="12" y="7" width="40" height="50" rx="5" fill="#145a6e" stroke="#2b93ad" stroke-width="1.5"/><path d="M32 14l11 5v8c0 7-4.5 12-11 15-6.5-3-11-8-11-15v-8l11-5z" fill="#0c3340" stroke="#5ed0e8" stroke-width="1.5"/><path d="M32 21v9l5 3" stroke="#5ed0e8" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="18" cy="50" r="1.6" fill="#ffcf4a"/><line x1="32" y1="1" x2="32" y2="7" stroke="#2b93ad" stroke-width="2"/>'),
+    inverter: ill('<rect x="8" y="14" width="48" height="38" rx="5" fill="#5b6470" stroke="#8f9aa8" stroke-width="1.5"/><rect x="8" y="14" width="48" height="7" rx="3" fill="#8f9aa8"/><path d="M14 38c3-11 6-11 9 0s6 11 9 0 5-9 7-5" stroke="#7be07b" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="47" cy="26" r="2.2" fill="#ffca3a"/><circle cx="40" cy="26" r="2.2" fill="#6fe07a"/><path d="M22 52v7M42 52v7" stroke="#3a4149" stroke-width="3" stroke-linecap="round"/>'),
+    ats: ill('<rect x="8" y="12" width="20" height="18" rx="3" fill="#3d4a5c" stroke="#7387a1" stroke-width="1.5"/><rect x="36" y="12" width="20" height="18" rx="3" fill="#7a4b16" stroke="#c98b3a" stroke-width="1.5"/><path d="M18 30v15M46 30v15M18 45h28" stroke="#aab4c0" stroke-width="2" fill="none"/><circle cx="32" cy="45" r="5" fill="#e0a83c"/><path d="M29 45l2 2 4-4" stroke="#1b2230" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="21" r="2" fill="#6fe07a"/>'),
+    cleaner: ill('<rect x="10" y="20" width="44" height="32" rx="5" fill="#8a949e" stroke="#c2ccd6" stroke-width="1.5"/><rect x="14" y="28" width="36" height="16" rx="3" fill="#1e5f8f"/><path d="M18 35c3-2.5 6-2.5 9 0s6 2.5 9 0 6-2.5 9 0" stroke="#7fd4ff" stroke-width="1.8" fill="none" stroke-linecap="round"/><circle cx="26" cy="49" r="1.8" fill="#2b3540"/><circle cx="38" cy="49" r="1.8" fill="#2b3540"/><path d="M24 12c2-3 5-4 8-4s6 1 8 4" stroke="#c2ccd6" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="32" cy="6" r="1.6" fill="#7fd4ff"/>'),
+    grid: ill('<rect x="14" y="10" width="36" height="44" rx="6" fill="#e8e2d2" stroke="#b8b09a" stroke-width="1.5"/><circle cx="24" cy="22" r="3" fill="#5a5140"/><circle cx="40" cy="22" r="3" fill="#5a5140"/><circle cx="32" cy="32" r="5" fill="#5a5140"/><rect x="25" y="43" width="14" height="4" rx="2" fill="#5a5140"/><path d="M32 54v5" stroke="#7d7460" stroke-width="2.4"/>'),
+    terminal: ill('<rect x="6" y="20" width="52" height="24" rx="4" fill="#22272e" stroke="#4b5563" stroke-width="1.5"/><circle cx="15" cy="32" r="4" fill="#d2a13f"/><circle cx="27" cy="32" r="4" fill="#d2a13f"/><circle cx="39" cy="32" r="4" fill="#d2a13f"/><circle cx="51" cy="32" r="4" fill="#d2a13f"/><path d="M15 27v-5M27 27v-5M39 27v-5M51 27v-5" stroke="#8e99a6" stroke-width="1.6"/><path d="M15 37v6M27 37v6M39 37v6M51 37v6" stroke="#c0453a" stroke-width="1.6"/>'),
+    ina219: ill('<rect x="10" y="18" width="44" height="28" rx="3" fill="#6a2f8f" stroke="#a05fd0" stroke-width="1.5"/><rect x="16" y="25" width="14" height="14" rx="1.5" fill="#1d2128"/><rect x="36" y="24" width="12" height="5" rx="1" fill="#d7a13c"/><rect x="36" y="34" width="12" height="5" rx="1" fill="#d7a13c"/><path d="M14 12v6M22 12v6M42 12v6M50 12v6" stroke="#c9d2dd" stroke-width="1.6"/><path d="M26 46v6M40 46v6" stroke="#8a5bb5" stroke-width="1.6"/>'),
+    esp32: ill('<rect x="14" y="8" width="36" height="48" rx="4" fill="#1c2126" stroke="#4a5560" stroke-width="1.5"/><rect x="16" y="7" width="32" height="9" rx="2" fill="#0d1013"/><path d="M21 12h4M28 12h4M35 12h4M42 12h3" stroke="#7d8791" stroke-width="1.6"/><rect x="22" y="24" width="20" height="16" rx="2" fill="#9aa4ae"/><path d="M26 29h12M26 34h8" stroke="#4c5560" stroke-width="1.4"/><circle cx="20" cy="48" r="1.8" fill="#7be07b"/><path d="M44 22h6M44 30h6M44 38h6" stroke="#d2a13f" stroke-width="1.6"/>'),
+    dashboard: ill('<rect x="18" y="4" width="28" height="56" rx="6" fill="#1b2027" stroke="#4c5763" stroke-width="1.5"/><rect x="22" y="12" width="20" height="34" rx="3" fill="#0a0f0d"/><path d="M32 40a14 14 0 0 1 0-22" stroke="#4a5560" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M32 40a14 14 0 0 1-9-24" stroke="#6fe07a" stroke-width="3" fill="none" stroke-linecap="round"/><text x="32" y="33" text-anchor="middle" font-size="7" font-family="monospace" fill="#6fe07a">75%</text><rect x="27" y="52" width="10" height="2.4" rx="1.2" fill="#4c5763"/>'),
+    adapter: ill('<rect x="16" y="14" width="32" height="34" rx="5" fill="#e6e9ee" stroke="#aab3bf" stroke-width="1.5"/><rect x="24" y="24" width="16" height="7" rx="1.5" fill="#2b3440"/><rect x="24" y="34" width="16" height="4" rx="1.5" fill="#9aa5b1"/><path d="M32 48v8" stroke="#6b7480" stroke-width="3" stroke-linecap="round"/><path d="M10 22h6M10 30h6M48 22h6M48 30h6" stroke="#ffca3a" stroke-width="1.8" stroke-linecap="round"/>')
   };
 
   const NODES = {
     solar: {
-      name: "Solar panel", sub: "20 Wp · up to 22.2 V", tag: "Source · sunlight",
+      name: "Solar panel", sub: "20 Wp · up to 22.2 V", tag: "Source · sunlight", tone: "#ffcf4a", img: "assets/images/vibrocap/photo-solar.png",
       detail: "A 20 Wp solar panel turns sunlight into DC electricity. At peak sun it produces roughly 22.2 V and 1.1 A.",
       facts: ["Peak: 22.2 V / 1.1 A", "Rated 20 Wp"]
     },
     mppt: {
-      name: "MPPT controller", sub: "Output set to 14 V / 0.5 A", tag: "Regulator",
+      name: "MPPT controller", sub: "Output set to 14 V / 0.5 A", tag: "Regulator", tone: "#5fa8ff",
       detail: "The MPPT controller harvests as much energy as it can from the panel and steadies the output at 14 V and 0.5 A, the level the supercapacitors need.",
       facts: ["Output: 14 V · 0.5 A", "Needs 12 V+ to charge"]
     },
     cap: {
-      name: "Supercapacitor bank", sub: "310 F / 6 = 51.6 F", tag: "Energy storage",
+      name: "Supercapacitor bank", sub: "310 F / 6 = 51.6 F", tag: "Energy storage", tone: "#6fa8ff", img: "assets/images/vibrocap/photo-cap.png",
       detail: "Six 310 F supercapacitors in series store 51.6 F of charge. They fill far faster than a battery: 6 V to 14 V in only 28 minutes at peak sun.",
       facts: ["Bank: 51.6 F", "Charge time: 28 min"]
     },
     lvd: {
-      name: "LVD module", sub: "Low Voltage Disconnect at 9.5 V", tag: "Protection",
+      name: "LVD module", sub: "Low Voltage Disconnect at 9.5 V", tag: "Protection", tone: "#5ed0e8",
       detail: "The inverter needs at least 9.5 V to run. The LVD switches the load off at that limit, so the inverter does not flicker on and off as the capacitors drain.",
       facts: ["Cut-off: 9.5 V", "Protects the inverter"]
     },
     inverter: {
-      name: "Inverter", sub: "DC → AC for the cleaner", tag: "Converter",
+      name: "Inverter", sub: "DC → AC for the cleaner", tag: "Converter", tone: "#b48cff",
       detail: "The inverter converts the stored DC power into AC power, which is what the ultrasonic cleaner's heating and transducer circuits expect.",
       facts: ["Input: 9.5 V+ DC", "Output: AC"]
     },
     ats: {
-      name: "ATS (auto switch)", sub: "Inverter ↔ PLN wall power", tag: "Automatic transfer",
+      name: "ATS (auto switch)", sub: "Inverter ↔ PLN wall power", tag: "Automatic transfer", tone: "#ffb45e",
       detail: "The Automatic Transfer Switch watches both power sources. When the inverter shuts down, it moves the cleaner over to the PLN wall supply automatically.",
       facts: ["Sources: inverter + PLN", "Switches without hand input"]
     },
     cleaner: {
-      name: "Ultrasonic cleaner", sub: "The end load", tag: "Load",
+      name: "Ultrasonic cleaner", sub: "The end load", tag: "Load", tone: "#7fd4ff", img: "assets/images/vibrocap/photo-control.png",
       detail: "This is the device being powered. Its ultrasonic transducer agitates water at high frequency inside the tank, cleaning immersed items wherever the unit is placed.",
       facts: ["Load: ultrasonic cleaner", "Run from inverter or PLN"]
     },
     grid: {
-      name: "PLN wall socket", sub: "AC grid backup", tag: "Source · grid",
+      name: "PLN wall socket", sub: "AC grid backup", tag: "Source · grid", tone: "#e8e2d2",
       detail: "The PLN wall socket supplies AC power whenever the supercapacitors are depleted or sunlight is unavailable.",
       facts: ["AC supply", "Backup source"]
     },
     terminal: {
-      name: "Terminal block", sub: "AC inlet and 5 V adapter feed", tag: "Distribution",
+      name: "Terminal block", sub: "AC inlet and 5 V adapter feed", tag: "Distribution", tone: "#d2a13f",
       detail: "A simple terminal block connects the wall plug to the ATS and feeds a 5 V 2 A adapter that powers the ESP32 monitoring circuit.",
       facts: ["Input: PLN AC", "Feeds: ATS + 5 V adapter"]
     },
     ina219: {
-      name: "INA219 sensor", sub: "Measures V · A · W", tag: "Sensing",
+      name: "INA219 sensor", sub: "Measures V · A · W", tag: "Sensing", tone: "#c08cff",
       detail: "The INA219 sits on the charging line between the MPPT controller and the supercapacitors. It measures voltage, current, and power, producing a new reading every 2 seconds.",
       facts: ["Bus: I2C", "Log interval: 2 s"]
     },
     esp32: {
-      name: "ESP32", sub: "Local WiFi AP + logger", tag: "Controller",
+      name: "ESP32", sub: "Local WiFi AP + logger", tag: "Controller", tone: "#6fe07a",
       detail: "The ESP32 reads the INA219, serves the dashboard from its own WiFi hotspot, and saves readings as a CSV file in flash memory (LittleFS).",
       facts: ["Hotspot: VIBROCAP", "Storage: LittleFS CSV"]
     },
     dashboard: {
-      name: "Web dashboard", sub: "Phone browser · no internet", tag: "Interface",
+      name: "Web dashboard", sub: "Phone browser · no internet", tag: "Interface", tone: "#6fe07a", img: "assets/images/vibrocap/dashboard.png",
       detail: "Join the ESP32's WiFi network and open the dashboard in a phone browser. It shows charging time, a live fill gauge, voltage, current, power, a history list, and a CSV download.",
       facts: ["Offline AP mode", "Live gauge + CSV export"]
     },
     adapter: {
-      name: "5 V adapter", sub: "Powers the ESP32", tag: "Low-voltage supply",
+      name: "5 V adapter", sub: "Powers the ESP32", tag: "Low-voltage supply", tone: "#e6e9ee",
       detail: "A small 5 V 2 A adapter fed from the PLN terminal keeps the ESP32 running whenever grid power is present, independent of the solar side.",
       facts: ["Output: 5 V · 2 A", "Supplies ESP32"]
     }
@@ -1916,23 +1916,16 @@ function buildVibrocapSchematic() {
   const MODES = {
     solar: {
       label: "Solar mode",
-      steps: [
-        ["solar", "sunlight"], ["mppt", "14 V / 0.5 A"], ["cap", "stores charge"],
-        ["lvd", "safe cut-off"], ["inverter", "DC → AC"], ["ats", "auto fallback"], ["cleaner", "cleans"]
-      ]
+      steps: [["solar"], ["mppt"], ["cap"], ["lvd"], ["inverter"], ["ats"], ["cleaner"]]
     },
     grid: {
       label: "PLN grid mode",
-      steps: [
-        ["grid", "wall AC"], ["terminal", "split feed"], ["ats", "takes over"], ["cleaner", "cleans"]
-      ],
-      branch: [["adapter", "5 V 2 A"], ["esp32", "runs monitor"]]
+      steps: [["grid"], ["terminal"], ["ats"], ["cleaner"]],
+      branch: [["adapter"], ["esp32"]]
     },
     monitor: {
       label: "Monitoring",
-      steps: [
-        ["mppt", "charging path"], ["ina219", "senses V / A / W"], ["esp32", "logs + serves"], ["dashboard", "phone view"]
-      ]
+      steps: [["mppt"], ["ina219"], ["esp32"], ["dashboard"]]
     }
   };
 
@@ -1950,22 +1943,30 @@ function buildVibrocapSchematic() {
   body.append(flow, info);
   root.append(head, body);
 
-  const ARROW_LABELS = {
-    solar: ["sunlight", "regulated", "stores charge", "safe cut-off", "DC → AC", "auto fallback"],
-    grid: ["wall AC", "split feed", "takes over"],
-    monitor: ["charging path", "senses V / A / W", "logs + serves"]
-  };
   const modeButtons = {};
   let currentMode = "solar";
   let selectedKey = "solar";
 
   const renderInfo = (key) => {
     const n = NODES[key];
+    info.style.setProperty("--vc-tone", n.tone);
+    const fig = el("div", "vc-figure");
+    if (n.img) {
+      const im = document.createElement("img");
+      im.src = n.img;
+      im.alt = n.name;
+      im.loading = "lazy";
+      im.decoding = "async";
+      fig.append(im);
+    } else {
+      fig.classList.add("is-illus");
+      fig.innerHTML = ILLUS[key];
+    }
     const main = el("div", "vc-info-main");
     main.append(el("span", "vc-info-tag", n.tag), el("strong", null, n.name), el("p", null, n.detail));
     const facts = el("div", "vc-facts");
     n.facts.forEach((f) => facts.append(el("span", "vc-fact", f)));
-    info.replaceChildren(main, facts);
+    info.replaceChildren(fig, main, facts);
   };
 
   const paintNodes = () => {
@@ -1977,13 +1978,15 @@ function buildVibrocapSchematic() {
     renderInfo(selectedKey);
   };
 
-  const buildNode = (key) => {
+  const buildNode = (key, index) => {
     const n = NODES[key];
     const btn = el("button", "vc-node");
     btn.type = "button";
     btn.dataset.key = key;
-    btn.innerHTML = `<span class="vc-ico">${ICONS[key]}</span>
-      <span class="vc-text"><strong>${n.name}</strong><small>${n.sub}</small></span>`;
+    btn.style.setProperty("--vc-tone", n.tone);
+    btn.innerHTML = `<span class="vc-ico">${ILLUS[key]}</span>
+      <span class="vc-text"><strong>${n.name}</strong><small>${n.sub}</small></span>
+      <span class="vc-step" aria-hidden="true">${String(index + 1).padStart(2, "0")}</span>`;
     btn.addEventListener("click", () => { selectedKey = key; paintNodes(); });
     btn.addEventListener("focus", () => { selectedKey = key; paintNodes(); });
     return btn;
@@ -1994,27 +1997,11 @@ function buildVibrocapSchematic() {
     Object.entries(modeButtons).forEach(([k, b]) => b.setAttribute("aria-pressed", String(k === mode)));
     flow.replaceChildren();
     const cfg = MODES[mode];
-    cfg.steps.forEach(([key], i) => {
-      if (i > 0) {
-        const arrow = el("span", "vc-arrow");
-        arrow.setAttribute("aria-hidden", "true");
-        arrow.append(el("span", "vc-arrow-line", "↓"), el("span", "vc-arrow-label", ARROW_LABELS[mode][i - 1]));
-        flow.append(arrow);
-      }
-      flow.append(buildNode(key));
-    });
+    cfg.steps.forEach(([key], i) => flow.append(buildNode(key, i)));
     if (cfg.branch) {
       const branch = el("div", "vc-branch");
-      branch.append(el("span", "vc-branch-label", "Also from this feed"));
-      cfg.branch.forEach(([key, label], i) => {
-        if (i > 0) {
-          const arrow = el("span", "vc-arrow");
-          arrow.setAttribute("aria-hidden", "true");
-          arrow.append(el("span", "vc-arrow-line", "↓"), el("span", "vc-arrow-label", label));
-          branch.append(arrow);
-        }
-        branch.append(buildNode(key));
-      });
+      branch.append(el("span", "vc-branch-label", "Also fed from this line"));
+      cfg.branch.forEach(([key], i) => branch.append(buildNode(key, cfg.steps.length + i)));
       flow.append(branch);
     }
     selectedKey = cfg.steps[0][0];
