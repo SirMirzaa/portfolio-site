@@ -2465,8 +2465,17 @@ html.cursor-on .cursor-arrow { opacity: 1; }
 /* ---------- Contact: Doomsday sky + fiberglass cards (from kontak-doomsday.html) ---------- */
 .contact-section {
   position: relative; isolation: isolate; overflow: hidden;
-  max-width: none; margin: 0; padding: clamp(4.5rem, 8vw, 6rem) clamp(1.25rem, 4vw, 3rem);
-  background: #050c0a; color: #eaf3ea; text-align: center;
+  max-width: none; margin: 0; padding: clamp(5.5rem, 9vw, 7rem) clamp(1.25rem, 4vw, 3rem);
+  background:
+    linear-gradient(to bottom,
+      rgba(5,12,10,0) 0%,
+      rgba(5,12,10,.52) 7%,
+      rgba(5,12,10,.94) 19%,
+      rgba(5,12,10,.97) 50%,
+      rgba(5,12,10,.94) 81%,
+      rgba(5,12,10,.52) 93%,
+      rgba(5,12,10,0) 100%);
+  color: #eaf3ea; text-align: center;
   --contact-ink: #eef7f0;
   --contact-muted: #d3e2d6;
   --contact-dim: #6f7d72;
@@ -2478,15 +2487,26 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   position: absolute; inset: 0; z-index: -2; display: block;
   width: 100%; height: 100%; object-fit: cover; object-position: center;
   pointer-events: none; user-select: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 9%, #000 21%, #000 79%, rgba(0,0,0,.35) 91%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 9%, #000 21%, #000 79%, rgba(0,0,0,.35) 91%, transparent 100%);
 }
 .contact-section::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(ellipse at 50% 45%, rgba(3,9,7,.78) 25%, transparent 70%),
-    linear-gradient(var(--bg), transparent 14%, transparent 86%, var(--bg));
+  background: radial-gradient(ellipse at 50% 45%, rgba(3,9,7,.78) 25%, transparent 70%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
 [data-theme="light"] .contact-section {
-  background: #f5f0e8; color: #2a2112;
+  background:
+    linear-gradient(to bottom,
+      rgba(245,240,232,0) 0%,
+      rgba(245,240,232,.52) 7%,
+      rgba(245,240,232,.94) 19%,
+      rgba(245,240,232,.97) 50%,
+      rgba(245,240,232,.94) 81%,
+      rgba(245,240,232,.52) 93%,
+      rgba(245,240,232,0) 100%);
+  color: #2a2112;
   --contact-ink: #2a2112;
   --contact-muted: #5f5338;
   --contact-dim: #8a6d2f;
@@ -2498,9 +2518,7 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   opacity: .16; filter: sepia(1) saturate(2.2) hue-rotate(340deg) brightness(1.05);
 }
 [data-theme="light"] .contact-section::before {
-  background:
-    radial-gradient(ellipse at 50% 45%, rgba(245,240,232,.88) 25%, transparent 72%),
-    linear-gradient(var(--bg), transparent 16%, transparent 84%, var(--bg));
+  background: radial-gradient(ellipse at 50% 45%, rgba(245,240,232,.88) 25%, transparent 72%);
 }
 .contact-panel {
   position: relative; z-index: 1; overflow: visible;
