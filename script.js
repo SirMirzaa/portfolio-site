@@ -104,121 +104,30 @@ function renderProfile(p, projectCount) {
     const rig = el("div", "earth-rig");
     rig.innerHTML = `
       <svg class="earth-strap" viewBox="0 0 120 170" aria-hidden="true">
-        <path d="M5 0L50 120H70L115 0H88L60 85L32 0Z" fill="#0b1e13"/>
-        <text font-size="8" fill="#78cf6e" letter-spacing="2" transform="translate(16 4) rotate(69)">EARTH-1218 · SIR</text>
+        <path d="M5 0L50 120H70L115 0H88L60 85L32 0Z" fill="#0d2a1c"/>
+        <text font-size="8" fill="#8fe09b" letter-spacing="2" transform="translate(16 4) rotate(69)">EARTH-1218 · SIR</text>
         <rect x="42" y="115" width="36" height="40" rx="5" fill="#222b25"/>
         <rect x="50" y="150" width="20" height="20" fill="#9aa89e"/>
       </svg>
       <div class="earth-stage" tabindex="0" role="button" aria-label="Earth-1218 variant ID card. Activate to cycle photos.">
-        <div class="earth-card">
+        <div class="earth-card is-ghost">
           <div class="earth-face earth-front">
-            <svg class="earth-layer" style="--z:0px" viewBox="0 0 600 940" aria-hidden="true">
-              <path d="M50 0H550L600 50V890L550 940H50L0 890V50Z" fill="#0b1e13"/>
-              <g fill="none" stroke="#78cf6e">
-                <path d="M50 0H550L600 50V890L550 940H50L0 890V50Z" stroke-width="3"/>
-                <path d="M24 70L62 28V298L44 324V882M576 70L538 28V298L556 324V882" stroke-width="5" opacity=".55"/>
-                <path d="M40 90L78 50V282M560 90L522 50V282" stroke-width="1.6" opacity=".7"/>
-                <path d="M34 146H84L104 126H124M566 146H516L496 126H476M34 166H78L94 154M566 166H522L506 154" stroke-width="3.5" opacity=".8"/>
-              </g>
-              <g fill="none" stroke="#78cf6e" opacity=".12">
-                <circle cx="300" cy="470" r="286"/><circle cx="300" cy="470" r="262" stroke-dasharray="2 8"/>
-              </g>
-            </svg>
-            <svg class="earth-layer" style="--z:22px" viewBox="0 0 600 940" aria-hidden="true">
-              <defs><clipPath id="earthWin"><path d="M88 240Q88 214 114 214H486Q512 214 512 240V722Q512 748 486 748H114Q88 748 88 722Z"/></clipPath></defs>
-              <rect x="76" y="202" width="448" height="546" rx="26" fill="#07130c" opacity=".55"/>
-              <g clip-path="url(#earthWin)">
-                <rect x="88" y="214" width="424" height="534" fill="#163223"/>
-                <text class="earth-hint" x="300" y="495" font-size="25" fill="#a1dcdb"></text>
-                <image class="earth-photo" x="88" y="214" width="424" height="534" preserveAspectRatio="xMidYMid slice"/>
-              </g>
-              <g fill="none" stroke="#78cf6e">
-                <path d="M76 736V234Q76 200 110 200H490Q524 200 524 234V736" stroke-width="3"/>
-                <path d="M82 730V234Q82 206 111 206H489Q518 206 518 234V730" stroke-width="1" opacity=".5"/>
-              </g>
-            </svg>
-            <svg class="earth-layer" style="--z:48px" viewBox="0 0 600 940" aria-hidden="true">
-              <rect x="58" y="40" width="484" height="58" rx="7" fill="#78cf6e"/>
-              <g fill="none" stroke="#07130c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M80 53L98 69L80 85"/><path d="M96 53L114 69L96 85"/>
-              </g>
-              <text x="336" y="78" font-size="25" letter-spacing="2.2" fill="#07130c">TIME VARIANCE AUTHORITY</text>
-              <text x="300" y="135" font-size="17" letter-spacing="4.5" fill="#a1dcdb">EARTH-1218 · VARIANT ID</text>
-              <text class="earth-id" x="300" y="179" font-size="35" letter-spacing="1.8" fill="#e3ecdf">1218-2007-001301</text>
-              <g fill="#78cf6e" opacity=".72">
-                <path d="M48 300h18l-18 18zM66 303v18h-18z"/>
-                <path d="M48 360h18l-18 18zM66 363v18h-18z"/>
-                <path d="M48 420h18l-18 18zM66 423v18h-18z"/>
-                <path d="M48 480h18l-18 18zM66 483v18h-18z"/>
-                <path d="M48 540h18l-18 18zM66 543v18h-18z"/>
-                <path d="M48 600h18l-18 18zM66 603v18h-18z"/>
-                <path d="M48 660h18l-18 18zM66 663v18h-18z"/>
-                <path d="M552 300h-18l18 18zM534 303v18h18z"/>
-                <path d="M552 360h-18l18 18zM534 363v18h18z"/>
-                <path d="M552 420h-18l18 18zM534 423v18h18z"/>
-                <path d="M552 480h-18l18 18zM534 483v18h18z"/>
-                <path d="M552 540h-18l18 18zM534 543v18h18z"/>
-                <path d="M552 600h-18l18 18zM534 603v18h18z"/>
-                <path d="M552 660h-18l18 18zM534 663v18h18z"/>
-              </g>
-            </svg>
-            <svg class="earth-layer" style="--z:75px" viewBox="0 0 600 940" aria-hidden="true">
-              <g transform="translate(300 818)" fill="none" stroke="#78cf6e" stroke-linecap="round" stroke-linejoin="round">
-                <circle r="64" stroke-width="2.2"/>
-                <circle r="57" stroke-width="1.1" stroke-dasharray="2 5" opacity=".8"/>
-                <path d="M0 -44L44 0L0 44L-44 0Z" stroke-width="1.6" opacity=".9"/>
-                <path d="M0 -27L27 0L0 27L-27 0Z" stroke-width="2"/>
-                <path d="M0 -20V20M-15 -9L0 4L15 -9M-15 9H15" stroke-width="2.2"/>
-                <g stroke-width="1.8">
-                  <g transform="rotate(0) translate(0 -50)"><path d="M0 -5V5M0 -5L4 -1M0 1L4 5"/></g>
-                  <g transform="rotate(30) translate(0 -50)"><path d="M-4 -5L0 -1L4 -5M0 -1V5"/></g>
-                  <g transform="rotate(60) translate(0 -50)"><path d="M-4 -5V5M4 -5V5M-4 -1L4 2"/></g>
-                  <g transform="rotate(90) translate(0 -50)"><path d="M-4 -5H4M0 -5V5M0 1L4 4"/></g>
-                  <g transform="rotate(120) translate(0 -50)"><path d="M-4 -5L0 0L4 -5M0 0V5"/></g>
-                  <g transform="rotate(150) translate(0 -50)"><path d="M0 -5V5M-4 -3L4 2"/></g>
-                  <g transform="rotate(180) translate(0 -50)"><path d="M0 -5V5M-4 -5L0 -1L4 -5"/></g>
-                  <g transform="rotate(210) translate(0 -50)"><path d="M-4 5L0 1L4 5M0 1V-5"/></g>
-                  <g transform="rotate(240) translate(0 -50)"><path d="M-4 -5V5M4 5V-5M-4 1H4"/></g>
-                  <g transform="rotate(270) translate(0 -50)"><path d="M0 -5V5M-4 0H4M0 0L4 -4"/></g>
-                  <g transform="rotate(300) translate(0 -50)"><path d="M-4 -5L4 -5M0 -5V5"/></g>
-                  <g transform="rotate(330) translate(0 -50)"><path d="M0 -5V5M-4 4L4 -2"/></g>
-                </g>
-              </g>
-              <text x="300" y="902" font-size="13" letter-spacing="3.6" fill="#a1dcdb">DARKHOLD SEAL · BOUND TO EARTH-1218</text>
-            </svg>
-            <div class="earth-holo" aria-hidden="true"></div>
+<svg class="earth-layer" style="--z:0px" viewBox="0 0 600 940"><defs><linearGradient id="earthCardBg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f4a27"/><stop offset=".35" stop-color="#14432c"/><stop offset="1" stop-color="#0d2a1c"/></linearGradient></defs>
+<path d="M50 0H550L600 50V890L550 940H50L0 890V50Z" fill="url(#earthCardBg)" stroke="#8fe09b" stroke-width="3"/>
+<g fill="none" stroke="#8fe09b" stroke-linejoin="round"><path d="M24 24V916M576 24V916" stroke-width="12"/>
+<path d="M46 40V250L66 272V300M554 40V250L534 272V300" stroke-width="5"/>
+<path d="M62 24V78Q62 108 92 108H508Q538 108 538 78V24" stroke-width="7"/>
+<path d="M30 160H108L128 142H178M570 160H492L472 142H422M30 178H112L132 160H178M570 178H488L468 160H422" stroke-width="4"/></g></svg><svg class="earth-layer" style="--z:22px" viewBox="0 0 600 940"><path d="M62 255Q62 210 110 206L140 188H460L490 206Q538 210 538 255V790L492 830V916H318V860H282V916H108V830L62 790Z" fill="#0a2015" stroke="#8fe09b" stroke-width="3"/><g fill="none" stroke="#8fe09b" stroke-width="1.6" opacity=".75"><path transform="translate(85 288) rotate(15) scale(0.91)" d="M-5 -5L5 5M5 -5L-5 5M0 -8V-5"/><path transform="translate(85 310) rotate(0) scale(0.76)" d="M0 7V-7M-5 -7Q0 -1 5 -7"/><path transform="translate(83 333) rotate(-15) scale(0.97)" d="M-5 -6H5L-5 6H5"/><path transform="translate(85 354) rotate(0) scale(1.00)" d="M0 -7V7M0 -3L5 -7M0 1L-5 -3"/><path transform="translate(83 375) rotate(-15) scale(0.81)" d="M-4 7V-7L4 -3L-4 1L5 7"/><path transform="translate(85 397) rotate(0) scale(0.84)" d="M0 -7V7M-5 -2L0 3L5 -2"/><path transform="translate(85 419) rotate(180) scale(0.83)" d="M0 7V-7M-5 -7Q0 -1 5 -7"/><path transform="translate(83 444) rotate(-15) scale(0.85)" d="M-6 0A6 6 0 1 1 6 0M0 -2V7"/><path transform="translate(83 462) rotate(0) scale(0.71)" d="M-6 4L0 -6L6 4ZM0 0V7"/><path transform="translate(83 488) rotate(0) scale(0.99)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(82 509) rotate(-15) scale(0.81)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(83 532) rotate(-15) scale(0.98)" d="M-5 7V-5L0 0L5 -5V7"/><path transform="translate(84 551) rotate(0) scale(0.91)" d="M0 -7V7M-5 -2L0 3L5 -2"/><path transform="translate(82 573) rotate(0) scale(0.73)" d="M0 -7V7M0 -3L5 -7M0 1L-5 -3"/><path transform="translate(84 596) rotate(-15) scale(0.95)" d="M0 -7L6 0L0 7L-6 0ZM0 -2V2"/><path transform="translate(85 618) rotate(180) scale(0.78)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(85 639) rotate(-15) scale(0.86)" d="M-6 4L0 -6L6 4ZM0 0V7"/><path transform="translate(83 663) rotate(-15) scale(0.88)" d="M0 -7L6 0L0 7L-6 0ZM0 -2V2"/><path transform="translate(82 683) rotate(15) scale(0.71)" d="M-6 4L0 -6L6 4ZM0 0V7"/><path transform="translate(85 705) rotate(15) scale(0.83)" d="M-5 -5L5 5M5 -5L-5 5M0 -8V-5"/><path transform="translate(85 727) rotate(0) scale(0.91)" d="M0 -7V7M-5 -2L0 3L5 -2"/><path transform="translate(82 749) rotate(0) scale(0.76)" d="M-5 7V-5L0 0L5 -5V7"/><path transform="translate(86 770) rotate(15) scale(0.79)" d="M-6 4L0 -6L6 4ZM0 0V7"/><path transform="translate(104 276) rotate(-15) scale(0.95)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(107 300) rotate(0) scale(0.82)" d="M-6 0A6 6 0 1 1 6 0M0 -2V7"/><path transform="translate(106 324) rotate(180) scale(0.79)" d="M-5 -5L5 5M5 -5L-5 5M0 -8V-5"/><path transform="translate(106 344) rotate(0) scale(0.70)" d="M0 -7V7M0 -3L5 -7M0 1L-5 -3"/><path transform="translate(107 365) rotate(180) scale(0.75)" d="M0 -7V7M-5 -2L0 3L5 -2"/><path transform="translate(106 389) rotate(15) scale(0.79)" d="M0 -7L6 0L0 7L-6 0ZM0 -2V2"/><path transform="translate(108 411) rotate(0) scale(0.81)" d="M-5 6L0 -7L5 6M-3 1H3"/><path transform="translate(106 431) rotate(180) scale(0.79)" d="M0 7V-7M-5 -7Q0 -1 5 -7"/><path transform="translate(107 455) rotate(-15) scale(0.71)" d="M0 -7V7M0 -3L5 -7M0 1L-5 -3"/><path transform="translate(106 474) rotate(15) scale(0.80)" d="M-5 6L0 -7L5 6M-3 1H3"/><path transform="translate(105 497) rotate(180) scale(0.88)" d="M-5 7V-5L0 0L5 -5V7"/><path transform="translate(107 518) rotate(180) scale(0.88)" d="M-5 -5L5 5M5 -5L-5 5M0 -8V-5"/><path transform="translate(106 541) rotate(15) scale(0.83)" d="M0 -7L6 0L0 7L-6 0ZM0 -2V2"/><path transform="translate(106 565) rotate(0) scale(0.72)" d="M-5 -6H5L-5 6H5"/><path transform="translate(104 584) rotate(0) scale(0.84)" d="M0 -7V7M-5 -2L0 3L5 -2"/><path transform="translate(106 607) rotate(15) scale(0.80)" d="M-5 -6H5L-5 6H5"/><path transform="translate(105 632) rotate(15) scale(0.75)" d="M-4 7V-7L4 -3L-4 1L5 7"/><path transform="translate(107 651) rotate(0) scale(0.78)" d="M-6 4L0 -6L6 4ZM0 0V7"/><path transform="translate(106 674) rotate(15) scale(0.99)" d="M-5 7V-5L0 0L5 -5V7"/><path transform="translate(106 697) rotate(15) scale(0.85)" d="M0 -7V7M0 -3L5 -7M0 1L-5 -3"/><path transform="translate(105 716) rotate(180) scale(0.80)" d="M0 -7V7M-5 -2L0 3L5 -2"/><path transform="translate(108 740) rotate(0) scale(0.96)" d="M0 -7V7M-5 -2L0 3L5 -2"/><path transform="translate(104 762) rotate(180) scale(0.92)" d="M0 7V-7M-5 -7Q0 -1 5 -7"/><path transform="translate(494 279) rotate(0) scale(0.72)" d="M-5 7V-5L0 0L5 -5V7"/><path transform="translate(492 299) rotate(0) scale(0.87)" d="M0 -7V7M-5 -2L0 3L5 -2"/><path transform="translate(493 323) rotate(180) scale(0.80)" d="M0 -7L6 0L0 7L-6 0ZM0 -2V2"/><path transform="translate(496 344) rotate(-15) scale(0.79)" d="M-5 7V-5L0 0L5 -5V7"/><path transform="translate(496 364) rotate(0) scale(0.99)" d="M-5 7V-5L0 0L5 -5V7"/><path transform="translate(494 387) rotate(15) scale(0.74)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(494 410) rotate(180) scale(0.87)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(494 434) rotate(15) scale(0.72)" d="M-5 -6H5L-5 6H5"/><path transform="translate(496 453) rotate(0) scale(0.99)" d="M0 -7L6 0L0 7L-6 0ZM0 -2V2"/><path transform="translate(493 476) rotate(180) scale(0.75)" d="M-4 7V-7L4 -3L-4 1L5 7"/><path transform="translate(495 497) rotate(0) scale(0.75)" d="M0 -7L6 0L0 7L-6 0ZM0 -2V2"/><path transform="translate(494 519) rotate(-15) scale(0.85)" d="M-6 0A6 6 0 1 1 6 0M0 -2V7"/><path transform="translate(493 540) rotate(180) scale(0.83)" d="M-5 7V-5L0 0L5 -5V7"/><path transform="translate(495 566) rotate(0) scale(0.77)" d="M0 7V-7M-5 -7Q0 -1 5 -7"/><path transform="translate(495 585) rotate(-15) scale(0.91)" d="M0 -7L6 0L0 7L-6 0ZM0 -2V2"/><path transform="translate(492 609) rotate(15) scale(0.85)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(496 629) rotate(-15) scale(0.91)" d="M0 -7V7M0 -3L5 -7M0 1L-5 -3"/><path transform="translate(494 653) rotate(0) scale(0.90)" d="M-5 -6H5L-5 6H5"/><path transform="translate(493 673) rotate(15) scale(0.98)" d="M0 -7V7M-5 -2L0 3L5 -2"/><path transform="translate(493 695) rotate(15) scale(0.94)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(492 718) rotate(-15) scale(0.74)" d="M0 7V-7M-5 -7Q0 -1 5 -7"/><path transform="translate(495 741) rotate(0) scale(0.87)" d="M0 -7V7M-5 -2L0 3L5 -2"/><path transform="translate(495 761) rotate(180) scale(0.98)" d="M-6 4L0 -6L6 4ZM0 0V7"/><path transform="translate(517 286) rotate(15) scale(0.90)" d="M-5 7V-5L0 0L5 -5V7"/><path transform="translate(517 312) rotate(0) scale(0.82)" d="M-4 7V-7L4 -3L-4 1L5 7"/><path transform="translate(515 331) rotate(0) scale(0.74)" d="M-5 6L0 -7L5 6M-3 1H3"/><path transform="translate(517 353) rotate(0) scale(0.80)" d="M0 -7V7M-5 -2L0 3L5 -2"/><path transform="translate(515 377) rotate(0) scale(0.82)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(517 398) rotate(0) scale(0.75)" d="M-6 4L0 -6L6 4ZM0 0V7"/><path transform="translate(517 420) rotate(15) scale(0.71)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(516 442) rotate(-15) scale(0.88)" d="M0 7V-7M-5 -7Q0 -1 5 -7"/><path transform="translate(517 462) rotate(0) scale(0.97)" d="M-5 6L0 -7L5 6M-3 1H3"/><path transform="translate(515 486) rotate(15) scale(0.83)" d="M-5 6L0 -7L5 6M-3 1H3"/><path transform="translate(514 510) rotate(0) scale(0.93)" d="M-5 6L0 -7L5 6M-3 1H3"/><path transform="translate(517 530) rotate(-15) scale(0.72)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(517 551) rotate(-15) scale(0.95)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(516 574) rotate(180) scale(0.75)" d="M-4 7V-7L4 -3L-4 1L5 7"/><path transform="translate(516 594) rotate(180) scale(0.90)" d="M-5 7V-5L0 0L5 -5V7"/><path transform="translate(516 617) rotate(-15) scale(0.92)" d="M-5 6L0 -7L5 6M-3 1H3"/><path transform="translate(515 641) rotate(15) scale(0.75)" d="M-5 -5L5 5M5 -5L-5 5M0 -8V-5"/><path transform="translate(516 662) rotate(0) scale(0.77)" d="M0 7V-7M-5 -7Q0 -1 5 -7"/><path transform="translate(516 682) rotate(0) scale(0.94)" d="M-6 0A6 6 0 1 1 6 0M0 -2V7"/><path transform="translate(516 708) rotate(180) scale(0.88)" d="M0 -7L6 0L0 7L-6 0ZM0 -2V2"/><path transform="translate(515 729) rotate(-15) scale(0.74)" d="M-6 0A6 6 0 1 1 6 0M0 -2V7"/><path transform="translate(517 751) rotate(0) scale(0.84)" d="M-5 -6H5L-5 6H5"/><path transform="translate(516 773) rotate(15) scale(0.98)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(161 225) rotate(15) scale(0.74)" d="M-5 6L0 -7L5 6M-3 1H3"/><path transform="translate(182 224) rotate(180) scale(0.92)" d="M-5 6L0 -7L5 6M-3 1H3"/><path transform="translate(207 226) rotate(0) scale(0.87)" d="M-6 4L0 -6L6 4ZM0 0V7"/><path transform="translate(228 224) rotate(0) scale(0.90)" d="M-5 -6H5L-5 6H5"/><path transform="translate(251 223) rotate(0) scale(0.95)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(274 223) rotate(180) scale(0.78)" d="M-4 -7V7L5 0L-4 -4"/><path transform="translate(298 223) rotate(0) scale(0.90)" d="M-5 7V-5L0 0L5 -5V7"/><path transform="translate(320 224) rotate(-15) scale(0.77)" d="M0 7V-7M-5 -7Q0 -1 5 -7"/><path transform="translate(344 224) rotate(0) scale(0.88)" d="M0 -7L6 0L0 7L-6 0ZM0 -2V2"/><path transform="translate(366 223) rotate(-15) scale(0.84)" d="M-5 7V-5L0 0L5 -5V7"/><path transform="translate(392 224) rotate(-15) scale(0.97)" d="M0 -7L6 0L0 7L-6 0ZM0 -2V2"/><path transform="translate(415 223) rotate(0) scale(0.94)" d="M0 7V-7M-5 -7Q0 -1 5 -7"/><path transform="translate(436 222) rotate(15) scale(0.70)" d="M-5 -5L5 5M5 -5L-5 5M0 -8V-5"/></g>
+<defs><clipPath id="earthWin"><rect x="130" y="250" width="340" height="550" rx="30"/></clipPath></defs>
+<g clip-path="url(#earthWin)"><rect x="130" y="250" width="340" height="550" fill="#4b5a50"/><text class="earth-hint" x="300" y="535" font-size="28" fill="#e8fff0"></text><image class="earth-photo" x="130" y="250" width="340" height="550" preserveAspectRatio="xMidYMid slice"/></g>
+<rect x="124" y="244" width="352" height="562" rx="35" fill="none" stroke="#8fe09b" stroke-width="3"/></svg><svg class="earth-layer" style="--z:48px" viewBox="0 0 600 940"><rect x="150" y="42" width="300" height="50" rx="5" fill="#8fe09b"/><text x="300" y="79" font-size="34" letter-spacing="4" fill="#10301f">VARIANT ID</text>
+<text class="earth-id" x="300" y="161" font-size="23" letter-spacing="1" fill="#f0fff3">1218-2007-001301</text><g fill="#8fe09b"><path d="M130 828H262V842H130zM338 828H470V842H338zM294 828H306V916H294z"/></g>
+<g fill="none" stroke="#8fe09b" stroke-width="3"><path d="M128 868H250L270 888V916M472 868H350L330 888V916"/></g></svg>
+            <div class="earth-holo" aria-hidden="true"><svg viewBox="0 0 600 940" aria-hidden="true" fill="none" stroke="#5dff86"><g transform="translate(300 815) scale(.62) translate(-300 -540)"><g class="spin" stroke-width="3"><circle cx="300" cy="540" r="255"/><circle cx="300" cy="540" r="232" stroke-width="12" stroke-dasharray="4 14 18 8 3 22"/></g><g class="spin rev" stroke-width="2"><circle cx="300" cy="540" r="205"/><rect x="155" y="395" width="290" height="290" transform="rotate(0 300 540)"/><rect x="155" y="395" width="290" height="290" transform="rotate(45 300 540)"/></g></g><circle class="ember" style="animation-delay:0.00s" cx="60" cy="900" r="3" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:0.37s" cx="227" cy="847" r="4" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:0.74s" cx="394" cy="794" r="5" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:1.11s" cx="81" cy="881" r="6" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:1.48s" cx="248" cy="828" r="3" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:1.85s" cx="415" cy="775" r="4" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:2.22s" cx="102" cy="862" r="5" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:2.59s" cx="269" cy="809" r="6" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:2.96s" cx="436" cy="896" r="3" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:0.33s" cx="123" cy="843" r="4" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:0.70s" cx="290" cy="790" r="5" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:1.07s" cx="457" cy="877" r="6" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:1.44s" cx="144" cy="824" r="3" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:1.81s" cx="311" cy="771" r="4" fill="#b6ffc8" stroke="none"/></svg></div>
             <div class="earth-glare" aria-hidden="true"></div>
           </div>
           <div class="earth-face earth-back">
-            <svg class="earth-layer" viewBox="0 0 600 940" aria-hidden="true">
-              <path d="M50 0H550L600 50V890L550 940H50L0 890V50Z" fill="#0a1a10"/>
-              <g fill="none" stroke="#78cf6e">
-                <path d="M58 18H542L582 58V882L542 922H58L18 882V58Z" stroke-width="2.6"/>
-                <path d="M78 40H522L560 78V862L522 900H78L40 862V78Z" stroke-width="1.2" opacity=".45"/>
-              </g>
-              <g transform="translate(300 390)" fill="none" stroke="#78cf6e" stroke-linecap="round" stroke-linejoin="round">
-                <circle r="176" stroke-width="2.2"/>
-                <circle r="160" stroke-width="1" stroke-dasharray="2 7" opacity=".8"/>
-                <g stroke-width="2.2">
-                  <g transform="rotate(0) translate(0 -139)"><path d="M-6 -9V9M-6 -9L6 -3L-6 3"/></g>
-                  <g transform="rotate(45) translate(0 -139)"><path d="M0 -9V9M-6 -5L6 4"/></g>
-                  <g transform="rotate(90) translate(0 -139)"><path d="M-6 -9L0 -3L6 -9M0 -3V9"/></g>
-                  <g transform="rotate(135) translate(0 -139)"><path d="M-6 -9H6M0 -9V9M-6 2L6 9"/></g>
-                  <g transform="rotate(180) translate(0 -139)"><path d="M0 -9V9M-6 -9L6 -3L-6 3"/></g>
-                  <g transform="rotate(225) translate(0 -139)"><path d="M-6 -9V9M6 -9V9M-6 0L6 5"/></g>
-                  <g transform="rotate(270) translate(0 -139)"><path d="M-6 9L0 3L6 9M0 3V-9"/></g>
-                  <g transform="rotate(315) translate(0 -139)"><path d="M-6 9H6M0 9V-9M-6 -2L6 -9"/></g>
-                </g>
-                <path d="M0 -112L112 0L0 112L-112 0Z" stroke-width="2.2"/>
-                <path d="M0 -78L78 0L0 78L-78 0Z" stroke-width="1.6" opacity=".85"/>
-                <path d="M0 -48L48 0L0 48L-48 0Z" stroke-width="2.2"/>
-                <path d="M0 -28V28M-22 -13L0 7L22 -13M-22 14H22" stroke-width="2.6"/>
-              </g>
-              <text x="300" y="692" font-size="36" letter-spacing="3" fill="#e3ecdf">PROPERTY OF DOOM</text>
-              <text x="300" y="734" font-size="20" letter-spacing="2.6" fill="#78cf6e">IF FOUND, DO NOT PRUNE</text>
-              <text x="300" y="806" font-size="15" letter-spacing="3.2" fill="#a1dcdb">TIME VARIANCE AUTHORITY</text>
-              <text x="300" y="842" font-size="14" letter-spacing="3" fill="#78cf6e" opacity=".75">1218-2007-001301</text>
-            </svg>
+<svg class="earth-layer" viewBox="0 0 600 940"><path d="M50 0H550L600 50V890L550 940H50L0 890V50Z" fill="#0d2a1c"/><g fill="none" stroke="#8fe09b" stroke-width="3"><circle cx="300" cy="420" r="70"/><circle cx="300" cy="420" r="130"/><circle cx="300" cy="420" r="190"/><rect x="210" y="330" width="180" height="180" transform="rotate(0 300 420)"/><rect x="210" y="330" width="180" height="180" transform="rotate(30 300 420)"/><rect x="210" y="330" width="180" height="180" transform="rotate(60 300 420)"/><path d="M58 18H542L582 58V882L542 922H58L18 882V58Z"/></g><text x="300" y="720" font-size="30" letter-spacing="4" fill="#d8ffdf">PROPERTY OF SIR</text><text x="300" y="765" font-size="19" letter-spacing="3" fill="#9dffb0">IF FOUND, DO NOT PRUNE</text></svg>
           </div>
         </div>
       </div>
@@ -228,7 +137,7 @@ function renderProfile(p, projectCount) {
         <button class="earth-arrow earth-next" type="button" aria-label="Next photo">${chevronSvg(CHEVRON_RIGHT)}</button>
         <span class="earth-sep" aria-hidden="true"></span>
         <button class="earth-pill earth-flip" type="button" aria-pressed="false">Flip card</button>
-        <button class="earth-pill earth-holo-btn" type="button" aria-pressed="false">Hologram</button>
+        <button class="earth-pill earth-holo-btn" type="button" aria-pressed="true">Hologram</button>
       </div>
     `;
     const stage = rig.querySelector(".earth-stage");
@@ -396,7 +305,7 @@ function renderProfile(p, projectCount) {
 
   const c = p.contact;
   const links = [
-    c.linkedin && { key: "linkedin", label: "LinkedIn", sub: "Mirza Pramiandra Bhirawa", href: c.linkedin },
+    c.linkedin && { key: "linkedin", label: "LinkedIn", sub: "Mirza Pramiandra", href: c.linkedin },
     c.instagram && { key: "instagram", label: "Instagram", sub: "View profile", href: c.instagram },
     c.github && { key: "github", label: "GitHub", sub: "View profile", href: c.github },
     c.email && { key: "gmail", label: "Gmail", sub: "Send a message", href: `mailto:${c.email}` },
@@ -417,7 +326,7 @@ function renderProfile(p, projectCount) {
     const a = el("a", "social-btn contact-card");
     a.href = l.href;
     a.setAttribute("aria-label", `${l.label}: ${l.sub}`);
-    a.innerHTML = `${CONTACT_DECO[l.key]}<span class="contact-icon">${ICONS[l.key]}</span><b class="social-label">${l.label}</b><span class="social-sub">${l.sub}</span>`;
+    a.innerHTML = `${CONTACT_DECO[l.key]}<em class="contact-arrow" aria-hidden="true">\u2197</em><span class="contact-icon">${ICONS[l.key]}</span><b class="social-label">${l.label}</b><span class="social-sub">${l.sub}</span>`;
     if (!l.href.startsWith("mailto:")) { a.target = "_blank"; a.rel = "noopener"; }
     li.append(a);
     contact.append(li);
@@ -470,10 +379,10 @@ const ICONS = {
 
 // Fiberglass contact cards: decorative line-art motifs from the new contact design
 const CONTACT_DECO = {
-  linkedin: `<svg class="contact-deco" aria-hidden="true" viewBox="0 0 130 130" preserveAspectRatio="xMaxYMid slice"><g fill="none" class="deco-a" stroke-width="1.5"><circle cx="48" cy="65" r="14"/><circle cx="104" cy="65" r="14" class="deco-b"/><circle cx="48" cy="65" r="28"/><circle cx="104" cy="65" r="28" class="deco-b"/><circle cx="48" cy="65" r="42"/><circle cx="104" cy="65" r="42" class="deco-b"/></g></svg>`,
-  instagram: `<svg class="contact-deco" aria-hidden="true" viewBox="0 0 130 130" preserveAspectRatio="xMaxYMid slice"><g fill="none" class="deco-a" stroke-width="1.5"><path d="M80 55L100 47L119 37L139 34L156 34"/><path d="M80 55L100 67L119 71L136 88L155 96"/><path d="M80 55L80 74L82 93L74 108L69 126"/><path d="M80 55L78 75L72 87L69 104L57 122"/><path d="M80 55L61 70L48 83L28 92L11 97"/><path d="M80 55L61 53L46 42L26 33L7 19"/><path d="M80 55L75 41L76 30L64 10L48 -7"/><path d="M80 55L73 36L82 17L94 -3L102 -22"/><path d="M80 55L96 41L116 38L131 28L137 20"/></g></svg>`,
-  github: `<svg class="contact-deco" aria-hidden="true" viewBox="0 0 130 130" preserveAspectRatio="xMaxYMid slice"><g fill="none" class="deco-a" stroke-width="1.5"><circle cx="80" cy="65" r="52"/><circle cx="80" cy="65" r="44" stroke-dasharray="3 7" stroke-width="6"/><rect x="54" y="39" width="52" height="52"/><rect x="54" y="39" width="52" height="52" transform="rotate(45 80 65)"/><circle cx="80" cy="65" r="14"/></g></svg>`,
-  gmail: `<svg class="contact-deco" aria-hidden="true" viewBox="0 0 130 130" preserveAspectRatio="xMaxYMid slice"><g fill="none" class="deco-a" stroke-width="1.5"><path d="M0 -6l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="16" cy="3" r="2"/><path d="M34 -6l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="50" cy="3" r="2"/><path d="M68 -6l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="84" cy="3" r="2"/><path d="M102 -6l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="118" cy="3" r="2"/><path d="M136 -6l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="152" cy="3" r="2"/><path d="M17 24l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="33" cy="33" r="2"/><path d="M51 24l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="67" cy="33" r="2"/><path d="M85 24l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="101" cy="33" r="2"/><path d="M119 24l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="135" cy="33" r="2"/><path d="M0 54l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="16" cy="63" r="2"/><path d="M34 54l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="50" cy="63" r="2"/><path d="M68 54l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="84" cy="63" r="2"/><path d="M102 54l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="118" cy="63" r="2"/><path d="M136 54l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="152" cy="63" r="2"/><path d="M17 84l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="33" cy="93" r="2"/><path d="M51 84l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="67" cy="93" r="2"/><path d="M85 84l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="101" cy="93" r="2"/><path d="M119 84l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="135" cy="93" r="2"/><path d="M0 114l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="16" cy="123" r="2"/><path d="M34 114l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="50" cy="123" r="2"/><path d="M68 114l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="84" cy="123" r="2"/><path d="M102 114l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="118" cy="123" r="2"/><path d="M136 114l16 -9l16 9v18l-16 9l-16 -9z"/><circle cx="152" cy="123" r="2"/></g></svg>`,
+  linkedin: `<svg class="contact-deco" aria-hidden="true"><defs><pattern id="inc" width="64" height="64" patternUnits="userSpaceOnUse" patternTransform="rotate(0)"><g fill="none" stroke="#9fd8ae" stroke-width="1.6"><circle cx="24" cy="32" r="17"/><circle cx="42" cy="32" r="17" stroke="#9fd8ae"/><ellipse cx="24" cy="32" rx="7" ry="17"/><ellipse cx="42" cy="32" rx="7" ry="17" stroke="#9fd8ae"/><path d="M33 20l-3 8l6 4l-5 6l2 7" stroke="#9fd8ae"/></g><g fill="#9fd8ae"><circle cx="0" cy="0" r="3"/><circle cx="64" cy="0" r="3"/><circle cx="0" cy="64" r="3"/><circle cx="64" cy="64" r="3"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#inc)"/></svg>`,
+  instagram: `<svg class="contact-deco" aria-hidden="true"><defs><pattern id="tva" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="rotate(0)"><g fill="none" stroke="#9fd8ae" stroke-width="2"><circle cx="28" cy="28" r="18"/><circle cx="28" cy="28" r="13" stroke-dasharray="2 4.8" stroke-width="5"/><path d="M28 28V18M28 28L35 32M0 12L12 0M44 0L56 12M56 44L44 56M12 56L0 44"/></g><path d="M0 0h8L0 8zM56 0v8L48 0zM56 56h-8l8 -8zM0 56v-8l8 8z" fill="#9fd8ae"/></pattern></defs><rect width="100%" height="100%" fill="url(#tva)"/></svg>`,
+  github: `<svg class="contact-deco" aria-hidden="true"><defs><pattern id="dm" width="60" height="60" patternUnits="userSpaceOnUse" patternTransform="rotate(0)"><g fill="none" stroke="#9fd8ae" stroke-width="1.5"><path d="M16 3H44L57 16V44L44 57H16L3 44V16Z"/><path d="M30 14L46 30L30 46L14 30ZM30 14V46M22 34H38M30 22L38 30M30 22L22 30"/></g><g fill="#9fd8ae"><circle cx="10" cy="10" r="2"/><circle cx="50" cy="10" r="2"/><circle cx="10" cy="50" r="2"/><circle cx="50" cy="50" r="2"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#dm)"/></svg>`,
+  gmail: `<svg class="contact-deco" aria-hidden="true"><defs><pattern id="mv" width="72" height="44" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)"><g fill="none" stroke="#9fd8ae" stroke-width="1.8" stroke-linecap="round"><path d="M0 22H72M10 22C24 22 22 6 38 6H52M34 22C48 22 46 38 62 38H68M38 6C46 6 46 14 56 14"/></g><g fill="#9fd8ae"><circle cx="10" cy="22" r="3.5"/><circle cx="34" cy="22" r="3.5"/><circle cx="52" cy="6" r="2.5"/><circle cx="56" cy="14" r="2.5"/><circle cx="68" cy="38" r="2.5"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#mv)"/></svg>`,
 };
 
 
