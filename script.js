@@ -94,21 +94,15 @@ function renderProfile(p, projectCount) {
 
     // Earth-1218 variant ID card: lanyard, layered 3D card, flip and hologram modes
     const postcardImages = [
-      { src: "assets/images/ME.jpg", ar: "xMidYMid slice" },
-      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.22 (1).jpeg", ar: "xMidYMin slice" },
-      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (2).jpeg", ar: "xMidYMax slice" }
+      { src: "assets/images/ME.jpg", ar: "xMidYMid slice", transform: "translate(-80 -370) scale(1.55)" },
+      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.22 (1).jpeg", ar: "xMidYMin slice", transform: "translate(-102 -179) scale(1.28)" },
+      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (2).jpeg", ar: "xMidYMax slice", transform: "translate(-221 -541) scale(1.75)" }
     ];
     let pcIdx = 0;
     let flip = 0, rx = 0, ry = 0, dragTarget = 0, held = false;
 
     const rig = el("div", "earth-rig");
     rig.innerHTML = `
-      <svg class="earth-strap" viewBox="0 0 120 170" aria-hidden="true">
-        <path d="M5 0L50 120H70L115 0H88L60 85L32 0Z" fill="#0d2a1c"/>
-        <text font-size="8" fill="#8fe09b" letter-spacing="2" transform="translate(16 4) rotate(69)">EARTH-1218 · SIR</text>
-        <rect x="42" y="115" width="36" height="40" rx="5" fill="#222b25"/>
-        <rect x="50" y="150" width="20" height="20" fill="#9aa89e"/>
-      </svg>
       <div class="earth-stage" tabindex="0" role="button" aria-label="Earth-1218 variant ID card. Activate to cycle photos.">
         <div class="earth-card is-ghost">
           <div class="earth-face earth-front">
@@ -150,6 +144,7 @@ function renderProfile(p, projectCount) {
 
     photo.setAttribute("href", postcardImages[0].src);
     photo.setAttribute("preserveAspectRatio", postcardImages[0].ar);
+    photo.setAttribute("transform", postcardImages[0].transform);
 
     const draw = () => {
       card.style.transform = `rotateX(${rx}deg) rotateY(${ry + flip}deg)`;
@@ -211,6 +206,7 @@ function renderProfile(p, projectCount) {
       photo.classList.add("is-switching");
       photo.setAttribute("href", postcardImages[pcIdx].src);
       photo.setAttribute("preserveAspectRatio", postcardImages[pcIdx].ar);
+      photo.setAttribute("transform", postcardImages[pcIdx].transform);
       setTimeout(() => photo.classList.remove("is-switching"), 30);
       dotEls.forEach((d, j) => d.classList.toggle("is-active", j === pcIdx));
     };

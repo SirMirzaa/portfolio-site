@@ -73,10 +73,10 @@ body:not([data-theme="light"])::after {
 body[data-theme="light"]::after {
   content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
-    url('assets/images/marble-light-pattern.png') center/cover no-repeat,
+    url('assets/images/god-emperor-backdrop.webp') center/cover no-repeat,
     radial-gradient(circle at 50% -10%, rgba(212,175,55,0.12), transparent 34rem),
     linear-gradient(180deg, #ebe5da 0%, transparent 42%, #e8dfc8 100%);
-  opacity: 0.6;
+  opacity: 0.9;
 }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -2327,10 +2327,6 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   position: relative; width: min(340px, 100%); margin: 0 auto;
   transform-origin: 50% 0; will-change: transform;
 }
-.earth-strap {
-  display: block; width: 96px; height: auto; margin: 0 auto -8px;
-  filter: drop-shadow(0 8px 14px rgba(0,0,0,0.35));
-}
 .earth-stage {
   width: 100%; aspect-ratio: 600 / 940;
   perspective: 1100px; touch-action: none; cursor: grab;
@@ -2496,6 +2492,40 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
+/* Light mode: animated Battleworld horizon behind Contact */
+.contact-battleworld {
+  display: none; position: absolute; inset: 0; z-index: -3; overflow: hidden;
+  background: url("assets/images/battleworld/sky.webp") center / cover no-repeat;
+  pointer-events: none; user-select: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 9%, #000 21%, #000 79%, rgba(0,0,0,.35) 91%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 9%, #000 21%, #000 79%, rgba(0,0,0,.35) 91%, transparent 100%);
+}
+[data-theme="light"] .contact-battleworld { display: block; }
+[data-theme="light"] .contact-sky { display: none; }
+.contact-battleworld i,
+.contact-battleworld img { position: absolute; max-width: none; will-change: transform; }
+.contact-battleworld .bw-cloud {
+  top: 8%; left: -40%; width: 60%; height: 34%;
+  background: radial-gradient(closest-side, rgba(255,255,255,.75), transparent);
+  animation: bw-cloud 40s linear infinite;
+}
+.contact-battleworld .bw-planet-a {
+  left: 3%; top: 8%; width: 18%; height: auto; aspect-ratio: 1;
+  animation: bw-pull-a 14s ease-in-out infinite alternate;
+}
+.contact-battleworld .bw-planet-b {
+  left: 83%; top: 16%; width: 13.5%; height: auto; aspect-ratio: 1;
+  animation: bw-pull-b 17s ease-in-out infinite alternate;
+}
+.contact-battleworld .bw-ground {
+  left: 0; bottom: -1px; width: 100%; height: auto; aspect-ratio: 979 / 250;
+  transform-origin: 50% 100%;
+  animation: bw-rise 18s ease-in-out infinite alternate;
+}
+@keyframes bw-rise { to { transform: scale(1.06); } }
+@keyframes bw-pull-a { to { transform: translate(35%, 22%) rotate(12deg) scale(.9); } }
+@keyframes bw-pull-b { to { transform: translate(-40%, 18%) rotate(-12deg) scale(.9); } }
+@keyframes bw-cloud { to { transform: translateX(240%); } }
 [data-theme="light"] .contact-section {
   background:
     linear-gradient(to bottom,
@@ -2514,11 +2544,12 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   --contact-on-accent: #fff9e8;
   --contact-border: rgba(90,66,20,.24);
 }
-[data-theme="light"] .contact-sky {
-  opacity: .16; filter: sepia(1) saturate(2.2) hue-rotate(340deg) brightness(1.05);
-}
 [data-theme="light"] .contact-section::before {
-  background: radial-gradient(ellipse at 50% 45%, rgba(245,240,232,.88) 25%, transparent 72%);
+  background: radial-gradient(ellipse at 50% 42%, rgba(245,240,232,.62) 0%, rgba(245,240,232,.28) 48%, transparent 78%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-battleworld img,
+  .contact-battleworld i { animation: none; }
 }
 .contact-panel {
   position: relative; z-index: 1; overflow: visible;
@@ -2686,6 +2717,9 @@ html.cursor-on .cursor-arrow { opacity: 1; }
 
 @media (max-width: 700px) {
   .contact-section { padding: 4.5rem 1.15rem; }
+  .contact-battleworld .bw-planet-a { left: -3%; top: 5%; width: 25%; }
+  .contact-battleworld .bw-planet-b { left: 82%; top: 11%; width: 20%; }
+  .contact-battleworld .bw-ground { left: -70%; bottom: 4rem; width: 240%; }
   .contact-panel .contact-list { grid-template-columns: 1fr; gap: 14px; margin-top: 1.75rem; }
   .contact-panel .social-btn,
   .contact-panel .social-btn.contact-card { height: 152px; padding: 20px; border-radius: 20px; }
