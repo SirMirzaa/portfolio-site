@@ -96,34 +96,6 @@ body > .scanline-overlay {
   background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(255,255,255,0.3) 4px);
 }
 [data-theme="light"] .scanline-overlay { opacity: 0.02; }
-/* Darkhold rune motif: arcane sigils woven across both themes */
-body > .darkhold-overlay {
-  position: fixed; inset: 0; z-index: 1; pointer-events: none;
-  background: var(--accent);
-  opacity: 0.085;
-  -webkit-mask-image: url('assets/images/darkhold-pattern.svg');
-  mask-image: url('assets/images/darkhold-pattern.svg');
-  -webkit-mask-repeat: repeat;
-  mask-repeat: repeat;
-  -webkit-mask-size: 1120px 1120px;
-  mask-size: 1120px 1120px;
-  -webkit-mask-position: 0 0;
-  mask-position: 0 0;
-  animation: darkhold-drift 180s linear infinite;
-  transition: opacity 0.5s var(--ease);
-}
-[data-theme="light"] .darkhold-overlay {
-  opacity: 0.24;
-  background: #a97b1f;
-  mix-blend-mode: multiply;
-}
-@keyframes darkhold-drift {
-  from { -webkit-mask-position: 0 0; mask-position: 0 0; }
-  to { -webkit-mask-position: 1120px 1120px; mask-position: 1120px 1120px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .darkhold-overlay { animation: none; }
-}
 body > *:not(script):not(style) { position: relative; z-index: 2; }
 ::selection { background: var(--accent); color: var(--bg); }
 a { color: inherit; text-decoration: none; }
@@ -183,7 +155,7 @@ img { display: block; max-width: 100%; }
 .spell-wrap {
   position: absolute; inset: 0; z-index: 0; display: grid; place-items: center;
   pointer-events: none; overflow: hidden;
-  transform: translate3d(var(--spx, 0px), var(--spy, 0px), 0) rotate(var(--srot, 0deg));
+  transform: rotate(var(--srot, 0deg));
   will-change: transform;
 }
 .spell-aura {
@@ -863,6 +835,14 @@ img { display: block; max-width: 100%; }
   display: grid; place-items: center;
 }
 .vc-figure img { width: 100%; height: 100%; object-fit: contain; display: block; background: rgba(3, 8, 5, 0.55); }
+.vc-figure canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; }
+.vc-figure canvas.is-dragging { cursor: grabbing; }
+.vc-figure:not(.is-ready):not(.is-illus)::after {
+  content: "Loading 3D";
+  position: absolute; inset: 0; display: grid; place-items: center;
+  font-family: var(--mono); font-size: 0.56rem; letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--text-3); pointer-events: none;
+}
 .vc-figure.is-illus svg { width: 92px; height: 92px; display: block; }
 .vc-info-main { border-left: 2px solid var(--vc-tone, var(--accent)); padding-left: 0.7rem; }
 .vc-info-tag { display: block; font-family: var(--font-display); font-size: 0.68rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--vc-tone, var(--accent)); margin-bottom: 0.2rem; }
@@ -2491,31 +2471,6 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
   gap: .42rem; margin-top: 1rem;
 }
-.earth-arrow {
-  width: 34px; height: 34px; padding: 0; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
-  border: 1px solid rgba(255,255,255,.22);
-  background: linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.05));
-  -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.38), 0 6px 16px rgba(0,0,0,.28);
-  color: var(--text);
-  transition: transform .2s var(--ease), border-color .2s, background .2s;
-}
-.earth-arrow svg { width: 14px; height: 14px; display: block; pointer-events: none; }
-.earth-arrow:hover {
-  border-color: rgba(120,207,110,.62);
-  background: linear-gradient(180deg, rgba(120,207,110,.34), rgba(120,207,110,.10));
-}
-.earth-arrow:active { transform: scale(.93); }
-.earth-dots { display: flex; align-items: center; gap: 7px; padding: 0 4px; }
-.earth-dot {
-  width: 8px; height: 8px; padding: 0; border-radius: 50%; cursor: pointer;
-  border: 1px solid #78cf6e; background: transparent;
-  transition: transform .25s var(--ease), background .25s, box-shadow .25s;
-}
-.earth-dot:hover { transform: scale(1.25); }
-.earth-dot.is-active { background: #78cf6e; border-color: #78cf6e; box-shadow: 0 0 10px rgba(120,207,110,.9); }
-.earth-sep { width: 1px; height: 18px; margin: 0 .25rem; background: rgba(255,255,255,.18); }
 .earth-pill {
   padding: .48rem .82rem; border-radius: 999px; cursor: pointer;
   font-family: var(--font-display); font-size: .72rem; font-weight: 600; letter-spacing: 0;
@@ -2534,14 +2489,12 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   color: #eaffdf;
   box-shadow: inset 0 1px 0 rgba(255,255,255,.40), 0 0 16px rgba(120,207,110,.22);
 }
-[data-theme="light"] .earth-arrow,
 [data-theme="light"] .earth-pill {
   border-color: rgba(120,90,30,.28);
   background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.36));
   box-shadow: inset 0 1px 0 rgba(255,255,255,.95), 0 6px 16px rgba(90,66,20,.16);
   color: #2b2314;
 }
-[data-theme="light"] .earth-arrow:hover,
 [data-theme="light"] .earth-pill:hover {
   border-color: rgba(154,112,25,.62);
   background: linear-gradient(180deg, rgba(255,248,226,.92), rgba(240,222,178,.68));
@@ -2551,14 +2504,14 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   background: linear-gradient(180deg, rgba(212,175,55,.42), rgba(212,175,55,.20));
   color: #2a1e07;
 }
-.earth-arrow:focus-visible, .earth-dot:focus-visible, .earth-pill:focus-visible {
+.earth-pill:focus-visible {
   outline: 2px solid var(--accent); outline-offset: 3px;
 }
 @media (max-width: 900px) {
   .about-photo:has(.earth-rig) { max-width: 380px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .earth-card, .earth-layer, .earth-photo, .earth-arrow, .earth-pill, .earth-dot { transition: none; }
+  .earth-card, .earth-layer, .earth-photo, .earth-pill { transition: none; }
   .earth-card.is-ghost .earth-holo { animation: none; }
   .earth-holo .spin, .earth-holo .ember { animation: none; }
 }

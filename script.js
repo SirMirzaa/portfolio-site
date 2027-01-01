@@ -92,18 +92,13 @@ function renderProfile(p, projectCount) {
   if (p.photo) {
     const fig = document.getElementById("about-photo");
 
-    // Earth-1218 variant ID card: lanyard, layered 3D card, flip and hologram modes
-    const postcardImages = [
-      { src: "assets/images/ME.jpg", ar: "xMidYMid slice", transform: "translate(-80 -370) scale(1.55)" },
-      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.22 (1).jpeg", ar: "xMidYMin slice", transform: "translate(-102 -179) scale(1.28)" },
-      { src: "assets/images/ABOUT ME/WhatsApp Image 2026-12-19 at 20.22.26 (2).jpeg", ar: "xMidYMax slice", transform: "translate(-221 -541) scale(1.75)" }
-    ];
-    let pcIdx = 0;
+    // Earth-1218 variant ID card: layered 3D card, flip and hologram modes
+    const cardImage = { src: "assets/images/ME.jpg", ar: "xMidYMid slice", transform: "translate(-80 -370) scale(1.55)" };
     let flip = 0, rx = 0, ry = 0, dragTarget = 0, held = false;
 
     const rig = el("div", "earth-rig");
     rig.innerHTML = `
-      <div class="earth-stage" tabindex="0" role="button" aria-label="Earth-1218 variant ID card. Activate to cycle photos.">
+      <div class="earth-stage" aria-label="Earth-1218 variant ID card">
         <div class="earth-card is-ghost">
           <div class="earth-face earth-front">
 <svg class="earth-layer" style="--z:0px" viewBox="0 0 600 940"><defs><linearGradient id="earthCardBg" x1="0" y1="0" x2="1" y2="1"><stop class="earth-g1" offset="0" stop-color="#2f4a27"/><stop class="earth-g2" offset=".35" stop-color="#14432c"/><stop class="earth-g3" offset="1" stop-color="#0d2a1c"/></linearGradient></defs>
@@ -126,25 +121,19 @@ function renderProfile(p, projectCount) {
         </div>
       </div>
       <div class="earth-controls">
-        <button class="earth-arrow earth-prev" type="button" aria-label="Previous photo">${chevronSvg(CHEVRON_LEFT)}</button>
-        <div class="earth-dots"></div>
-        <button class="earth-arrow earth-next" type="button" aria-label="Next photo">${chevronSvg(CHEVRON_RIGHT)}</button>
-        <span class="earth-sep" aria-hidden="true"></span>
         <button class="earth-pill earth-flip" type="button" aria-pressed="false">Flip card</button>
         <button class="earth-pill earth-holo-btn" type="button" aria-pressed="true">Hologram</button>
       </div>
     `;
     const stage = rig.querySelector(".earth-stage");
     const card = rig.querySelector(".earth-card");
-    const front = rig.querySelector(".earth-front");
     const photo = rig.querySelector(".earth-photo");
-    const dotsWrap = rig.querySelector(".earth-dots");
     const flipBtn = rig.querySelector(".earth-flip");
     const holoBtn = rig.querySelector(".earth-holo-btn");
 
-    photo.setAttribute("href", postcardImages[0].src);
-    photo.setAttribute("preserveAspectRatio", postcardImages[0].ar);
-    photo.setAttribute("transform", postcardImages[0].transform);
+    photo.setAttribute("href", cardImage.src);
+    photo.setAttribute("preserveAspectRatio", cardImage.ar);
+    photo.setAttribute("transform", cardImage.transform);
 
     const draw = () => {
       card.style.transform = `rotateX(${rx}deg) rotateY(${ry + flip}deg)`;
@@ -191,34 +180,6 @@ function renderProfile(p, projectCount) {
       };
       requestAnimationFrame(tick);
     }
-
-    const dotEls = postcardImages.map((_, i) => {
-      const d = el("button", "earth-dot" + (i === 0 ? " is-active" : ""));
-      d.type = "button";
-      d.setAttribute("aria-label", `Show subject photo ${i + 1} of ${postcardImages.length}`);
-      d.addEventListener("click", (e) => { e.stopPropagation(); update(i); });
-      dotsWrap.append(d);
-      return d;
-    });
-
-    const update = (i) => {
-      pcIdx = (i + postcardImages.length) % postcardImages.length;
-      photo.classList.add("is-switching");
-      photo.setAttribute("href", postcardImages[pcIdx].src);
-      photo.setAttribute("preserveAspectRatio", postcardImages[pcIdx].ar);
-      photo.setAttribute("transform", postcardImages[pcIdx].transform);
-      setTimeout(() => photo.classList.remove("is-switching"), 30);
-      dotEls.forEach((d, j) => d.classList.toggle("is-active", j === pcIdx));
-    };
-
-    front.addEventListener("click", () => update(pcIdx + 1));
-    stage.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); update(pcIdx + 1); }
-      if (e.key === "ArrowLeft") { e.preventDefault(); update(pcIdx - 1); }
-      if (e.key === "ArrowRight") { e.preventDefault(); update(pcIdx + 1); }
-    });
-    rig.querySelector(".earth-prev").addEventListener("click", () => update(pcIdx - 1));
-    rig.querySelector(".earth-next").addEventListener("click", () => update(pcIdx + 1));
 
     flipBtn.addEventListener("click", () => {
       flip = flip ? 0 : 180;
@@ -480,7 +441,7 @@ function setupCursor() {
 
 /* ---------- Interactive glass touch: light follows cursor, edge glints, body springs back ---------- */
 function setupGlassTouch() {
-  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .timeline-toggle, .mac-dot-pc, .earth-arrow, .earth-dot, .earth-pill, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar, .hero-sound-toggle";
+  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .timeline-toggle, .mac-dot-pc, .earth-pill, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar, .hero-sound-toggle";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const states = new Map();
   let px = 0, py = 0, active = [], pressed = false, raf = 0, last = 0;
@@ -2210,6 +2171,703 @@ function buildBirotorSchematic() {
 }
 
 /* ---------- VIBROCAP plain-language interactive system flow ---------- */
+/* ---------- VIBROCAP 3D component preview (low-poly, low-res, lazy) ---------- */
+function createVibrocapModelFactories(T) {
+  const M = (color, { rough = 0.55, metal = 0.1, ...rest } = {}) =>
+    new T.MeshStandardMaterial({ color, roughness: rough, metalness: metal, ...rest });
+
+  const C = {
+    pcbBlue: M(0x1a5fb0, { rough: 0.48, metal: 0.14 }),
+    pcbGreen: M(0x1d8a4a, { rough: 0.5, metal: 0.1 }),
+    pcbDark: M(0x15191e, { rough: 0.55, metal: 0.12 }),
+    black: M(0x121417, { rough: 0.62, metal: 0.05 }),
+    charcoal: M(0x2a2f35, { rough: 0.55, metal: 0.1 }),
+    dark: M(0x1c2228, { rough: 0.52, metal: 0.12 }),
+    silver: M(0xd4dae0, { rough: 0.26, metal: 0.85 }),
+    alu: M(0xbcc4cc, { rough: 0.34, metal: 0.78 }),
+    white: M(0xf1efe8, { rough: 0.56, metal: 0.04 }),
+    cream: M(0xe9e3d2, { rough: 0.58, metal: 0.04 }),
+    gray: M(0x8d949b, { rough: 0.5, metal: 0.25 }),
+    greenTerm: M(0x2e9b50, { rough: 0.52, metal: 0.08 }),
+    blueTerm: M(0x2563b8, { rough: 0.52, metal: 0.08 }),
+    blueCap: M(0x214ca8, { rough: 0.38, metal: 0.18 }),
+    blueRelay: M(0x1d50ae, { rough: 0.42, metal: 0.14 }),
+    capLabel: M(0x9fc4ee, { rough: 0.42, metal: 0.08 }),
+    yellow: M(0xe7b21f, { rough: 0.48, metal: 0.12 }),
+    gold: M(0xd6a43c, { rough: 0.34, metal: 0.72 }),
+    copper: M(0xb4692a, { rough: 0.38, metal: 0.62 }),
+    red: M(0xd8372c, { rough: 0.45, metal: 0.1 }),
+    wireRed: M(0xc9302a, { rough: 0.55, metal: 0.05 }),
+    wireBlack: M(0x16181b, { rough: 0.6, metal: 0.05 }),
+    panelBlue: M(0x162b52, { rough: 0.28, metal: 0.22 }),
+    cellLine: M(0xc9d6e6, { rough: 0.35, metal: 0.5 }),
+    displayFace: M(0x101412, { rough: 0.28, metal: 0.15 }),
+    segment: M(0xdde5df, { rough: 0.35, metal: 0.1, emissive: 0x1c2a20 }),
+    acrylic: M(0xd8edf1, { rough: 0.12, metal: 0.05, transparent: true, opacity: 0.24, depthWrite: false }),
+    water: M(0x2d5b70, { rough: 0.18, metal: 0.2, transparent: true, opacity: 0.72 }),
+    labelBlue: M(0x2c79c9, { rough: 0.5, metal: 0.08 }),
+    panelDeep: M(0x1e4c94, { rough: 0.46, metal: 0.12 }),
+    beige: M(0xcbb78e, { rough: 0.55, metal: 0.08 }),
+    clear: M(0xe8f2f4, { rough: 0.16, metal: 0.05, transparent: true, opacity: 0.62 }),
+  };
+
+  const addBox = (g, w, h, d, m, x = 0, y = 0, z = 0) => {
+    const mesh = new T.Mesh(new T.BoxGeometry(w, h, d), m);
+    mesh.position.set(x, y, z);
+    g.add(mesh);
+    return mesh;
+  };
+  const addCyl = (g, rt, rb, h, seg, m, x = 0, y = 0, z = 0) => {
+    const mesh = new T.Mesh(new T.CylinderGeometry(rt, rb, h, seg), m);
+    mesh.position.set(x, y, z);
+    g.add(mesh);
+    return mesh;
+  };
+  const addTorus = (g, r, tube, m, x = 0, y = 0, z = 0) => {
+    const mesh = new T.Mesh(new T.TorusGeometry(r, tube, 6, 16), m);
+    mesh.rotation.x = Math.PI / 2;
+    mesh.position.set(x, y, z);
+    g.add(mesh);
+    return mesh;
+  };
+  const addWire = (g, pts, radius, m) => {
+    const curve = new T.CatmullRomCurve3(pts.map((p) => new T.Vector3(p[0], p[1], p[2])));
+    const mesh = new T.Mesh(new T.TubeGeometry(curve, 10, radius, 5, false), m);
+    g.add(mesh);
+    return mesh;
+  };
+  const addDigit = (g, x, y, z, w, h, t, m) => {
+    addBox(g, w, t, t * 1.4, m, x, y, z - h / 2);
+    addBox(g, w, t, t * 1.4, m, x, y, z);
+    addBox(g, w, t, t * 1.4, m, x, y, z + h / 2);
+    addBox(g, t * 1.4, t, h * 0.46, m, x - w / 2, y, z - h * 0.25);
+    addBox(g, t * 1.4, t, h * 0.46, m, x + w / 2, y, z - h * 0.25);
+    addBox(g, t * 1.4, t, h * 0.46, m, x - w / 2, y, z + h * 0.25);
+    addBox(g, t * 1.4, t, h * 0.46, m, x + w / 2, y, z + h * 0.25);
+  };
+  const addDisplay = (g, cx, y, cz, w, d, count) => {
+    addBox(g, w, 0.11, d, C.dark, cx, y + 0.055, cz);
+    addBox(g, w * 0.9, 0.015, d * 0.82, C.displayFace, cx, y + 0.116, cz);
+    const dw = Math.min(w * 0.17, 0.13);
+    const dh = d * 0.56;
+    const span = w * 0.68;
+    const step = count > 1 ? span / (count - 1) : 0;
+    for (let i = 0; i < count; i++) {
+      const x = cx - span / 2 + i * step;
+      addDigit(g, x, y + 0.13, cz, dw, dh, 0.018, C.segment);
+      if (i < count - 1) addBox(g, 0.02, 0.018, 0.02, C.segment, x + step / 2, y + 0.13, cz + dh / 2);
+    }
+  };
+  const addMountHole = (g, x, z, r = 0.075, y = 0.056) => addTorus(g, r, 0.022, C.silver, x, y, z);
+  const addScrew = (g, x, y, z, r = 0.09, m = C.silver) => {
+    addCyl(g, r, r, 0.025, 12, m, x, y, z);
+    addBox(g, r * 1.1, 0.012, 0.02, C.black, x, y + 0.016, z);
+  };
+
+  return {
+    solar() {
+      const g = new T.Group();
+      const r = new T.Group();
+      g.add(r);
+      addBox(r, 2.04, 0.09, 1.34, C.silver);
+      addBox(r, 1.94, 0.026, 1.24, C.panelBlue, 0, 0.06, 0);
+      for (let i = 1; i < 4; i++) addBox(r, 0.014, 0.012, 1.22, C.cellLine, -0.97 + i * (1.94 / 4), 0.078, 0);
+      for (let i = 1; i < 6; i++) addBox(r, 1.92, 0.012, 0.014, C.cellLine, 0, 0.078, -0.62 + i * (1.24 / 6));
+      addBox(r, 0.035, 0.014, 1.22, C.silver, -0.28, 0.081, 0);
+      addBox(r, 0.035, 0.014, 1.22, C.silver, 0.28, 0.081, 0);
+      addBox(r, 0.16, 0.05, 0.28, C.white, 0, -0.065, 0);
+      r.rotation.x = 0.3;
+      r.rotation.y = -0.16;
+      return g;
+    },
+
+    mppt() {
+      const g = new T.Group();
+      addBox(g, 1.95, 0.08, 1.35, C.pcbBlue);
+      addMountHole(g, -0.86, -0.56);
+      addMountHole(g, 0.86, -0.56);
+      addMountHole(g, -0.86, 0.56);
+      addMountHole(g, 0.86, 0.56);
+      addBox(g, 0.34, 0.28, 0.5, C.blueTerm, -0.78, 0.18, 0.32);
+      addBox(g, 0.34, 0.28, 0.5, C.blueTerm, -0.78, 0.18, -0.28);
+      for (const z of [0.2, 0.42, -0.4, -0.16]) addScrew(g, -0.78, 0.33, z, 0.065, C.silver);
+      addBox(g, 0.86, 0.2, 0.56, C.white, 0.02, 0.14, -0.26);
+      addDisplay(g, 0.02, 0.24, -0.26, 0.74, 0.46, 3);
+      addCyl(g, 0.13, 0.13, 0.3, 14, C.clear, -0.5, 0.19, 0.1);
+      addCyl(g, 0.13, 0.13, 0.3, 14, C.clear, -0.25, 0.19, 0.32);
+      addBox(g, 0.22, 0.28, 0.34, C.blueRelay, 0.12, 0.18, 0.34);
+      addBox(g, 0.22, 0.28, 0.34, C.blueRelay, 0.4, 0.18, 0.34);
+      addBox(g, 0.22, 0.28, 0.34, C.blueRelay, 0.68, 0.18, 0.34);
+      addBox(g, 0.22, 0.28, 0.34, C.blueTerm, 0.55, 0.18, 0.02);
+      addTorus(g, 0.17, 0.06, C.copper, 0.48, 0.14, -0.38);
+      addTorus(g, 0.13, 0.05, C.copper, 0.76, 0.13, -0.3);
+      addCyl(g, 0.055, 0.055, 0.14, 10, C.red, 0.82, 0.11, -0.5);
+      addCyl(g, 0.055, 0.055, 0.14, 10, C.red, 0.68, 0.11, -0.52);
+      addBox(g, 0.2, 0.22, 0.26, C.yellow, 0.3, 0.15, -0.52);
+      addBox(g, 0.12, 0.05, 0.1, C.beige, -0.44, 0.09, -0.48);
+      addBox(g, 0.1, 0.1, 0.16, C.black, -0.22, 0.09, 0.42);
+      return g;
+    },
+
+    cap() {
+      const g = new T.Group();
+      addBox(g, 2.15, 0.08, 1.35, C.pcbGreen);
+      addMountHole(g, -0.96, -0.57);
+      addMountHole(g, 0.96, -0.57);
+      addMountHole(g, -0.96, 0.57);
+      addMountHole(g, 0.96, 0.57);
+      for (const x of [-0.68, 0, 0.68]) {
+        for (const z of [-0.28, 0.36]) {
+          addCyl(g, 0.24, 0.24, 0.82, 18, C.blueCap, x, 0.45, z);
+          addCyl(g, 0.243, 0.243, 0.2, 18, C.capLabel, x, 0.56, z);
+          addCyl(g, 0.2, 0.2, 0.035, 18, C.silver, x, 0.88, z);
+          addCyl(g, 0.035, 0.035, 0.04, 8, C.gray, x, 0.91, z);
+        }
+      }
+      const walls = [
+        addBox(g, 2.22, 1.02, 0.025, C.acrylic, 0, 0.5, 0.73),
+        addBox(g, 2.22, 1.02, 0.025, C.acrylic, 0, 0.5, -0.73),
+        addBox(g, 0.025, 1.02, 1.48, C.acrylic, 1.09, 0.5, 0),
+        addBox(g, 0.025, 1.02, 1.48, C.acrylic, -1.09, 0.5, 0),
+      ];
+      walls.forEach((w) => { w.renderOrder = 2; });
+      addBox(g, 1.16, 0.25, 0.028, C.white, 0.18, 0.17, 0.755);
+      addBox(g, 0.78, 0.035, 0.012, C.black, 0.18, 0.22, 0.772);
+      addBox(g, 0.52, 0.03, 0.012, C.blueTerm, 0.18, 0.13, 0.772);
+      addWire(g, [[1.08, 0.24, 0.3], [1.32, 0.18, 0.52], [1.32, 0.1, 0.95], [1.1, 0.07, 1.2]], 0.024, C.wireRed);
+      addWire(g, [[1.04, 0.14, 0.36], [1.2, 0.12, 0.66], [1.18, 0.07, 0.98], [0.96, 0.06, 1.2]], 0.024, C.wireBlack);
+      addBox(g, 0.28, 0.12, 0.16, C.black, 1.05, 0.12, 0.33);
+      return g;
+    },
+
+    lvd() {
+      const g = new T.Group();
+      addBox(g, 1.95, 0.08, 1.35, C.pcbBlue);
+      addMountHole(g, -0.86, -0.57);
+      addMountHole(g, 0.86, -0.57);
+      addMountHole(g, -0.86, 0.57);
+      addMountHole(g, 0.86, 0.57);
+      addBox(g, 0.5, 0.4, 0.46, C.greenTerm, -0.36, 0.25, -0.44);
+      addBox(g, 0.46, 0.4, 0.44, C.greenTerm, 0.72, 0.25, -0.1);
+      addScrew(g, -0.51, 0.46, -0.44, 0.085);
+      addScrew(g, -0.21, 0.46, -0.44, 0.085);
+      addScrew(g, 0.62, 0.46, -0.1, 0.08);
+      addScrew(g, 0.82, 0.46, -0.1, 0.08);
+      addBox(g, 0.62, 0.5, 0.55, C.black, 0.16, 0.32, -0.32);
+      addBox(g, 0.36, 0.04, 0.26, C.charcoal, 0.16, 0.59, -0.32);
+      addCyl(g, 0.16, 0.16, 0.42, 16, C.black, -0.6, 0.24, -0.14);
+      addCyl(g, 0.14, 0.14, 0.035, 16, C.silver, -0.6, 0.47, -0.14);
+      addTorus(g, 0.21, 0.075, C.copper, -0.48, 0.16, 0.14);
+      addTorus(g, 0.21, 0.075, C.copper, -0.48, 0.25, 0.14);
+      addDisplay(g, 0.08, 0.04, 0.26, 0.62, 0.48, 4);
+      addBox(g, 0.16, 0.12, 0.14, C.black, -0.55, 0.1, 0.5);
+      addBox(g, 0.16, 0.12, 0.14, C.black, -0.3, 0.1, 0.54);
+      addCyl(g, 0.04, 0.04, 0.03, 8, C.silver, -0.55, 0.17, 0.5);
+      addCyl(g, 0.04, 0.04, 0.03, 8, C.silver, -0.3, 0.17, 0.54);
+      addCyl(g, 0.045, 0.045, 0.11, 10, C.red, 0.45, 0.1, 0.42);
+      addBox(g, 0.16, 0.1, 0.2, C.black, -0.2, 0.09, -0.12);
+      addBox(g, 0.12, 0.05, 0.1, C.beige, 0.42, 0.09, 0.02);
+      addBox(g, 0.12, 0.05, 0.1, C.beige, 0.34, 0.09, 0.15);
+      return g;
+    },
+
+    inverter() {
+      const g = new T.Group();
+      addBox(g, 1.86, 0.72, 1.25, C.alu, 0, 0.44, 0);
+      for (let i = 0; i < 9; i++) addBox(g, 0.055, 0.13, 1.2, C.alu, -0.72 + i * 0.18, 0.86, 0);
+      addBox(g, 1.86, 0.7, 0.08, C.black, 0, 0.44, 0.65);
+      addBox(g, 0.52, 0.4, 0.08, C.charcoal, -0.34, 0.44, 0.69);
+      addBox(g, 0.42, 0.3, 0.03, C.black, -0.34, 0.44, 0.735);
+      const hole = (x, y, r) => {
+        const m = addCyl(g, r, r, 0.025, 10, C.charcoal, x, y, 0.755);
+        m.rotation.x = Math.PI / 2;
+      };
+      hole(-0.44, 0.47, 0.045);
+      hole(-0.24, 0.47, 0.045);
+      hole(-0.34, 0.35, 0.035);
+      addBox(g, 0.2, 0.1, 0.06, C.silver, 0.24, 0.55, 0.71);
+      addBox(g, 0.14, 0.05, 0.02, C.black, 0.24, 0.55, 0.745);
+      addBox(g, 0.16, 0.22, 0.06, C.black, 0.46, 0.35, 0.71);
+      addBox(g, 0.05, 0.08, 0.015, C.gray, 0.46, 0.35, 0.748);
+      addCyl(g, 0.025, 0.025, 0.03, 8, C.red, 0.68, 0.58, 0.71).rotation.x = Math.PI / 2;
+      addCyl(g, 0.025, 0.025, 0.03, 8, C.greenTerm, 0.6, 0.58, 0.71).rotation.x = Math.PI / 2;
+      addBox(g, 0.98, 0.035, 0.42, C.yellow, 0.15, 0.94, 0.05);
+      addBox(g, 0.7, 0.012, 0.06, M(0x56308a), 0.05, 0.965, 0.12);
+      addBox(g, 0.5, 0.012, 0.05, C.white, 0.22, 0.965, -0.02);
+      addBox(g, 0.28, 0.012, 0.05, C.white, 0.1, 0.965, -0.12);
+      for (const x of [-0.74, 0.74]) {
+        for (const z of [-0.46, 0.46]) addBox(g, 0.18, 0.06, 0.18, C.black, x, 0.05, z);
+      }
+      return g;
+    },
+
+    ats() {
+      const g = new T.Group();
+      addBox(g, 2.0, 0.08, 1.35, C.pcbBlue);
+      addMountHole(g, -0.9, -0.57);
+      addMountHole(g, 0.9, -0.57);
+      addMountHole(g, -0.9, 0.57);
+      addMountHole(g, 0.9, 0.57);
+      addBox(g, 0.26, 0.4, 0.52, C.greenTerm, -0.83, 0.27, -0.27);
+      addBox(g, 0.26, 0.4, 0.52, C.greenTerm, -0.83, 0.27, 0.3);
+      addBox(g, 0.24, 0.36, 0.44, C.greenTerm, 0.84, 0.25, -0.22);
+      addBox(g, 0.24, 0.36, 0.44, C.greenTerm, 0.84, 0.25, 0.34);
+      for (const z of [-0.39, -0.15, 0.18, 0.42]) addScrew(g, -0.83, 0.48, z, 0.07);
+      for (const z of [-0.3, -0.14, 0.26, 0.42]) addScrew(g, 0.84, 0.44, z, 0.065);
+      addBox(g, 0.55, 0.46, 0.52, C.black, -0.06, 0.3, -0.19);
+      addBox(g, 0.46, 0.44, 0.52, C.blueRelay, 0.27, 0.29, 0.11);
+      addCyl(g, 0.14, 0.14, 0.34, 14, C.charcoal, 0.55, 0.24, -0.4);
+      addCyl(g, 0.14, 0.14, 0.34, 14, C.charcoal, 0.56, 0.24, 0.32);
+      addCyl(g, 0.12, 0.12, 0.03, 14, C.silver, 0.55, 0.42, -0.4);
+      addCyl(g, 0.12, 0.12, 0.03, 14, C.silver, 0.56, 0.42, 0.32);
+      addBox(g, 0.18, 0.12, 0.24, C.black, -0.38, 0.1, -0.36);
+      addBox(g, 0.16, 0.08, 0.2, C.charcoal, 0.0, 0.08, -0.48);
+      addBox(g, 0.12, 0.06, 0.1, C.beige, -0.44, 0.09, 0.16);
+      addBox(g, 0.12, 0.06, 0.1, C.beige, -0.28, 0.09, 0.32);
+      addBox(g, 0.18, 0.14, 0.18, C.labelBlue, 0.0, 0.1, 0.46);
+      addCyl(g, 0.03, 0.03, 0.06, 8, C.red, -0.34, 0.1, -0.16);
+      addCyl(g, 0.03, 0.03, 0.06, 8, C.red, 0.05, 0.1, -0.28);
+      return g;
+    },
+
+    cleaner() {
+      const g = new T.Group();
+      addBox(g, 1.9, 1.0, 1.35, C.silver, 0, 0.58, 0);
+      addBox(g, 2.02, 0.1, 0.09, C.silver, 0, 1.09, 0.685);
+      addBox(g, 2.02, 0.1, 0.09, C.silver, 0, 1.09, -0.685);
+      addBox(g, 0.09, 0.1, 1.28, C.silver, 0.965, 1.09, 0);
+      addBox(g, 0.09, 0.1, 1.28, C.silver, -0.965, 1.09, 0);
+      addBox(g, 1.84, 0.012, 1.28, C.gray, 0, 1.083, 0);
+      addBox(g, 1.74, 0.022, 1.18, C.water, 0, 1.092, 0);
+      addBox(g, 1.5, 0.022, 0.022, C.silver, 0, 1.12, -0.5);
+      addBox(g, 1.5, 0.022, 0.022, C.silver, 0, 1.12, 0.5);
+      addBox(g, 0.022, 0.022, 0.86, C.silver, -0.72, 1.12, 0);
+      addBox(g, 0.022, 0.022, 0.86, C.silver, 0.72, 1.12, 0);
+      for (let i = 1; i < 5; i++) addBox(g, 0.014, 0.018, 1.0, C.silver, -0.72 + i * 0.36, 1.12, 0);
+      for (let i = 1; i < 4; i++) addBox(g, 1.44, 0.018, 0.014, C.silver, 0, 1.12, -0.5 + i * 0.33);
+      addBox(g, 1.68, 0.44, 0.028, C.panelDeep, 0, 0.32, 0.69);
+      addBox(g, 1.68, 0.26, 0.02, C.white, 0, 0.73, 0.686);
+      addBox(g, 0.5, 0.045, 0.015, C.red, -0.44, 0.77, 0.699);
+      addBox(g, 0.42, 0.035, 0.015, C.gray, -0.08, 0.77, 0.699);
+      addBox(g, 0.82, 0.02, 0.018, C.labelBlue, 0, 0.6, 0.699);
+      addBox(g, 0.2, 0.1, 0.025, C.displayFace, 0.22, 0.44, 0.708);
+      for (const dx of [-0.05, 0, 0.05]) addBox(g, 0.03, 0.055, 0.012, C.segment, 0.22 + dx, 0.44, 0.723);
+      addBox(g, 0.14, 0.14, 0.03, C.black, -0.46, 0.36, 0.708);
+      addBox(g, 0.06, 0.09, 0.02, C.gray, -0.46, 0.36, 0.728);
+      for (const bx of [0.02, 0.2, 0.38]) addBox(g, 0.09, 0.09, 0.022, C.gray, bx, 0.27, 0.708);
+      addBox(g, 0.02, 0.3, 0.34, C.yellow, 0.958, 0.72, 0.1);
+      addBox(g, 0.012, 0.2, 0.26, C.black, 0.972, 0.74, 0.1);
+      for (const x of [-0.75, 0.75]) {
+        for (const z of [-0.48, 0.48]) addCyl(g, 0.07, 0.07, 0.08, 10, C.black, x, 0.04, z);
+      }
+      return g;
+    },
+
+    grid() {
+      const g = new T.Group();
+      addBox(g, 1.12, 1.34, 0.16, C.cream, 0, 0.67, 0);
+      addBox(g, 1.0, 1.22, 0.025, C.white, 0, 0.67, 0.085);
+      const ring = addCyl(g, 0.26, 0.26, 0.04, 20, C.gray, 0, 0.85, 0.1);
+      ring.rotation.x = Math.PI / 2;
+      const recess = addCyl(g, 0.215, 0.215, 0.045, 20, C.charcoal, 0, 0.85, 0.108);
+      recess.rotation.x = Math.PI / 2;
+      for (const x of [-0.09, 0.09]) {
+        const h = addCyl(g, 0.052, 0.052, 0.04, 10, C.black, x, 0.85, 0.132);
+        h.rotation.x = Math.PI / 2;
+      }
+      addBox(g, 0.28, 0.1, 0.03, C.silver, 0, 1.02, 0.128);
+      addBox(g, 0.32, 0.24, 0.035, C.white, 0, 0.35, 0.1);
+      addBox(g, 0.22, 0.12, 0.02, M(0xf9f8f2), 0, 0.35, 0.123);
+      addBox(g, 0.03, 0.08, 0.015, C.gray, 0, 0.35, 0.137);
+      addCyl(g, 0.04, 0.04, 0.03, 10, C.silver, 0, 1.25, 0.095).rotation.x = Math.PI / 2;
+      addCyl(g, 0.04, 0.04, 0.03, 10, C.silver, 0, 0.09, 0.095).rotation.x = Math.PI / 2;
+      return g;
+    },
+
+    terminal() {
+      const g = new T.Group();
+      addBox(g, 2.0, 0.3, 0.6, C.black, 0, 0.18, 0);
+      for (let i = 0; i < 4; i++) {
+        const x = -0.69 + i * 0.46;
+        addBox(g, 0.36, 0.06, 0.44, C.charcoal, x, 0.36, 0);
+        addBox(g, 0.18, 0.04, 0.3, C.silver, x, 0.4, 0);
+        addCyl(g, 0.115, 0.115, 0.07, 12, C.gold, x, 0.45, 0);
+        addBox(g, 0.13, 0.014, 0.022, C.black, x, 0.49, 0);
+      }
+      for (let i = 0; i < 5; i++) addBox(g, 0.04, 0.42, 0.6, C.black, -0.92 + i * 0.46, 0.25, 0);
+      addBox(g, 0.14, 0.24, 0.64, C.black, -1.02, 0.16, 0);
+      addBox(g, 0.14, 0.24, 0.64, C.black, 1.02, 0.16, 0);
+      addBox(g, 0.1, 0.1, 0.14, C.red, -1.0, 0.32, 0.1);
+      addBox(g, 0.1, 0.1, 0.14, C.black, -1.0, 0.32, -0.1);
+      return g;
+    },
+
+    ina219() {
+      const g = new T.Group();
+      addBox(g, 1.6, 0.08, 1.2, C.pcbBlue);
+      addMountHole(g, -0.68, -0.48);
+      addMountHole(g, 0.68, -0.48);
+      addMountHole(g, -0.68, 0.48);
+      addMountHole(g, 0.68, 0.48);
+      addBox(g, 0.46, 0.4, 0.38, C.greenTerm, 0.36, 0.25, -0.38);
+      addScrew(g, 0.25, 0.46, -0.38, 0.085);
+      addScrew(g, 0.47, 0.46, -0.38, 0.085);
+      addBox(g, 0.34, 0.09, 0.3, C.black, -0.04, 0.1, 0.12);
+      for (let i = 0; i < 4; i++) {
+        addBox(g, 0.06, 0.025, 0.025, C.silver, -0.24, 0.09, 0.01 + i * 0.07);
+        addBox(g, 0.06, 0.025, 0.025, C.silver, 0.16, 0.09, 0.01 + i * 0.07);
+      }
+      addBox(g, 0.4, 0.1, 0.17, C.gray, 0.2, 0.1, -0.08);
+      addBox(g, 0.26, 0.012, 0.1, C.charcoal, 0.2, 0.156, -0.08);
+      addBox(g, 0.62, 0.07, 0.1, C.black, -0.34, 0.02, 0.5);
+      for (let i = 0; i < 6; i++) addBox(g, 0.045, 0.24, 0.045, C.silver, -0.58 + i * 0.096, -0.06, 0.5);
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 3; c++) addBox(g, 0.08, 0.014, 0.07, C.gold, 0.3 + c * 0.11, 0.054, 0.18 + r * 0.11);
+      }
+      addBox(g, 0.12, 0.05, 0.08, C.beige, -0.46, 0.08, 0.2);
+      addBox(g, 0.1, 0.05, 0.08, C.black, -0.48, 0.08, 0.02);
+      return g;
+    },
+
+    esp32() {
+      const g = new T.Group();
+      addBox(g, 1.9, 0.08, 1.0, C.pcbDark);
+      addBox(g, 0.85, 0.2, 0.6, C.silver, -0.18, 0.14, 0);
+      addBox(g, 0.66, 0.015, 0.025, C.gray, -0.18, 0.248, -0.16);
+      addBox(g, 0.52, 0.015, 0.025, C.gray, -0.24, 0.248, -0.06);
+      addBox(g, 0.58, 0.015, 0.025, C.gray, -0.2, 0.248, 0.05);
+      for (let i = 0; i < 3; i++) addBox(g, 0.035, 0.02, 0.48, C.gold, -0.82 + i * 0.09, 0.055, -0.08);
+      addBox(g, 0.22, 0.02, 0.035, C.gold, -0.73, 0.055, -0.31);
+      addBox(g, 0.22, 0.02, 0.035, C.gold, -0.73, 0.055, 0.15);
+      addBox(g, 0.27, 0.2, 0.34, C.silver, 0.82, 0.13, 0);
+      addBox(g, 0.03, 0.1, 0.23, C.black, 0.96, 0.13, 0);
+      addBox(g, 0.16, 0.1, 0.12, C.black, 0.48, 0.09, 0.33);
+      addBox(g, 0.16, 0.1, 0.12, C.black, 0.48, 0.09, -0.33);
+      addCyl(g, 0.048, 0.048, 0.045, 10, C.silver, 0.48, 0.16, 0.33);
+      addCyl(g, 0.048, 0.048, 0.045, 10, C.silver, 0.48, 0.16, -0.33);
+      addBox(g, 0.16, 0.1, 0.24, C.black, 0.3, 0.09, -0.2);
+      addCyl(g, 0.045, 0.045, 0.14, 10, C.silver, 0.52, 0.12, 0.12);
+      addCyl(g, 0.045, 0.045, 0.14, 10, C.silver, 0.64, 0.12, 0.12);
+      addBox(g, 1.65, 0.07, 0.12, C.black, 0, 0.03, 0.46);
+      addBox(g, 1.65, 0.07, 0.12, C.black, 0, 0.03, -0.46);
+      for (let i = 0; i < 12; i++) {
+        const x = -0.77 + i * 0.14;
+        addBox(g, 0.05, 0.24, 0.05, C.silver, x, -0.07, 0.46);
+        addBox(g, 0.05, 0.24, 0.05, C.silver, x, -0.07, -0.46);
+      }
+      addMountHole(g, -0.87, -0.37, 0.06);
+      addMountHole(g, 0.87, -0.37, 0.06);
+      addMountHole(g, 0.87, 0.37, 0.06);
+      return g;
+    },
+
+    dashboard() {
+      const g = new T.Group();
+      addBox(g, 0.96, 0.09, 1.82, C.pcbDark, 0, 0.06, 0);
+      addBox(g, 0.9, 0.012, 1.72, M(0x050807), 0, 0.114, 0);
+      const cv = document.createElement("canvas");
+      cv.width = 128;
+      cv.height = 240;
+      const c = cv.getContext("2d");
+      c.fillStyle = "#07110c";
+      c.fillRect(0, 0, 128, 240);
+      c.fillStyle = "#183324";
+      c.fillRect(0, 0, 128, 22);
+      c.fillStyle = "#6fe07a";
+      c.fillRect(10, 8, 42, 4);
+      c.fillStyle = "#496257";
+      c.fillRect(84, 8, 34, 4);
+      c.fillStyle = "#10231a";
+      c.fillRect(10, 32, 108, 86);
+      c.strokeStyle = "#1d3b2c";
+      c.lineWidth = 9;
+      c.beginPath();
+      c.arc(64, 75, 30, Math.PI * 0.75, Math.PI * 2.25);
+      c.stroke();
+      c.strokeStyle = "#6fe07a";
+      c.beginPath();
+      c.arc(64, 75, 30, Math.PI * 0.75, Math.PI * 1.85);
+      c.stroke();
+      c.fillStyle = "#c9ffd4";
+      c.font = "bold 16px monospace";
+      c.textAlign = "center";
+      c.fillText("75%", 64, 80);
+      c.fillStyle = "#7e9789";
+      c.fillRect(38, 100, 52, 4);
+      for (let i = 0; i < 3; i++) {
+        const x = 10 + i * 38;
+        c.fillStyle = "#10231a";
+        c.fillRect(x, 128, 32, 40);
+        c.fillStyle = i === 0 ? "#ffcf4a" : i === 1 ? "#6fa8ff" : "#6fe07a";
+        c.fillRect(x + 5, 136, 18, 5);
+        c.fillStyle = "#cfe3d6";
+        c.fillRect(x + 5, 150, 22, 7);
+      }
+      for (let i = 0; i < 4; i++) {
+        c.fillStyle = i % 2 ? "#0e1d16" : "#10231a";
+        c.fillRect(10, 178 + i * 14, 108, 10);
+        c.fillStyle = "#5f7e6c";
+        c.fillRect(15, 181 + i * 14, 34, 4);
+        c.fillStyle = "#9fd8ae";
+        c.fillRect(92, 181 + i * 14, 20, 4);
+      }
+      const tex = new T.CanvasTexture(cv);
+      tex.colorSpace = T.SRGBColorSpace;
+      tex.generateMipmaps = false;
+      tex.minFilter = T.LinearFilter;
+      tex.magFilter = T.LinearFilter;
+      const screen = new T.Mesh(
+        new T.PlaneGeometry(0.8, 1.56),
+        new T.MeshBasicMaterial({ map: tex })
+      );
+      screen.rotation.x = -Math.PI / 2;
+      screen.position.set(0, 0.124, 0);
+      g.add(screen);
+      addBox(g, 0.028, 0.045, 0.24, C.charcoal, 0.494, 0.08, -0.38);
+      addBox(g, 0.028, 0.045, 0.16, C.charcoal, 0.494, 0.08, -0.08);
+      return g;
+    },
+
+    adapter() {
+      const g = new T.Group();
+      addBox(g, 0.9, 0.5, 0.72, C.white, 0, 0.38, 0);
+      addBox(g, 0.86, 0.03, 0.68, M(0xe4e1d8), 0, 0.635, 0);
+      for (const x of [-0.22, 0.22]) addBox(g, 0.09, 0.18, 0.28, C.silver, x, 0.38, -0.48);
+      addBox(g, 0.44, 0.18, 0.035, C.gray, 0, 0.38, 0.365);
+      addBox(g, 0.38, 0.12, 0.025, C.black, 0, 0.38, 0.386);
+      addBox(g, 0.32, 0.035, 0.02, C.blueRelay, 0, 0.39, 0.4);
+      addBox(g, 0.42, 0.015, 0.28, C.gray, 0, 0.655, 0);
+      addBox(g, 0.28, 0.018, 0.035, C.charcoal, 0, 0.665, -0.06);
+      addBox(g, 0.2, 0.018, 0.035, C.charcoal, 0, 0.665, 0.03);
+      addCyl(g, 0.025, 0.025, 0.02, 8, C.red, 0.34, 0.38, 0.386).rotation.x = Math.PI / 2;
+      return g;
+    },
+  };
+}
+
+function createVibrocapViewer(root) {
+  const canvas = document.createElement("canvas");
+  canvas.className = "vc-3d-canvas";
+  canvas.setAttribute("aria-label", "3D component preview");
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  let THREE = null, renderer = null, scene = null, camera = null, holder = null;
+  let factories = null;
+  const models = {};
+  let ready = false, failed = false, loading = false, disposed = false;
+  let currentFig = null, currentKey = null, fallbackHtml = "";
+  let visible = false, raf = 0, lastFrame = 0, lastRender = 0;
+  let rotY = 0.55, targetRotY = 0.55, rotX = 0.08, targetRotX = 0.08;
+  let dragging = false, dragId = null, lastX = 0, lastY = 0, holdUntil = 0;
+
+  const showFallback = () => {
+    if (!currentFig) return;
+    currentFig.classList.add("is-illus");
+    currentFig.classList.remove("is-ready");
+    currentFig.innerHTML = fallbackHtml;
+  };
+
+  const resize = () => {
+    if (!ready || !currentFig) return;
+    const w = currentFig.clientWidth, h = currentFig.clientHeight;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  };
+
+  const renderOnce = () => {
+    if (!ready || !holder || disposed) return;
+    holder.rotation.set(rotX, rotY, 0);
+    renderer.render(scene, camera);
+  };
+
+  function tick(now) {
+    raf = 0;
+    if (disposed || !ready || !visible || document.hidden) return;
+    if (now - lastRender < 33) {
+      raf = requestAnimationFrame(tick);
+      return;
+    }
+    const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 1 / 60;
+    lastFrame = now;
+    lastRender = now;
+    if (!dragging && now > holdUntil) targetRotY += dt * 0.42;
+    const k = Math.min(1, dt * 7);
+    rotY += (targetRotY - rotY) * k;
+    rotX += (targetRotX - rotX) * k;
+    renderOnce();
+    raf = requestAnimationFrame(tick);
+  }
+
+  const start = () => {
+    if (disposed || !ready || !visible || document.hidden) return;
+    if (calm) { renderOnce(); return; }
+    if (!raf) {
+      lastFrame = 0;
+      raf = requestAnimationFrame(tick);
+    }
+  };
+
+  const show = (key) => {
+    if (!ready) return;
+    const factory = factories[key];
+    if (!factory) { failed = true; showFallback(); return; }
+    let model = models[key];
+    if (!model) {
+      model = factory();
+      const box = new THREE.Box3().setFromObject(model);
+      const center = box.getCenter(new THREE.Vector3());
+      const size = box.getSize(new THREE.Vector3());
+      model.position.set(-center.x, -center.y, -center.z);
+      model.userData.vcScale = 2.45 / Math.max(size.x, size.y, size.z);
+      models[key] = model;
+    }
+    holder.clear();
+    holder.add(model);
+    holder.scale.setScalar(model.userData.vcScale);
+    targetRotY = 0.55;
+    targetRotX = 0.08;
+    rotY = 0.55;
+    rotX = 0.08;
+    if (currentFig) currentFig.classList.add("is-ready");
+    resize();
+    start();
+  };
+
+  const init = () => {
+    if (THREE || loading || failed || disposed) return;
+    loading = true;
+    loadThreeCore()
+      .then((T) => {
+        loading = false;
+        if (disposed) return;
+        THREE = T;
+        renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: false,
+          alpha: true,
+          powerPreference: "low-power",
+        });
+        renderer.setPixelRatio(1);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        scene = new THREE.Scene();
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x181d22, 2.0));
+        const key = new THREE.DirectionalLight(0xffffff, 2.1);
+        key.position.set(2.5, 4, 3.5);
+        scene.add(key);
+        const rim = new THREE.DirectionalLight(0x78cf6e, 1.0);
+        rim.position.set(-3, 1.5, -2);
+        scene.add(rim);
+        camera = new THREE.PerspectiveCamera(30, 1.45, 0.1, 50);
+        camera.position.set(0, 2.55, 4.4);
+        camera.lookAt(0, 0, 0);
+        holder = new THREE.Group();
+        scene.add(holder);
+        factories = createVibrocapModelFactories(THREE);
+        ready = true;
+        if (currentKey) show(currentKey);
+      })
+      .catch((err) => {
+        loading = false;
+        failed = true;
+        console.warn("VIBROCAP 3D preview unavailable:", err);
+        showFallback();
+      });
+  };
+
+  canvas.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    dragging = true;
+    dragId = e.pointerId;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    canvas.classList.add("is-dragging");
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!dragging || e.pointerId !== dragId) return;
+    targetRotY += (e.clientX - lastX) * 0.012;
+    targetRotX = Math.max(-0.55, Math.min(0.65, targetRotX + (e.clientY - lastY) * 0.008));
+    lastX = e.clientX;
+    lastY = e.clientY;
+    holdUntil = performance.now() + 2200;
+    if (calm) {
+      rotY = targetRotY;
+      rotX = targetRotX;
+      renderOnce();
+    } else start();
+  });
+  const endDrag = (e) => {
+    if (e && e.pointerId !== dragId) return;
+    dragging = false;
+    dragId = null;
+    canvas.classList.remove("is-dragging");
+  };
+  canvas.addEventListener("pointerup", endDrag);
+  canvas.addEventListener("pointercancel", endDrag);
+  canvas.addEventListener("lostpointercapture", endDrag);
+
+  let ro = null;
+  if (window.ResizeObserver) {
+    ro = new ResizeObserver(() => {
+      resize();
+      if (calm) renderOnce(); else start();
+    });
+    ro.observe(root);
+  }
+  const io = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) {
+      init();
+      start();
+    }
+  });
+  io.observe(root);
+
+  return {
+    attach(fig, key, label, fallback) {
+      currentFig = fig;
+      currentKey = key;
+      fallbackHtml = fallback;
+      fig.classList.remove("is-illus", "is-ready");
+      if (failed) { showFallback(); return; }
+      fig.append(canvas);
+      canvas.setAttribute("aria-label", `${label} 3D preview`);
+      canvas.title = "Drag to rotate";
+      if (THREE) show(key);
+      else if (visible) init();
+    },
+    refresh() {
+      if (!ready) return;
+      if (currentFig && canvas.parentNode !== currentFig) currentFig.append(canvas);
+      resize();
+      if (calm) renderOnce(); else start();
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      cancelAnimationFrame(raf);
+      io.disconnect();
+      if (ro) ro.disconnect();
+      Object.values(models).forEach((model) => {
+        model.traverse((o) => {
+          if (o.geometry) o.geometry.dispose();
+          if (o.material) {
+            if (o.material.map) o.material.map.dispose();
+            o.material.dispose();
+          }
+        });
+      });
+      if (renderer) {
+        renderer.dispose();
+        if (renderer.forceContextLoss) renderer.forceContextLoss();
+      }
+    },
+  };
+}
+
 function buildVibrocapSchematic() {
   const ill = (body) => body;
   const ILLUS = {
@@ -2429,27 +3087,19 @@ function buildVibrocapSchematic() {
   const modeButtons = {};
   let currentMode = "solar";
   let selectedKey = "solar";
+  const viewer = createVibrocapViewer(root);
 
   const renderInfo = (key) => {
     const n = NODES[key];
     info.style.setProperty("--vc-tone", n.tone);
     const fig = el("div", "vc-figure");
-    if (n.img) {
-      const im = document.createElement("img");
-      im.src = n.img;
-      im.alt = n.name;
-      im.loading = "lazy";
-      im.decoding = "async";
-      fig.append(im);
-    } else {
-      fig.classList.add("is-illus");
-      fig.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${ILLUS[key]}</svg>`;
-    }
+    const fallback = `<svg viewBox="0 0 64 64" aria-hidden="true">${ILLUS[key]}</svg>`;
     const main = el("div", "vc-info-main");
     main.append(el("span", "vc-info-tag", n.tag), el("strong", null, n.name), el("p", null, n.detail));
     const facts = el("div", "vc-facts");
     n.facts.forEach((f) => facts.append(el("span", "vc-fact", f)));
     info.replaceChildren(fig, main, facts);
+    viewer.attach(fig, key, n.name, fallback);
   };
 
   const paintNodes = () => {
@@ -2495,6 +3145,7 @@ function buildVibrocapSchematic() {
   });
 
   setMode("solar");
+  root._cleanup = () => viewer.dispose();
   return root;
 }
 
@@ -2584,7 +3235,9 @@ function mediaVisual(p) {
     let slideCleanup = null;
 
     if (m.type === "schematic") {
-      slide.append(m.schematic === "vibrocap" ? buildVibrocapSchematic() : buildBirotorSchematic());
+      const schematic = m.schematic === "vibrocap" ? buildVibrocapSchematic() : buildBirotorSchematic();
+      slide.append(schematic);
+      if (schematic._cleanup) slideCleanup = schematic._cleanup;
     } else if (m.type === "pcb3d") {
       slideCleanup = mountPCBViewer(slide, m.boards);
     } else if (m.type === "stl" && m.parts) {
@@ -3326,8 +3979,7 @@ function setupHeroSpell() {
   const wrap = hero && hero.querySelector(".spell-wrap");
   if (!hero || !wrap) return;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-  let tx = 0, ty = 0, x = 0, y = 0, rot = 0;
+  let rot = 0;
   let raf = 0, last = 0, visible = true;
 
   function tick(now) {
@@ -3335,13 +3987,8 @@ function setupHeroSpell() {
     if (!visible || document.hidden) return;
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
-    const k = Math.min(1, dt * 4);
-    x += (tx - x) * k;
-    y += (ty - y) * k;
     rot += dt * 1.4; // one full turn every ~4.3 minutes
     if (rot >= 360) rot -= 360;
-    wrap.style.setProperty("--spx", (x * 9).toFixed(2) + "px");
-    wrap.style.setProperty("--spy", (y * 7).toFixed(2) + "px");
     wrap.style.setProperty("--srot", rot.toFixed(2) + "deg");
     raf = requestAnimationFrame(tick);
   }
@@ -3351,15 +3998,6 @@ function setupHeroSpell() {
       raf = requestAnimationFrame(tick);
     }
   };
-  if (fine) {
-    hero.addEventListener("pointermove", (e) => {
-      if (e.pointerType !== "mouse") return;
-      const r = hero.getBoundingClientRect();
-      tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2)));
-      ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2)));
-    }, { passive: true });
-    hero.addEventListener("pointerleave", () => { tx = 0; ty = 0; }, { passive: true });
-  }
   new IntersectionObserver(([e]) => {
     visible = e.isIntersecting;
     if (visible) start();
