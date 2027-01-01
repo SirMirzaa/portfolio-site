@@ -3220,18 +3220,18 @@ function buildVibrocapSchematic() {
 
   // Floor plan of the 3D scene: [x, z, label]
   const PLAN = {
-    solar: [-3.6, -3.8, "Solar panel"], mppt: [0, -3.8, "MPPT"], cap: [3.6, -3.8, "Supercaps"],
+    solar: [-3.6, -5, "Solar panel"], mppt: [0, -5, "MPPT"], cap: [3.6, -5, "Supercaps"],
     ats: [-3.6, 0, "Auto switch"], inverter: [0, 0, "Inverter"], lvd: [3.6, 0, "LVD guard"],
-    cleaner: [-3.6, 3.8, "Cleaner"], grid: [0, 3.8, "PLN wall"], dashboard: [3.6, 3.8, "Phone view"]
+    cleaner: [-3.6, 5, "Cleaner"], grid: [0, 5, "PLN wall"], dashboard: [3.6, 5, "Phone view"]
   };
   const CABLES = [
-    { id: "charge", tone: 0xffcf4a, path: [[-2.25, -3.8], [-1.35, -3.8]] },
-    { id: "charge", tone: 0xffcf4a, path: [[1.35, -3.8], [2.25, -3.8]] },
-    { id: "solar", tone: 0x6fa8ff, path: [[4.95, -3.8], [5.3, -3.8], [5.3, 0], [4.95, 0]] },
+    { id: "charge", tone: 0xffcf4a, path: [[-2.25, -5], [-1.35, -5]] },
+    { id: "charge", tone: 0xffcf4a, path: [[1.35, -5], [2.25, -5]] },
+    { id: "solar", tone: 0x6fa8ff, path: [[4.95, -5], [5.3, -5], [5.3, 0], [4.95, 0]] },
     { id: "solar", tone: 0x6fa8ff, path: [[2.25, 0], [1.35, 0]] },
     { id: "solar", tone: 0x6fa8ff, path: [[-1.35, -0.4], [-2.25, -0.4]] },
-    { id: "grid", tone: 0xffb45e, path: [[-1.35, 3.8], [-1.8, 3.8], [-1.8, 0.6], [-2.25, 0.6]] },
-    { id: "load", tone: 0x7fd4ff, path: [[-4.95, 0], [-5.3, 0], [-5.3, 3.8], [-4.95, 3.8]] }
+    { id: "grid", tone: 0xffb45e, path: [[-1.35, 5], [-1.8, 5], [-1.8, 0.6], [-2.25, 0.6]] },
+    { id: "load", tone: 0x7fd4ff, path: [[-4.95, 0], [-5.3, 0], [-5.3, 5], [-4.95, 5]] }
   ];
 
   const root = el("div", "vibro-sch vibro-sim");
@@ -3257,7 +3257,10 @@ function buildVibrocapSchematic() {
   const fill = el("i");
   tank.append(fill);
   labelNodes.cap.append(tank);
-  flow.append(labels);
+  const sky = el("div", "vibro-sky");
+  sky.setAttribute("aria-hidden", "true");
+  sky.append(el("i"), el("i"));
+  flow.append(sky, labels);
 
   const controls = el("div", "sim-controls");
   const sunLabel = el("label", "sim-slider");
@@ -3380,7 +3383,6 @@ function buildVibrocapSchematic() {
     const stone = new T.MeshStandardMaterial({ roughness: 0.62, metalness: 0.25, flatShading: true });
     const obsidian = new T.MeshStandardMaterial({ roughness: 0.38, metalness: 0.45, flatShading: true });
     const trim = new T.MeshStandardMaterial({ roughness: 0.3, metalness: 0.85 });
-    const windowMat = new T.MeshBasicMaterial();
     const glows = [];
     const glowMat = (params, Type = T.MeshBasicMaterial) => {
       const m = new Type({ transparent: true, depthWrite: false, ...params });
@@ -3418,10 +3420,10 @@ function buildVibrocapSchematic() {
       geometry.rotateX(-Math.PI / 2);
       return { canvas, map, geometry, y };
     };
-    const slab = disc(9.6, FLOOR);
+    const slab = disc(11, FLOOR);
     const floor = add(scene, slab.geometry, new T.MeshStandardMaterial({ map: slab.map, transparent: true, roughness: 0.7, metalness: 0.2 }), 0, FLOOR, 0);
     floor.renderOrder = -2;
-    const runeDiscs = [[7.6, 0.96, 46], [5.1, 0.95, 30]].map(([radius, edge, count], i) => {
+    const runeDiscs = [[8.6, 0.96, 46], [5.6, 0.95, 30]].map(([radius, edge, count], i) => {
       const d = disc(radius, 0);
       const mesh = add(scene, d.geometry, glowMat({ map: d.map, opacity: 0.6 }), 0, FLOOR + 0.02 + i * 0.01, 0);
       mesh.renderOrder = -1;
@@ -3512,21 +3514,15 @@ function buildVibrocapSchematic() {
       });
     };
 
-    // Backdrop: a keep between shards of obsidian
-    const keep = new T.Group();
-    keep.position.set(0.4, FLOOR, -7.9);
-    scene.add(keep);
-    [[0, 1.5, 1.1, 2.4], [-1.35, 0.8, 0.62, 2.9], [1.35, 0.8, 0.62, 2.9], [0, 0.75, 0.5, 4.1], [-2.3, 0.6, 0.5, 1.7], [2.3, 0.6, 0.5, 1.7]].forEach(([x, w, d, h], i) => {
-      add(keep, new T.CylinderGeometry(w * 0.62, w * 0.74, h, 6), obsidian, x, h / 2, i ? 0.1 : -0.1);
-      if (i) add(keep, new T.ConeGeometry(w * 0.82, w * 1.5, 6), stone, x, h + w * 0.75, 0.1);
-      if (i < 4) for (const y of [0.45, 0.68]) add(keep, new T.BoxGeometry(0.1, 0.26, 0.05), windowMat, x, h * y, (i ? 0.1 : -0.1) + w * 0.62);
+    // Backdrop: wreckage adrift in front of the two colliding worlds painted by .vibro-sky
+    const debris = Array.from({ length: small ? 10 : 18 }, (_, i) => {
+      const side = i % 2 ? 1 : -1;
+      const rock = add(scene, new T.DodecahedronGeometry(0.1 + rng() * 0.26, 0), obsidian, side * (1 + rng() * 6), 0.8 + rng() * 2.6, -7.4 - rng() * 2.6);
+      rock.scale.set(1, 0.6 + rng() * 0.5, 0.7 + rng() * 0.6);
+      rock.userData.drift = { y: rock.position.y, phase: rng() * 6.3, spin: (rng() - 0.5) * 0.5 };
+      return rock;
     });
-    for (let i = 0; i < (small ? 12 : 20); i++) {
-      const side = i % 2 ? 1 : -1, x = side * (3.6 + rng() * 5), h = 1.2 + rng() * 3;
-      const shard = add(scene, new T.ConeGeometry(0.3 + rng() * 0.45, h, 5), obsidian, x, FLOOR + h / 2 - 0.15, -6.7 - rng() * 2.2);
-      shard.rotation.set((rng() - 0.5) * 0.2, rng() * 3, -side * rng() * 0.28);
-    }
-    const riftHalo = halo(scene, 0x3cff86, 11, 0.4, 2, -9);
+    const riftHalo = halo(scene, 0x3cff86, 9, 0.4, 1.6, -10);
     const rimLight = new T.PointLight(0x54ff90, 60, 22, 1.7);
     rimLight.position.set(0, 4.5, -6.5);
     scene.add(rimLight);
@@ -3611,7 +3607,7 @@ function buildVibrocapSchematic() {
       out.y += 0.12;
     };
 
-    const sunAt = new T.Vector3(-4.9, 2.6, -4.9), panelAt = new T.Vector3(-3.6, 0.35, -3.8);
+    const sunAt = new T.Vector3(-4.9, 2.6, -6.1), panelAt = new T.Vector3(-3.6, 0.35, -5);
     const sunBall = add(scene, new T.IcosahedronGeometry(0.34, 2), glowMat({ color: 0xffdf86 }));
     sunBall.position.copy(sunAt);
     const sunHalo = halo(scene, 0xffb52e, 2.6, ...sunAt.toArray());
@@ -3646,7 +3642,6 @@ function buildVibrocapSchematic() {
       stone.color.setHex(light ? 0xe6d6b2 : 0x26362d);
       obsidian.color.setHex(light ? 0xa98b56 : 0x17231c);
       trim.color.setHex(light ? 0xc8962e : 0x5f9c76);
-      windowMat.color.setHex(light ? 0xfff0b8 : 0x6dff9c);
       rimLight.color.setHex(light ? 0xffd27a : 0x54ff90);
       rimLight.intensity = light ? 24 : 60;
       riftHalo.material.color.setHex(light ? 0xf3c75c : 0x2fd873);
@@ -3681,7 +3676,7 @@ function buildVibrocapSchematic() {
     orbit.target.set(0, 0.2, 0.5);
     camera.position.set(1.2, 11, 12);
     const corners = [];
-    for (const x of [-5.5, 5.5]) for (const [y, z] of [[FLOOR, 6.5], [FLOOR, -5], [3.2, -5]]) corners.push(new T.Vector3(x, y, z));
+    for (const x of [-5.5, 5.5]) for (const [y, z] of [[FLOOR, 7.7], [FLOOR, -6.2], [3.2, -6.2]]) corners.push(new T.Vector3(x, y, z));
     const dir = new T.Vector3(), right = new T.Vector3(), up = new T.Vector3(), v = new T.Vector3();
     let time = 0, nextStrike = 0;
 
@@ -3701,6 +3696,11 @@ function buildVibrocapSchematic() {
       runeDiscs[1].mesh.rotation.y = -time * 0.07;
       runeDiscs.forEach(({ mesh }) => { mesh.material.opacity = (light ? 0.6 : 0.42) * breathe; });
       riftHalo.material.opacity = (light ? 0.35 : 0.3) * breathe;
+      debris.forEach((rock) => {
+        const { y, phase, spin } = rock.userData.drift;
+        rock.position.y = y + Math.sin(time * 0.5 + phase) * 0.14;
+        rock.rotation.set(phase + time * spin, phase * 2 + time * spin * 0.7, 0);
+      });
 
       sunBall.scale.setScalar(0.5 + sun * 0.6);
       sunBall.material.opacity = 0.2 + sun * 0.8;
@@ -4278,7 +4278,7 @@ function buildGimbalSimulator() {
     place(coverGeo, 1, 0, 0, -42.4, 0, 0, -1, -146, 0, 1, 0, 46.4);
     place(rollGeo, 0, -1, 0, 15, 0, 0, -1, 80.61, 1, 0, 0, -65.61);
     place(pitchGeo, 1, 0, 0, -43.49, 0, -1, 0, 15, 0, 0, -1, 73.49);
-    place(topGeo, 0, 1, 0, 0, 0, 0, -1, 23, -1, 0, 0, 36);
+    place(topGeo, 0, 1, 0, 0, 0, 0, 1, -23, 1, 0, 0, -36);
 
     const world = group(scene);
     world.scale.setScalar(0.01);
@@ -4314,7 +4314,7 @@ function buildGimbalSimulator() {
     servo(yaw, [0, -1, 0], [0, 0, 1], ...ROLL_AT);
     servo(roll, [0, 0, -1], [1, 0, 0], ...PITCH_AT);
 
-    const cam = group(pitch, 38, 23, -1);
+    const cam = group(pitch, 38, -18, -1);
     const body = mat(0x1a1d20, 0.55), chrome = mat(0xc5cbd0, 0.25, 0.85);
     add(cam, new T.BoxGeometry(62, 34, 24), body, 0, 17);
     add(cam, new T.BoxGeometry(62.4, 7, 24.4), chrome, 0, 35);
@@ -4382,7 +4382,7 @@ function buildGimbalSimulator() {
       yaw.position.set(0, 45 * explode, 0);
       roll.position.set(ROLL_AT[0], ROLL_AT[1] + 30 * explode, ROLL_AT[2] + 45 * explode);
       pitch.position.set(PITCH_AT[0] + 35 * explode, PITCH_AT[1] + 40 * explode, PITCH_AT[2]);
-      cam.position.y = 23 + 35 * explode;
+      cam.position.y = -18 + 50 * explode;
       cover.position.y = -40 * explode;
 
       handle.rotation.set(rad(hand.pitch), rad(hand.yaw), rad(-hand.roll), "YXZ");
