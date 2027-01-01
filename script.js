@@ -1899,7 +1899,7 @@ function createBirotorLab(presetsData) {
   const presetWrap = el("div", "biro-presets");
   const presetBtns = [];
   presets.forEach((p) => {
-    const btn = el("button", "biro-preset", p.name);
+    const btn = el("button", "biro-preset glass-touch glass-touch-rel glass-touch-ring", p.name);
     btn.type = "button";
     btn.title = `${p.name}: Kp ${p.kp} · Ti ${p.ti} s · Td ${p.td} s (Ki ${(p.kp / p.ti).toFixed(2)} · Kd ${(p.kp * p.td).toFixed(2)})`;
     btn.addEventListener("click", () => applyPreset(p));
