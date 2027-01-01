@@ -5191,6 +5191,8 @@ function setupStats() {
   if (!boxes.length) return;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   boxes.forEach((box) => {
+    box.classList.add("glass-touch");
+    if (getComputedStyle(box).position === "static") box.classList.add("glass-touch-rel");
     const num = box.querySelector("b");
     if (!num) return;
     const raw = box.dataset.value || num.textContent;

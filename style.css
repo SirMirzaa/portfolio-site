@@ -475,12 +475,12 @@ img { display: block; max-width: 100%; }
 }
 .mac-dot-pc.is-active { background: var(--accent-2); transform: scale(1.15); }
 
-.about-summary { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(1.08rem, 1.65vw, 1.35rem); color: var(--text-2); line-height: 1.8; }
+.about-summary { font-size: clamp(1.05rem, 1.6vw, 1.3rem); color: var(--text-2); line-height: 1.75; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 920px; }
 .stat-box {
   --a: #8fe09b; --fg: #eef7f0;
   --edge: linear-gradient(135deg, rgba(222,255,232,.92), rgba(143,224,155,.38) 35%, rgba(143,224,155,.18) 65%, rgba(200,255,216,.62));
-  position: relative; padding: 18px 24px 20px; color: var(--fg);
+  position: relative; padding: 18px 24px 20px; color: var(--fg); cursor: pointer;
   background:
     linear-gradient(112deg, rgba(235,255,241,.15), transparent 20% 52%, rgba(235,255,241,.25) 62%, rgba(235,255,241,.08) 71%, transparent 71.5%),
     url("assets/images/fiberglass-dark.png") 0 0 / 90px,
@@ -492,12 +492,27 @@ img { display: block; max-width: 100%; }
 }
 /* Cut edge of the laminate, following the chamfered corners */
 .stat-box::before {
-  content: ""; position: absolute; inset: 0; background: var(--edge); opacity: .85;
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1;
   clip-path: polygon(evenodd,
     16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px, 16px 0,
     17.2px 3px, calc(100% - 3px) 3px, calc(100% - 3px) calc(100% - 17.2px), calc(100% - 17.2px) calc(100% - 3px), 3px calc(100% - 3px), 3px 17.2px, 17.2px 3px);
-  pointer-events: none; transition: opacity .25s;
+  background: var(--edge);
+  opacity: .85;
+  transition: opacity .25s;
 }
+.stat-box::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; padding: 1.5px;
+  clip-path: polygon(evenodd,
+    16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px, 16px 0,
+    17.2px 3px, calc(100% - 3px) 3px, calc(100% - 3px) calc(100% - 17.2px), calc(100% - 17.2px) calc(100% - 3px), 3px calc(100% - 3px), 3px 17.2px, 17.2px 3px);
+  background: var(--kx-edge);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0;
+}
+.stat-box.kx-on::after { opacity: 1; }
 .stat-box:hover::before { opacity: 1; }
 .stat-box:hover { transform: translateY(-2px); }
 .stat-box b, .stat-box span { display: block; position: relative; }
@@ -2984,15 +2999,24 @@ html.cursor-on .cursor-arrow { opacity: 1; }
 .vc-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.9rem 0; font-size: 0.75rem; color: var(--text-3); }
 .gimbal-stage {
   position: relative; height: clamp(260px, 32vw, 350px); overflow: hidden; border-radius: 0.85rem;
-  border: 1px solid var(--border); background: var(--surface); isolation: isolate;
+  border: 1px solid var(--border);
+  background: radial-gradient(ellipse 140% 80% at 50% 50%, rgba(20,40,35,.4), #000 68%), #000;
 }
 .gimbal-stage::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: #3ecf78; opacity: .18;
-  -webkit-mask: url("assets/images/darkhold-pattern.svg") center / 680px 680px;
-  mask: url("assets/images/darkhold-pattern.svg") center / 680px 680px;
+  background: radial-gradient(1.2px 1.2px at 20% 30%, #fff, transparent),
+              radial-gradient(1.2px 1.2px at 60% 70%, #fff, transparent),
+              radial-gradient(1px 1px at 50% 50%, #fff, transparent),
+              radial-gradient(1.4px 1.4px at 40% 60%, #e0e0e0, transparent),
+              radial-gradient(1.8px 1.8px at 80% 10%, #fff, transparent);
+  background-size: 420px 420px, 380px 380px, 340px 340px, 500px 500px, 450px 450px;
+  background-position: 0 0, 40px 60px, 130px 270px, 70px 100px, 200px 50px;
+  opacity: .6;
 }
-[data-theme="light"] .gimbal-stage::before { background: #8a5c10; opacity: .22; }
+[data-theme="light"] .gimbal-stage {
+  background: radial-gradient(ellipse 140% 80% at 50% 50%, rgba(255,248,230,.5), #f5ead2 68%), #f5ead2;
+}
+[data-theme="light"] .gimbal-stage::before { opacity: .15; background-blend-mode: multiply; }
 .gimbal-stage canvas { touch-action: pan-y; }
 .gimbal-message { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.8rem; color: var(--text-3); pointer-events: none; }
 .gimbal-message[hidden] { display: none; }
@@ -3010,29 +3034,47 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   .gimbal-steps { grid-template-columns: 1fr; }
 }
 .bottle-stage {
-  height: clamp(360px, 42vw, 480px); isolation: isolate;
+  height: clamp(360px, 42vw, 480px);
+  background: radial-gradient(ellipse 140% 80% at 50% 50%, rgba(20,40,35,.4), #000 68%), #000;
 }
 .bottle-stage::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: #3ecf78; opacity: .18;
-  -webkit-mask: url("assets/images/darkhold-pattern.svg") center / 680px 680px;
-  mask: url("assets/images/darkhold-pattern.svg") center / 680px 680px;
+  background: radial-gradient(1.2px 1.2px at 20% 30%, #fff, transparent),
+              radial-gradient(1.2px 1.2px at 60% 70%, #fff, transparent),
+              radial-gradient(1px 1px at 50% 50%, #fff, transparent),
+              radial-gradient(1.4px 1.4px at 40% 60%, #e0e0e0, transparent),
+              radial-gradient(1.8px 1.8px at 80% 10%, #fff, transparent);
+  background-size: 420px 420px, 380px 380px, 340px 340px, 500px 500px, 450px 450px;
+  background-position: 0 0, 40px 60px, 130px 270px, 70px 100px, 200px 50px;
+  opacity: .6;
 }
-[data-theme="light"] .bottle-stage::before { background: #8a5c10; opacity: .22; }
+[data-theme="light"] .bottle-stage {
+  background: radial-gradient(ellipse 140% 80% at 50% 50%, rgba(255,248,230,.5), #f5ead2 68%), #f5ead2;
+}
+[data-theme="light"] .bottle-stage::before { opacity: .15; background-blend-mode: multiply; }
 .bottle-stage canvas { cursor: grab; }
 .bottle-stage canvas:active { cursor: grabbing; }
 .bottle-part { min-height: 3em; }
 .sim-controls .vc-mode:disabled { opacity: .45; cursor: default; }
 .gimbal-rig-stage {
-  height: clamp(380px, 44vw, 500px); isolation: isolate;
+  height: clamp(380px, 44vw, 500px);
+  background: radial-gradient(ellipse 140% 80% at 50% 50%, rgba(20,40,35,.4), #000 68%), #000;
 }
 .gimbal-rig-stage::before {
   content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: #3ecf78; opacity: .18;
-  -webkit-mask: url("assets/images/darkhold-pattern.svg") center / 680px 680px;
-  mask: url("assets/images/darkhold-pattern.svg") center / 680px 680px;
+  background: radial-gradient(1.2px 1.2px at 20% 30%, #fff, transparent),
+              radial-gradient(1.2px 1.2px at 60% 70%, #fff, transparent),
+              radial-gradient(1px 1px at 50% 50%, #fff, transparent),
+              radial-gradient(1.4px 1.4px at 40% 60%, #e0e0e0, transparent),
+              radial-gradient(1.8px 1.8px at 80% 10%, #fff, transparent);
+  background-size: 420px 420px, 380px 380px, 340px 340px, 500px 500px, 450px 450px;
+  background-position: 0 0, 40px 60px, 130px 270px, 70px 100px, 200px 50px;
+  opacity: .6;
 }
-[data-theme="light"] .gimbal-rig-stage::before { background: #8a5c10; opacity: .22; }
+[data-theme="light"] .gimbal-rig-stage {
+  background: radial-gradient(ellipse 140% 80% at 50% 50%, rgba(255,248,230,.5), #f5ead2 68%), #f5ead2;
+}
+[data-theme="light"] .gimbal-rig-stage::before { opacity: .15; background-blend-mode: multiply; }
 .gimbal-rig-stage canvas { cursor: grab; }
 .gimbal-rig-stage canvas:active { cursor: grabbing; }
 .gimbal-feed {
