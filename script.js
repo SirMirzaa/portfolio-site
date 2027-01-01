@@ -3257,10 +3257,7 @@ function buildVibrocapSchematic() {
   const fill = el("i");
   tank.append(fill);
   labelNodes.cap.append(tank);
-  const sky = el("div", "vibro-sky");
-  sky.setAttribute("aria-hidden", "true");
-  sky.append(el("i"), el("i"));
-  flow.append(sky, labels);
+  flow.append(labels);
 
   const controls = el("div", "sim-controls");
   const sunLabel = el("label", "sim-slider");
@@ -3514,15 +3511,6 @@ function buildVibrocapSchematic() {
       });
     };
 
-    // Backdrop: wreckage adrift in front of the two colliding worlds painted by .vibro-sky
-    const debris = Array.from({ length: small ? 10 : 18 }, (_, i) => {
-      const side = i % 2 ? 1 : -1;
-      const rock = add(scene, new T.DodecahedronGeometry(0.1 + rng() * 0.26, 0), obsidian, side * (1 + rng() * 6), 0.8 + rng() * 2.6, -7.4 - rng() * 2.6);
-      rock.scale.set(1, 0.6 + rng() * 0.5, 0.7 + rng() * 0.6);
-      rock.userData.drift = { y: rock.position.y, phase: rng() * 6.3, spin: (rng() - 0.5) * 0.5 };
-      return rock;
-    });
-    const riftHalo = halo(scene, 0x3cff86, 9, 0.4, 1.6, -10);
     const rimLight = new T.PointLight(0x54ff90, 60, 22, 1.7);
     rimLight.position.set(0, 4.5, -6.5);
     scene.add(rimLight);
@@ -3644,7 +3632,6 @@ function buildVibrocapSchematic() {
       trim.color.setHex(light ? 0xc8962e : 0x5f9c76);
       rimLight.color.setHex(light ? 0xffd27a : 0x54ff90);
       rimLight.intensity = light ? 24 : 60;
-      riftHalo.material.color.setHex(light ? 0xf3c75c : 0x2fd873);
       embers.material.color.setHex(light ? 0xb8801f : 0x7dffab);
       glows.forEach((m) => { m.blending = light ? T.NormalBlending : T.AdditiveBlending; m.needsUpdate = true; });
       drawFloor(light);
@@ -3695,13 +3682,6 @@ function buildVibrocapSchematic() {
       runeDiscs[0].mesh.rotation.y = time * 0.045;
       runeDiscs[1].mesh.rotation.y = -time * 0.07;
       runeDiscs.forEach(({ mesh }) => { mesh.material.opacity = (light ? 0.6 : 0.42) * breathe; });
-      riftHalo.material.opacity = (light ? 0.35 : 0.3) * breathe;
-      debris.forEach((rock) => {
-        const { y, phase, spin } = rock.userData.drift;
-        rock.position.y = y + Math.sin(time * 0.5 + phase) * 0.14;
-        rock.rotation.set(phase + time * spin, phase * 2 + time * spin * 0.7, 0);
-      });
-
       sunBall.scale.setScalar(0.5 + sun * 0.6);
       sunBall.material.opacity = 0.2 + sun * 0.8;
       sunHalo.material.opacity = sun * 0.85;
@@ -4328,24 +4308,76 @@ function buildGimbalSimulator() {
     barrel(14.6, 5, 28, mat(0x33383c, 0.8));
     barrel(11.5, 0.6, 35.2, new T.MeshPhysicalMaterial({ color: 0x23406e, roughness: 0.05, metalness: 0.3, clearcoat: 1 }));
 
-    // Small landscape that the camera on the platform films
+    // What the camera films: two worlds on a collision course, Doomsday in the dark and God Emperor in the light
+    const isLight = () => (document.documentElement.dataset.theme || document.body.dataset.theme) === "light";
     const view = new T.Scene();
-    view.background = new T.Color(0x9fd0ee);
-    view.add(new T.HemisphereLight(0xffffff, 0x6b7f58, 2.4));
-    const sun = new T.DirectionalLight(0xfff0d0, 2);
-    sun.position.set(-4, 6, -3);
+    view.add(new T.HemisphereLight(0xffffff, 0x3a3f35, 1.6));
+    const sun = new T.DirectionalLight(0xffffff, 2.2);
+    sun.position.set(3, 6, -5);
     view.add(sun);
-    const ground = add(view, new T.CircleGeometry(90, 48), mat(0x6fa35c, 1), 0, -1.6);
-    ground.rotation.x = -Math.PI / 2;
-    for (const [x, z, r, h, c] of [[-16, 52, 20, 15, 0x6d8792], [10, 60, 26, 21, 0x5c7783], [34, 50, 18, 12, 0x7b949d]]) add(view, new T.ConeGeometry(r, h, 5), mat(c, 1), x, h / 2 - 1.6, z);
-    add(view, new T.BoxGeometry(4, 2.6, 3), mat(0xf3e6cd, 0.9), 0, -0.3, 15);
-    const roof = add(view, new T.ConeGeometry(3.3, 1.7, 4), mat(0xb9452f, 0.8), 0, 1.85, 15);
-    roof.rotation.y = Math.PI / 4;
-    add(view, new T.BoxGeometry(0.8, 1.5, 0.1), mat(0x5b3d28, 0.9), 0, -0.85, 13.45);
-    for (const [x, z, k] of [[-5, 14, 1], [5.5, 17, 1.25], [-9, 22, 1.5], [10, 24, 1.5]]) {
-      add(view, new T.CylinderGeometry(0.2 * k, 0.25 * k, 1.4 * k, 10), mat(0x6b4a30, 1), x, -1.6 + 0.7 * k, z);
-      add(view, new T.ConeGeometry(1.2 * k, 3 * k, 12), mat(0x2f7044, 1), x, -1.6 + 2.6 * k, z);
-    }
+    const gradient = (w, h, paint) => {
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const g = c.getContext("2d");
+      g.fillStyle = paint(g);
+      g.fillRect(0, 0, w, h);
+      const map = new T.CanvasTexture(c);
+      map.colorSpace = T.SRGBColorSpace;
+      return map;
+    };
+    const drifting = [];
+    const makeWorld = ({ sky, ground, rock, glow, planets }) => {
+      const world = group(view);
+      const skyMap = gradient(4, 256, (g) => {
+        const fill = g.createLinearGradient(0, 0, 0, 256);
+        sky.forEach(([stop, color]) => fill.addColorStop(stop, color));
+        return fill;
+      });
+      add(world, new T.SphereGeometry(150, 32, 24), new T.MeshBasicMaterial({ map: skyMap, side: T.BackSide, toneMapped: false }));
+      const glowMap = gradient(128, 128, (g) => {
+        const fill = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+        fill.addColorStop(0, glow);
+        fill.addColorStop(1, "rgba(0,0,0,0)");
+        return fill;
+      });
+      const flat = (map) => new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false });
+      add(world, new T.PlaneGeometry(64, 64), flat(glowMap), 1, 15, -76);
+      planets.forEach(([src, size, x, y], i) => {
+        const planet = add(world, new T.PlaneGeometry(size, size), flat(null), x, y, -72 + i);
+        planet.visible = false;
+        drifting.push({ planet, x, pull: -Math.sign(x) });
+        new T.TextureLoader().load(src, (map) => {
+          map.colorSpace = T.SRGBColorSpace;
+          planet.material.map = map;
+          planet.material.needsUpdate = true;
+          const ratio = map.image.width / map.image.height;
+          planet.scale.set(Math.min(1, ratio), Math.min(1, 1 / ratio), 1);
+          planet.visible = true;
+        });
+      });
+      add(world, new T.CircleGeometry(140, 64), mat(ground, 1), 0, -1.6).rotation.x = -Math.PI / 2;
+      const stone = mat(rock, 0.9);
+      stone.flatShading = true;
+      // Boulders on the plain give the eye a level to judge by, the smaller ones hang in the air
+      for (const [x, y, z, r] of [[-7, -1.4, -15, 1.6], [6, -1.5, -13, 1.2], [13, -1, -24, 2.6], [-17, -0.8, -30, 3.4], [1, -1.4, -28, 1.7], [-3.4, 3.4, -18, 0.5], [4.6, 4.6, -20, 0.7], [0.6, 6.6, -26, 0.6], [9, 7.5, -30, 0.9], [-10, 6.4, -28, 0.8]]) {
+        add(world, new T.DodecahedronGeometry(r, 0), stone, x, y, z).rotation.set(x, z, r);
+      }
+      return world;
+    };
+    const films = {
+      dark: makeWorld({
+        sky: [[0, "#020504"], [0.3, "#04110a"], [0.5, "#1f6b41"], [0.52, "#0a1a11"], [1, "#050b08"]],
+        ground: 0x1c3226, rock: 0x31483a, glow: "rgba(110,255,160,0.75)",
+        planets: [["assets/images/contact-bg/dark-planet-a.webp", 46, -21, 15], ["assets/images/contact-bg/dark-planet-b.webp", 38, 21, 17]]
+      }),
+      light: makeWorld({
+        sky: [[0, "#ecd7a2"], [0.3, "#f8ebc8"], [0.5, "#fffaea"], [0.52, "#d9bd83"], [1, "#a98b56"]],
+        ground: 0xc9a867, rock: 0x94743f, glow: "rgba(255,244,205,0.9)",
+        planets: [["assets/images/battleworld/planet-left.webp", 46, -21, 15], ["assets/images/battleworld/planet-right.webp", 38, 21, 17]]
+      })
+    };
+    let filmTime = 0;
     const lens = new T.PerspectiveCamera(42, 1.6, 0.1, 200);
     const turn = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI);
     stage.append(feed);
@@ -4365,7 +4397,11 @@ function buildGimbalSimulator() {
 
     orbit.minPolarAngle = 0.5;
     orbit.maxPolarAngle = 1.8;
-    camera.position.set(3.4, 2.5, 4.6);
+    // Start on the lens side
+    camera.position.set(-4.6, 2.3, -3.2);
+    const fillLight = new T.DirectionalLight(0xffffff, 1.6);
+    fillLight.position.set(-4, 3, -5);
+    scene.add(fillLight);
     const joints = { yaw: 0, roll: 0, pitch: 0 };
     const quat = new T.Quaternion(), euler = new T.Euler(), vec = new T.Vector3(), dir = new T.Vector3();
     const rad = T.MathUtils.degToRad, deg = T.MathUtils.radToDeg;
@@ -4393,14 +4429,20 @@ function buildGimbalSimulator() {
       Object.keys(joints).forEach((key) => {
         joints[key] += (Math.max(-Math.PI / 2, Math.min(Math.PI / 2, goal[key])) - joints[key]) * ease;
       });
-      yaw.rotation.y = joints.yaw;
-      roll.rotation.z = joints.roll;
-      pitch.rotation.x = joints.pitch;
+      // The screen faces the operator (+z), so the upper assembly is mounted half a turn round and films the far side.
+      // That half turn reverses the sense of the roll and pitch axes.
+      yaw.rotation.y = Math.PI + joints.yaw;
+      roll.rotation.z = -joints.roll;
+      pitch.rotation.x = -joints.pitch;
       scene.updateMatrixWorld(true);
       cam.getWorldQuaternion(quat);
       vec.set(0, 1, 0).applyQuaternion(quat);
       const tilt = deg(Math.acos(Math.min(1, vec.y)));
       lens.quaternion.copy(quat).multiply(turn);
+      films.light.visible = isLight();
+      films.dark.visible = !films.light.visible;
+      if (!calm) filmTime += dt;
+      drifting.forEach(({ planet, x, pull }) => { planet.position.x = x + pull * 1.5 * (1 - Math.cos(filmTime * 0.35)); });
 
       AXES.forEach(([key]) => {
         const value = String(Math.round(hand[key]));
