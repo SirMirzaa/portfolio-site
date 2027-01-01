@@ -495,7 +495,9 @@ function renderProfile(p, projectCount) {
 
   const skills = document.getElementById("skills-list");
   p.skills.forEach((s) => {
-    const card = el("div", "skill-card glass reveal");
+    const card = el("div", "skill-card glass glass-touch reveal");
+    if (getComputedStyle(document.body).position === "static") card.classList.add("glass-touch-rel");
+    card.classList.add("glass-touch-ring");
     const head = el("div", "skill-head");
     head.append(el("h4", null, s.category));
     const interactive = s.category !== "Languages";
@@ -4749,7 +4751,7 @@ function mediaVisual(p) {
   };
 
   p.media.forEach((m, i) => {
-    const btn = el("button", "media-tab");
+    const btn = el("button", "media-tab glass-touch glass-touch-rel glass-touch-ring");
     btn.type = "button";
     btn.append(
       el("span", "media-tab-num", String(i + 1).padStart(2, "0")),
