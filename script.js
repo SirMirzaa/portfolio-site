@@ -4267,7 +4267,7 @@ function buildGimbalSimulator() {
     const handle = group(world);
     const base = group(handle, -5, 81, -14.5);
     const yaw = group(base), roll = group(yaw), pitch = group(roll);
-    const shell = mat(0x3b4540, 0.6), frame = mat(0xe4e8e2, 0.5), accent = mat(0x4da873, 0.5);
+    const shell = mat(0x1a1d20, 0.6), frame = mat(0x1e2220, 0.5), accent = mat(0x1a1d20, 0.5);
     add(base, boxGeo, shell);
     const cover = add(base, coverGeo, accent);
     add(yaw, rollGeo, frame);
@@ -4369,13 +4369,13 @@ function buildGimbalSimulator() {
     };
     const films = {
       dark: makeWorld({
-        sky: [[0, "#020504"], [0.3, "#04110a"], [0.5, "#1f6b41"], [0.52, "#0a1a11"], [1, "#050b08"]],
-        ground: 0x1c3226, rock: 0x31483a, glow: "rgba(110,255,160,0.75)",
+        sky: [[0, "#000000"], [0.3, "#000000"], [0.5, "#000000"], [0.52, "#000000"], [1, "#000000"]],
+        ground: 0x0a0a0a, rock: 0x1a1a1a, glow: "rgba(110,255,160,0.75)",
         planets: [["assets/images/contact-bg/dark-planet-a.webp", 46, -21, 15], ["assets/images/contact-bg/dark-planet-b.webp", 38, 21, 17]]
       }),
       light: makeWorld({
-        sky: [[0, "#ecd7a2"], [0.3, "#f8ebc8"], [0.5, "#fffaea"], [0.52, "#d9bd83"], [1, "#a98b56"]],
-        ground: 0xc9a867, rock: 0x94743f, glow: "rgba(255,244,205,0.9)",
+        sky: [[0, "#000000"], [0.3, "#000000"], [0.5, "#000000"], [0.52, "#000000"], [1, "#000000"]],
+        ground: 0x1a1a1a, rock: 0x2a2a2a, glow: "rgba(255,244,205,0.9)",
         planets: [["assets/images/battleworld/planet-left.webp", 46, -21, 15], ["assets/images/battleworld/planet-right.webp", 38, 21, 17]]
       })
     };
