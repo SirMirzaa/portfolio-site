@@ -71,7 +71,9 @@
     <section class="hero">
       <div class="hero-grid" aria-hidden="true"></div>
       <div class="hero-glow" aria-hidden="true"></div>
-      <img class="spell-aura" src="assets/images/spell-circle.svg" alt="" aria-hidden="true" decoding="async">
+      <div class="spell-wrap" aria-hidden="true">
+        <img class="spell-aura" src="assets/images/spell-circle.svg" alt="" decoding="async">
+      </div>
       <div class="hero-inner">
         <div class="hero-content">
           <p class="eyebrow reveal" id="hero-title"></p>
@@ -83,6 +85,14 @@
           </div>
         </div>
         <figure class="hero-model" id="hero-model" data-src="assets/models/minsys.glb">
+          <button type="button" class="hero-sound-toggle" id="hero-sound-toggle" aria-pressed="false" aria-label="Mute relay click sound" title="Mute relay click sound">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 9.5v5h3.5l4.5 3.8V5.7L7.5 9.5H4z"/>
+              <path class="sound-on-icon" d="M15.2 9a4.3 4.3 0 0 1 0 6M17.8 6.6a7.8 7.8 0 0 1 0 10.8"/>
+              <path class="sound-off-icon" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
+            </svg>
+          </button>
+          <div class="hero-part-label" role="status" aria-live="polite"></div>
           <figcaption class="hero-model-caption">ATmega328P minimum system · 4-ch relay · KiCad</figcaption>
         </figure>
       </div>
@@ -127,12 +137,15 @@
 
     <!-- CONTACT -->
     <section id="contact" class="section contact-section">
-      <img class="contact-sky" src="assets/images/contact-doomsday-sky.svg" alt="" aria-hidden="true" loading="lazy" decoding="async">
+      <canvas class="contact-sky" aria-hidden="true"></canvas>
       <div class="contact-battleworld" aria-hidden="true">
-        <i class="bw-cloud"></i>
-        <img class="bw-planet bw-planet-a" src="assets/images/battleworld/planet-left.webp" alt="" loading="lazy" decoding="async">
-        <img class="bw-planet bw-planet-b" src="assets/images/battleworld/planet-right.webp" alt="" loading="lazy" decoding="async">
-        <img class="bw-ground" src="assets/images/battleworld/battlefield.webp" alt="" loading="lazy" decoding="async">
+        <div class="bw-stage">
+          <img class="bw-a" src="assets/images/battleworld/planet-left.webp" alt="" loading="lazy" decoding="async">
+          <img class="bw-b" src="assets/images/battleworld/planet-right.webp" alt="" loading="lazy" decoding="async">
+          <img class="bw-p" src="assets/images/battleworld/battlefield.webp" alt="" loading="lazy" decoding="async">
+        </div>
+        <img class="bw-orb" src="assets/images/contact-bg/light-orb.svg" alt="" loading="lazy" decoding="async">
+        <canvas class="bw-dust"></canvas>
       </div>
       <div class="contact-panel">
         <h2 class="section-title reveal">Join My <span class="dim">Universe</span></h2>

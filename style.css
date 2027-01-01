@@ -180,29 +180,35 @@ img { display: block; max-width: 100%; }
    background-size: 40px 40px;
   mask-image: radial-gradient(ellipse at center, #000 20%, transparent 70%);
 }
+.spell-wrap {
+  position: absolute; inset: 0; z-index: 0; display: grid; place-items: center;
+  pointer-events: none; overflow: hidden;
+  transform: translate3d(var(--spx, 0px), var(--spy, 0px), 0) rotate(var(--srot, 0deg));
+  will-change: transform;
+}
 .spell-aura {
-  position: absolute; top: 50%; left: 50%;
+  position: relative;
   width: min(90vw, 86vh, 940px); height: auto; aspect-ratio: 1;
-  transform: translate(-50%, -50%);
-  z-index: 0; pointer-events: none; user-select: none;
+  pointer-events: none; user-select: none;
   opacity: 0.38; mix-blend-mode: screen;
-  filter: saturate(1.15) drop-shadow(0 0 26px rgba(255, 150, 50, 0.25));
+  filter: hue-rotate(92deg) saturate(1.08) brightness(1.04) drop-shadow(0 0 26px rgba(120, 207, 110, 0.42));
   animation: spell-pulse 9s ease-in-out infinite;
 }
 [data-theme="light"] .spell-aura {
   opacity: 0.3; mix-blend-mode: multiply;
-  filter: saturate(1.25) drop-shadow(0 0 18px rgba(214, 150, 40, 0.18));
+  filter: saturate(1.08) sepia(0.12) drop-shadow(0 0 18px rgba(214, 150, 40, 0.22));
 }
 @keyframes spell-pulse {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.36; }
-  50% { transform: translate(-50%, -50%) scale(1.035); opacity: 0.46; }
+  0%, 100% { transform: scale(1); opacity: 0.36; }
+  50% { transform: scale(1.035); opacity: 0.46; }
 }
 [data-theme="light"] .spell-aura { animation-name: spell-pulse-light; }
 @keyframes spell-pulse-light {
-  0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.28; }
-  50% { transform: translate(-50%, -50%) scale(1.035); opacity: 0.38; }
+  0%, 100% { transform: scale(1); opacity: 0.28; }
+  50% { transform: scale(1.035); opacity: 0.38; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .spell-wrap { transform: translate3d(0, 0, 0); }
   .spell-aura { animation: none; }
 }
 .hero-glow {
@@ -227,13 +233,70 @@ img { display: block; max-width: 100%; }
 .hero-model {
   position: relative; aspect-ratio: 1 / 1; width: 100%; min-height: 320px;
   opacity: 0; transition: opacity 1.2s var(--ease);
+  touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none;
 }
 .hero-model.is-ready { opacity: 1; }
 .hero-model.is-failed { display: none; }
-.hero-model canvas { display: block; width: 100%; height: 100%; contain: strict; }
+.hero-model.is-dragging { cursor: grabbing; }
+.hero-model canvas { display: block; width: 100%; height: 100%; contain: strict; cursor: inherit; touch-action: pan-y; }
 .hero-model-caption {
   position: absolute; left: 50%; bottom: 0.5rem; transform: translateX(-50%); white-space: nowrap;
   font-family: var(--font); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.01em; text-transform: none; color: var(--text-3);
+  pointer-events: none;
+}
+.hero-sound-toggle {
+  position: absolute; top: 0.55rem; right: 0.55rem; z-index: 4;
+  width: 36px; height: 36px; padding: 0; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,0.24);
+  background: linear-gradient(180deg, rgba(255,255,255,0.20), rgba(255,255,255,0.05));
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.40),
+    inset 0 -1px 0 rgba(0,0,0,0.25),
+    0 8px 20px rgba(0,0,0,0.30);
+  color: #cfe9d4; cursor: pointer;
+  transition: border-color .25s, background .25s, color .25s, transform .2s var(--ease);
+}
+.hero-sound-toggle svg { width: 18px; height: 18px; display: block; pointer-events: none; }
+.hero-sound-toggle .sound-off-icon { display: none; }
+.hero-sound-toggle[aria-pressed="true"] .sound-on-icon { display: none; }
+.hero-sound-toggle[aria-pressed="true"] .sound-off-icon { display: block; }
+.hero-sound-toggle:hover {
+  border-color: rgba(120,207,110,0.62); color: #eaffdf;
+  background: linear-gradient(180deg, rgba(120,207,110,0.32), rgba(120,207,110,0.10));
+}
+.hero-sound-toggle:active { transform: scale(0.94); }
+.hero-sound-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+[data-theme="light"] .hero-sound-toggle {
+  color: #5c430f; border-color: rgba(120,90,30,0.28);
+  background: linear-gradient(180deg, rgba(255,255,255,0.74), rgba(255,255,255,0.38));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 8px 20px rgba(90,66,20,0.16);
+}
+[data-theme="light"] .hero-sound-toggle:hover {
+  color: #3d2b08; border-color: rgba(154,112,25,0.62);
+  background: linear-gradient(180deg, rgba(255,248,226,0.92), rgba(240,222,178,0.68));
+}
+.hero-part-label {
+  position: absolute; left: 0; top: 0; z-index: 5;
+  transform: translate(-50%, -100%);
+  max-width: min(360px, 84vw); padding: 0.5rem 0.75rem; border-radius: 0.55rem;
+  font-family: var(--font); font-size: 0.74rem; font-weight: 600; line-height: 1.35;
+  text-align: center; letter-spacing: 0.01em; color: #eef7f0;
+  border: 1px solid rgba(160,235,140,0.45);
+  background: rgba(6,16,11,0.82);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.18), 0 10px 24px rgba(0,0,0,0.42), 0 0 18px rgba(120,207,110,0.16);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .18s ease, visibility .18s ease;
+}
+.hero-part-label.is-visible { opacity: 1; visibility: visible; }
+[data-theme="light"] .hero-part-label {
+  color: #2b2112; border-color: rgba(154,112,25,0.5);
+  background: rgba(255,250,240,0.88);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.95), 0 10px 24px rgba(90,66,20,0.18), 0 0 16px rgba(212,175,55,0.14);
 }
 @media (max-width: 900px) {
   .hero-inner { grid-template-columns: 1fr; text-align: center; gap: 0; }
@@ -2053,9 +2116,15 @@ html.cursor-on .cursor-arrow { opacity: 1; }
 /* hero spell reacts to logo/avatar click */
 .hero.is-spell-boost .spell-aura { animation: spell-boost 1.25s var(--ease); }
 @keyframes spell-boost {
-  0% { filter: saturate(1.15) drop-shadow(0 0 26px rgba(255, 150, 50, 0.25)); }
-  35% { filter: saturate(1.7) brightness(1.35) drop-shadow(0 0 60px rgba(255, 170, 60, 0.75)); }
-  100% { filter: saturate(1.15) drop-shadow(0 0 26px rgba(255, 150, 50, 0.25)); }
+  0% { filter: hue-rotate(92deg) saturate(1.08) brightness(1.04) drop-shadow(0 0 26px rgba(120,207,110,0.35)); }
+  35% { filter: hue-rotate(92deg) saturate(1.55) brightness(1.35) drop-shadow(0 0 60px rgba(140,255,170,0.8)); }
+  100% { filter: hue-rotate(92deg) saturate(1.08) brightness(1.04) drop-shadow(0 0 26px rgba(120,207,110,0.35)); }
+}
+[data-theme="light"] .hero.is-spell-boost .spell-aura { animation-name: spell-boost-light; }
+@keyframes spell-boost-light {
+  0% { filter: saturate(1.08) sepia(0.12) drop-shadow(0 0 18px rgba(214,150,40,0.22)); }
+  35% { filter: saturate(1.5) brightness(1.25) drop-shadow(0 0 52px rgba(232,180,70,0.72)); }
+  100% { filter: saturate(1.08) sepia(0.12) drop-shadow(0 0 18px rgba(214,150,40,0.22)); }
 }
 
 /* click burst layer */
@@ -2515,9 +2584,10 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   --contact-on-accent: #08110b;
   --contact-border: rgba(215,240,222,.22);
 }
+.contact-section { touch-action: pan-y; }
 .contact-sky {
   position: absolute; inset: 0; z-index: -2; display: block;
-  width: 100%; height: 100%; object-fit: cover; object-position: center;
+  width: 100%; height: 100%;
   pointer-events: none; user-select: none;
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 9%, #000 21%, #000 79%, rgba(0,0,0,.35) 91%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, rgba(0,0,0,.35) 9%, #000 21%, #000 79%, rgba(0,0,0,.35) 91%, transparent 100%);
@@ -2528,7 +2598,7 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 82%, transparent 100%);
 }
-/* Light mode: animated Battleworld horizon behind Contact */
+/* Light mode: animated Battleworld horizon behind Contact (from kontak-light.html) */
 .contact-battleworld {
   display: none; position: absolute; inset: 0; z-index: -3; overflow: hidden;
   background: url("assets/images/battleworld/sky.webp") center / cover no-repeat;
@@ -2538,30 +2608,50 @@ html.cursor-on .cursor-arrow { opacity: 1; }
 }
 [data-theme="light"] .contact-battleworld { display: block; }
 [data-theme="light"] .contact-sky { display: none; }
-.contact-battleworld i,
-.contact-battleworld img { position: absolute; max-width: none; will-change: transform; }
-.contact-battleworld .bw-cloud {
-  top: 8%; left: -40%; width: 60%; height: 34%;
-  background: radial-gradient(closest-side, rgba(255,255,255,.75), transparent);
-  animation: bw-cloud 40s linear infinite;
+.contact-battleworld .bw-stage {
+  position: absolute; left: 50%; bottom: 0;
+  width: max(100%, 177.8vh); aspect-ratio: 16 / 9;
+  transform: translateX(-50%);
 }
-.contact-battleworld .bw-planet-a {
-  left: 3%; top: 8%; width: 18%; height: auto; aspect-ratio: 1;
-  animation: bw-pull-a 14s ease-in-out infinite alternate;
+.contact-battleworld .bw-stage img {
+  position: absolute; max-width: none; will-change: transform, translate;
+  transition: scale .6s, filter .6s;
 }
-.contact-battleworld .bw-planet-b {
-  left: 83%; top: 16%; width: 13.5%; height: auto; aspect-ratio: 1;
-  animation: bw-pull-b 17s ease-in-out infinite alternate;
+.contact-battleworld .bw-a {
+  left: 0.41%; top: 9.07%; width: 19.10%;
+  translate: calc(var(--mx, 0) * 34px) calc(var(--my, 0) * 24px);
+  animation: bw-fa 9s ease-in-out infinite alternate;
 }
-.contact-battleworld .bw-ground {
-  left: 0; bottom: -1px; width: 100%; height: auto; aspect-ratio: 979 / 250;
+.contact-battleworld .bw-b {
+  left: 82.74%; top: 19.96%; width: 14.61%;
+  translate: calc(var(--mx, 0) * 52px) calc(var(--my, 0) * 34px);
+  animation: bw-fb 11s ease-in-out infinite alternate;
+}
+.contact-battleworld .bw-p {
+  left: 0; top: 54.63%; width: 100%;
+  translate: calc(var(--mx, 0) * -18px) 0;
   transform-origin: 50% 100%;
   animation: bw-rise 18s ease-in-out infinite alternate;
 }
-@keyframes bw-rise { to { transform: scale(1.06); } }
-@keyframes bw-pull-a { to { transform: translate(35%, 22%) rotate(12deg) scale(.9); } }
-@keyframes bw-pull-b { to { transform: translate(-40%, 18%) rotate(-12deg) scale(.9); } }
-@keyframes bw-cloud { to { transform: translateX(240%); } }
+.contact-battleworld .bw-a.pull,
+.contact-battleworld .bw-b.pull {
+  scale: 1.1;
+  filter: drop-shadow(0 0 26px #e9b53f) saturate(1.5);
+}
+.contact-battleworld .bw-orb {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1;
+  max-width: none; opacity: .6; pointer-events: none;
+  translate: calc(var(--mx, 0) * -14px) calc(var(--my, 0) * -10px);
+  -webkit-mask-image: radial-gradient(ellipse 42% 48% at 50% 40%, rgba(0,0,0,.12) 55%, #000 100%);
+  mask-image: radial-gradient(ellipse 42% 48% at 50% 40%, rgba(0,0,0,.12) 55%, #000 100%);
+}
+.contact-battleworld .bw-dust {
+  position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2;
+  display: block; pointer-events: none;
+}
+@keyframes bw-fa { to { transform: translate(8%, 10%) rotate(9deg); } }
+@keyframes bw-fb { to { transform: translate(-10%, 8%) rotate(-9deg); } }
+@keyframes bw-rise { to { transform: scale(1.05); } }
 [data-theme="light"] .contact-section {
   background:
     linear-gradient(to bottom,
@@ -2584,8 +2674,7 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   background: radial-gradient(ellipse at 50% 42%, rgba(245,240,232,.62) 0%, rgba(245,240,232,.28) 48%, transparent 78%);
 }
 @media (prefers-reduced-motion: reduce) {
-  .contact-battleworld img,
-  .contact-battleworld i { animation: none; }
+  .contact-battleworld .bw-stage img { animation: none; transition: none; }
 }
 .contact-panel {
   position: relative; z-index: 1; overflow: visible;
@@ -2753,9 +2842,6 @@ html.cursor-on .cursor-arrow { opacity: 1; }
 
 @media (max-width: 700px) {
   .contact-section { padding: 4.5rem 1.15rem; }
-  .contact-battleworld .bw-planet-a { left: -3%; top: 5%; width: 25%; }
-  .contact-battleworld .bw-planet-b { left: 82%; top: 11%; width: 20%; }
-  .contact-battleworld .bw-ground { left: -70%; bottom: 4rem; width: 240%; }
   .contact-panel .contact-list { grid-template-columns: 1fr; gap: 14px; margin-top: 1.75rem; }
   .contact-panel .social-btn,
   .contact-panel .social-btn.contact-card { height: 152px; padding: 20px; border-radius: 20px; }

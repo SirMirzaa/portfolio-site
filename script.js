@@ -480,7 +480,7 @@ function setupCursor() {
 
 /* ---------- Interactive glass touch: light follows cursor, edge glints, body springs back ---------- */
 function setupGlassTouch() {
-  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .timeline-toggle, .mac-dot-pc, .earth-arrow, .earth-dot, .earth-pill, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar";
+  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .timeline-toggle, .mac-dot-pc, .earth-arrow, .earth-dot, .earth-pill, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar, .hero-sound-toggle";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const states = new Map();
   let px = 0, py = 0, active = [], pressed = false, raf = 0, last = 0;
@@ -663,10 +663,70 @@ function tuneKiCadMaterials(model) {
   });
 }
 
-// Hero: a floating PCB model (GLB exported from KiCad) that sways and follows the cursor
+// Hero: a floating PCB model (GLB exported from KiCad) that tilts with the cursor,
+// rotates on drag, and reveals component functions on hover.
 function mountHeroModel(container) {
   const src = container.dataset.src;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hoverFine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const label = container.querySelector(".hero-part-label");
+  const hero = container.closest(".hero");
+  const soundBtn = document.getElementById("hero-sound-toggle");
+
+  // Relay click sound: synthesised WebAudio, created only after a user gesture.
+  let soundOn = true;
+  try { soundOn = localStorage.getItem("heroRelaySound") !== "off"; } catch {}
+  let audioCtx = null;
+  let lastHoverSound = 0;
+  const syncSoundBtn = () => {
+    if (!soundBtn) return;
+    soundBtn.setAttribute("aria-pressed", String(!soundOn));
+    const text = soundOn ? "Mute relay click sound" : "Unmute relay click sound";
+    soundBtn.setAttribute("aria-label", text);
+    soundBtn.title = text;
+  };
+  syncSoundBtn();
+  const ensureAudio = () => {
+    if (!soundOn) return null;
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      try { audioCtx = new AC(); } catch { return null; }
+    }
+    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    return audioCtx;
+  };
+  const playRelayClick = () => {
+    if (!soundOn) return false;
+    const ctx = audioCtx;
+    if (!ctx || ctx.state !== "running") return false;
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "square";
+    osc.frequency.setValueAtTime(1500, t);
+    osc.frequency.exponentialRampToValueAtTime(520, t + 0.035);
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.055, t + 0.004);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.07);
+    return true;
+  };
+  const clickWithGesture = () => {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    if (ctx.state === "running") { playRelayClick(); return; }
+    ctx.resume().then(() => playRelayClick()).catch(() => {});
+  };
+  soundBtn?.addEventListener("click", () => {
+    soundOn = !soundOn;
+    try { localStorage.setItem("heroRelaySound", soundOn ? "on" : "off"); } catch {}
+    syncSoundBtn();
+    if (soundOn) clickWithGesture();
+  });
+  window.addEventListener("pointerdown", () => { if (soundOn) ensureAudio(); }, { passive: true });
 
   loadHeroThree()
     .then(([THREE, { GLTFLoader }, { RoomEnvironment }]) =>
@@ -678,10 +738,27 @@ function mountHeroModel(container) {
       // Center the board and scale its longest side to 2 units
       const box = new THREE.Box3().setFromObject(model);
       const size = box.getSize(new THREE.Vector3());
-      model.position.sub(box.getCenter(new THREE.Vector3()));
+      const rawCenter = box.getCenter(new THREE.Vector3());
+      model.position.sub(rawCenter);
       const pivot = new THREE.Group();
       pivot.add(model);
       pivot.scale.setScalar(2 / Math.max(size.x, size.y, size.z));
+
+      // Red LED lenses: matte red materials in the KiCad export.
+      const ledMats = [];
+      model.traverse((o) => {
+        if (!o.isMesh) return;
+        (Array.isArray(o.material) ? o.material : [o.material]).forEach((m) => {
+          if (!m || !m.color || ledMats.includes(m)) return;
+          const { r, g, b } = m.color;
+          if (r > 0.3 && r > g * 2.8 && r > b * 2.8) {
+            m.emissive = new THREE.Color(0xff2d00);
+            m.emissiveIntensity = 0;
+            m.needsUpdate = true;
+            ledMats.push(m);
+          }
+        });
+      });
 
       const renderer = new THREE.WebGLRenderer({
         antialias: window.devicePixelRatio <= 1.5,
@@ -691,7 +768,8 @@ function mountHeroModel(container) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      container.prepend(renderer.domElement);
+      const canvas = renderer.domElement;
+      container.prepend(canvas);
 
       const scene = new THREE.Scene();
       const pmrem = new THREE.PMREMGenerator(renderer);
@@ -708,6 +786,7 @@ function mountHeroModel(container) {
       const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
       camera.position.set(0, 2.6, 3.4);
       camera.lookAt(0, 0, 0);
+      camera.updateMatrixWorld(true);
 
       const resize = () => {
         const { clientWidth: w, clientHeight: h } = container;
@@ -719,19 +798,106 @@ function mountHeroModel(container) {
       new ResizeObserver(resize).observe(container);
       resize();
 
-      // Cursor parallax (eased)
-      const pointer = { x: 0, y: 0 };
-      const eased = { x: 0, y: 0 };
-      window.addEventListener("pointermove", (e) => {
-        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-        pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
+      // Interaction state: persistent drag rotation + eased cursor tilt.
+      const spin = { x: 0, y: 0 };
+      const cursor = { x: 0, y: 0, tx: 0, ty: 0 };
+      let rotX = 0;
+      let rotY = 0;
+      let drag = null;
+      let hoverClient = null;
+      let hovered = null;
+      let ledLevel = 0;
+
+      const setCursorTilt = (e) => {
+        if (e.pointerType === "touch") return;
+        const r = container.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const nx = (e.clientX - (r.left + r.width / 2)) / (r.width * 0.5);
+        const ny = (e.clientY - (r.top + r.height / 2)) / (r.height * 0.5);
+        cursor.tx = Math.max(-1.3, Math.min(1.3, nx));
+        cursor.ty = Math.max(-1.3, Math.min(1.3, ny));
+      };
+      if (hero && hoverFine) {
+        hero.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return;
+          setCursorTilt(e);
+        }, { passive: true });
+        hero.addEventListener("pointerleave", () => { cursor.tx = 0; cursor.ty = 0; }, { passive: true });
+      }
+      container.addEventListener("pointermove", (e) => {
+        if (e.pointerType === "touch") return;
+        if (soundBtn && soundBtn.contains(e.target)) { hoverClient = null; return; }
+        setCursorTilt(e);
+        hoverClient = { x: e.clientX, y: e.clientY };
       }, { passive: true });
+      container.addEventListener("pointerleave", () => { hoverClient = null; }, { passive: true });
+
+      const kick = () => {
+        if (reduceMotion && !raf && visible && !document.hidden) {
+          lastFrame = 0;
+          raf = requestAnimationFrame(tick);
+        }
+      };
+      const startDrag = (e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, rx: spin.x, ry: spin.y };
+        container.classList.add("is-dragging");
+        hoverClient = null;
+        if (soundOn) {
+          if (hovered && hovered.type === "relay") clickWithGesture();
+          else ensureAudio();
+        }
+        try { canvas.setPointerCapture(e.pointerId); } catch {}
+        kick();
+      };
+      const moveDrag = (e) => {
+        if (!drag || e.pointerId !== drag.id) return;
+        const dx = e.clientX - drag.sx;
+        const dy = e.clientY - drag.sy;
+        spin.y = drag.ry + dx * 0.0085;
+        spin.x = Math.max(-1.15, Math.min(1.15, drag.rx + dy * 0.0085));
+        kick();
+      };
+      const endDrag = (e) => {
+        if (!drag || (e && e.pointerId !== drag.id)) return;
+        drag = null;
+        container.classList.remove("is-dragging");
+        if (e && e.pointerId !== undefined) {
+          try { canvas.releasePointerCapture(e.pointerId); } catch {}
+        }
+        hoverClient = null;
+      };
+      canvas.addEventListener("pointerdown", startDrag);
+      canvas.addEventListener("pointermove", (e) => {
+        if (drag && e.pointerId === drag.id) { moveDrag(e); return; }
+        if (e.pointerType === "touch") return;
+        hoverClient = { x: e.clientX, y: e.clientY };
+        setCursorTilt(e);
+      }, { passive: true });
+      canvas.addEventListener("pointerup", endDrag);
+      canvas.addEventListener("pointercancel", endDrag);
+      canvas.addEventListener("lostpointercapture", endDrag);
+
+      const raycaster = new THREE.Raycaster();
+      const ndc = new THREE.Vector2();
+      const hitPoint = new THREE.Vector3();
+      const classifyPart = (p) => {
+        // Relay bank (four blue cubes) on the left half of the board.
+        if (p.x >= -0.036 && p.x <= 0.018 && p.z >= -0.043 && p.z <= 0.043 && p.y > 0.001) {
+          return { type: "relay", key: "relay", text: "4-channel relay · switches external loads up to 10 A" };
+        }
+        // ATmega328P DIP-28 on the right side of the board.
+        if (p.x >= 0.004 && p.x <= 0.03 && p.z >= -0.041 && p.z <= 0.025 && p.y > -0.009) {
+          return { type: "atmega", key: "atmega", text: "ATmega328P · 8-bit MCU running the control firmware" };
+        }
+        return null;
+      };
 
       const clock = new THREE.Clock();
       let visible = true;
       let raf = 0;
       let lastFrame = 0;
-      const tick = () => {
+      function tick() {
         raf = 0;
         if (!visible || document.hidden) return;
         const t = clock.getElapsedTime();
@@ -739,26 +905,89 @@ function mountHeroModel(container) {
         const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 1 / 60;
         lastFrame = now;
         const smooth = 1 - Math.pow(0.001, dt);
-        eased.x += (pointer.x - eased.x) * smooth;
-        eased.y += (pointer.y - eased.y) * smooth;
-        pivot.rotation.y = Math.sin(t / 2) * 0.5 + eased.x * 0.35;
-        pivot.rotation.x = Math.sin(t / 3) * 0.12 + eased.y * 0.2;
-        pivot.rotation.z = Math.sin(t / 4) * 0.05;
-        pivot.position.y = Math.sin(t * 1.1) * 0.06;
+        cursor.x += (cursor.tx - cursor.x) * smooth;
+        cursor.y += (cursor.ty - cursor.y) * smooth;
+
+        const tiltY = reduceMotion || !hoverFine ? 0 : cursor.x * 0.55;
+        const tiltX = reduceMotion || !hoverFine ? 0 : cursor.y * 0.32;
+        const idleY = reduceMotion ? 0 : Math.sin(t / 4.5) * 0.035;
+        rotY += (spin.y + tiltY + idleY - rotY) * smooth;
+        rotX += (spin.x + tiltX + (reduceMotion ? 0 : Math.sin(t / 6) * 0.02) - rotX) * smooth;
+        pivot.rotation.y = rotY;
+        pivot.rotation.x = rotX;
+        pivot.rotation.z = reduceMotion ? 0 : Math.sin(t / 7) * 0.018;
+        pivot.position.y = reduceMotion ? 0 : Math.sin(t * 1.1) * 0.04;
+        scene.updateMatrixWorld(true);
+
+        // Hover picking for component labels (mouse/pen hover only, never touch).
+        let nextHover = null;
+        if (hoverClient && !drag && hoverFine) {
+          const rect = canvas.getBoundingClientRect();
+          if (
+            hoverClient.x >= rect.left && hoverClient.x <= rect.right &&
+            hoverClient.y >= rect.top && hoverClient.y <= rect.bottom
+          ) {
+            ndc.x = ((hoverClient.x - rect.left) / rect.width) * 2 - 1;
+            ndc.y = -((hoverClient.y - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(ndc, camera);
+            const hits = raycaster.intersectObject(model, true);
+            if (hits.length) {
+              hitPoint.copy(hits[0].point);
+              model.worldToLocal(hitPoint);
+              hitPoint.sub(rawCenter);
+              nextHover = classifyPart(hitPoint);
+            }
+          }
+        }
+        const prevKey = hovered && hovered.key;
+        const nextKey = nextHover && nextHover.key;
+        if (prevKey !== nextKey) {
+          hovered = nextHover;
+          if (label) {
+            if (hovered) {
+              label.textContent = hovered.text;
+              label.classList.add("is-visible");
+            } else {
+              label.classList.remove("is-visible");
+            }
+          }
+          if (hovered && hovered.type === "relay") {
+            const nowMs = performance.now();
+            if (nowMs - lastHoverSound > 120) {
+              playRelayClick();
+              lastHoverSound = nowMs;
+            }
+          }
+        }
+        if (hovered && label && hoverClient) {
+          const rect = container.getBoundingClientRect();
+          const lx = Math.max(82, Math.min(rect.width - 82, hoverClient.x - rect.left));
+          const ly = Math.max(60, Math.min(rect.height - 46, hoverClient.y - rect.top - 18));
+          label.style.left = lx.toFixed(1) + "px";
+          label.style.top = ly.toFixed(1) + "px";
+        }
+
+        const ledTarget = hovered && hovered.type === "relay" ? 1.8 : 0;
+        ledLevel += (ledTarget - ledLevel) * Math.min(1, dt * 12);
+        ledMats.forEach((m) => { m.emissiveIntensity = ledLevel; });
+
         renderer.render(scene, camera);
         if (!reduceMotion) raf = requestAnimationFrame(tick);
+      }
+      const startTick = () => {
+        if (!raf && visible && !document.hidden) {
+          lastFrame = 0;
+          raf = requestAnimationFrame(tick);
+        }
       };
       new IntersectionObserver(([e]) => {
         visible = e.isIntersecting;
-        if (visible && !raf && !document.hidden) tick();
+        if (visible) startTick();
       }).observe(container);
       document.addEventListener("visibilitychange", () => {
-        if (!document.hidden && visible && !raf) {
-          lastFrame = 0;
-          tick();
-        }
+        if (!document.hidden && visible) startTick();
       }, { passive: true });
-      tick();
+      startTick();
       container.classList.add("is-ready");
     })
     .catch((err) => {
@@ -3091,6 +3320,347 @@ function heroSettled(container) {
   });
 }
 
+/* ---------- Hero rune circle: slow rotation + subtle cursor parallax ---------- */
+function setupHeroSpell() {
+  const hero = document.querySelector(".hero");
+  const wrap = hero && hero.querySelector(".spell-wrap");
+  if (!hero || !wrap) return;
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  let tx = 0, ty = 0, x = 0, y = 0, rot = 0;
+  let raf = 0, last = 0, visible = true;
+
+  function tick(now) {
+    raf = 0;
+    if (!visible || document.hidden) return;
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
+    last = now;
+    const k = Math.min(1, dt * 4);
+    x += (tx - x) * k;
+    y += (ty - y) * k;
+    rot += dt * 1.4; // one full turn every ~4.3 minutes
+    if (rot >= 360) rot -= 360;
+    wrap.style.setProperty("--spx", (x * 9).toFixed(2) + "px");
+    wrap.style.setProperty("--spy", (y * 7).toFixed(2) + "px");
+    wrap.style.setProperty("--srot", rot.toFixed(2) + "deg");
+    raf = requestAnimationFrame(tick);
+  }
+  const start = () => {
+    if (!raf && visible && !document.hidden) {
+      last = 0;
+      raf = requestAnimationFrame(tick);
+    }
+  };
+  if (fine) {
+    hero.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      const r = hero.getBoundingClientRect();
+      tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (r.width / 2)));
+      ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height / 2)) / (r.height / 2)));
+    }, { passive: true });
+    hero.addEventListener("pointerleave", () => { tx = 0; ty = 0; }, { passive: true });
+  }
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    if (visible) start();
+  }).observe(hero);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && visible) start();
+  }, { passive: true });
+  start();
+}
+
+/* ---------- Contact backdrops: Doomsday canvas sky (dark) + Battleworld (light) ---------- */
+function setupContactBackdrop() {
+  const section = document.getElementById("contact");
+  if (!section) return;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* Dark theme: animated Doomsday sky with twin planets, arc beams and drifting rocks */
+  const sky = section.querySelector(".contact-sky");
+  if (sky && sky.getContext) {
+    const ctx = sky.getContext("2d");
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const planets = [
+      "assets/images/contact-bg/dark-planet-a.webp",
+      "assets/images/contact-bg/dark-planet-b.webp",
+    ].map((src) => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    });
+    const R = Math.random;
+    const stars = Array.from({ length: 130 }, () => [R(), R(), R() * 1.4 + 0.3, R()]);
+    const rocks = Array.from({ length: 46 }, () => [R(), R() * 6.28, R() * 5 + 2, R()]);
+    let W = 0, H = 0, mx = 0, my = 0, tx = 0, ty = 0;
+    let px = -999, py = -999, active = 0, seen = true, last = 0, raf = 0;
+    let trail = [];
+
+    function bolt(ax, ay, bx, by, j, col, w) {
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      for (let i = 1; i < 9; i++) {
+        const k = i / 9;
+        ctx.lineTo(ax + (bx - ax) * k + (R() - 0.5) * j, ay + (by - ay) * k + (R() - 0.5) * j);
+      }
+      ctx.lineTo(bx, by);
+      ctx.strokeStyle = col;
+      ctx.lineWidth = w;
+      ctx.stroke();
+    }
+    function glow(gx, gy, r, col) {
+      const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, r);
+      g.addColorStop(0, col);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(gx - r, gy - r, r * 2, r * 2);
+    }
+    function draw(ms) {
+      if (!W || !H) return;
+      const t = ms / 1000;
+      mx += (tx - mx) * 0.06;
+      my += (ty - my) * 0.06;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#040a09";
+      ctx.fillRect(0, 0, W, H);
+      ctx.fillStyle = "#fff";
+      for (const [a, b, s, q] of stars) {
+        ctx.globalAlpha = 0.25 + 0.55 * Math.abs(Math.sin(t * 0.7 + q * 9));
+        ctx.fillRect(a * W - mx * 14 * s, b * H - my * 10 * s, s, s);
+      }
+      ctx.globalAlpha = 1;
+      const S = Math.max(W * 0.48, H * 0.75);
+      const near = (Math.sin(t * 0.25) * 0.5 + 0.5) * 0.05 + (1 - Math.min(1, Math.abs(mx))) * 0.03 * (px > 0);
+      const a = [W * (-0.01 + near) + mx * 34, H * (0.14 + near * 0.6) + my * 24];
+      const b = [W * (1.01 - near) + mx * 52, H * (0.88 - near * 0.6) + my * 36];
+      [a, b].forEach((p, i) => {
+        ctx.save();
+        ctx.translate(p[0], p[1]);
+        ctx.rotate(Math.sin(t * 0.06 + i * 3) * 0.14 + mx * 0.05);
+        const s = S * (i ? 1.08 : 1);
+        if (planets[i].complete && planets[i].naturalWidth) ctx.drawImage(planets[i], -s / 2, -s / 2, s, s);
+        ctx.restore();
+      });
+      ctx.globalCompositeOperation = "lighter";
+      const A = [a[0] + S * 0.38, a[1] + S * 0.18];
+      const B = [b[0] - S * 0.4, b[1] - S * 0.2];
+      for (let n = 0; n < 3; n++) {
+        const cx = W * (0.5 + 0.12 * (n - 1)) + mx * 90;
+        const cy = H * (0.02 + 0.09 * n) + my * 70;
+        const k = (t * 0.22 + n * 0.33) % 1;
+        ctx.beginPath();
+        ctx.moveTo(A[0], A[1]);
+        ctx.quadraticCurveTo(cx, cy, B[0], B[1]);
+        ctx.strokeStyle = n === 1 ? "rgba(255,138,74,.22)" : "rgba(125,255,138,.22)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        for (let j = 0; j < 10; j++) {
+          const u = (k + j * 0.008) % 1;
+          const v = 1 - u;
+          glow(
+            v * v * A[0] + 2 * v * u * cx + u * u * B[0],
+            v * v * A[1] + 2 * v * u * cy + u * u * B[1],
+            3 + j,
+            n === 1 ? "rgba(255,150,80,.35)" : "rgba(130,255,150,.35)"
+          );
+        }
+      }
+      for (const [P, col] of [[A, "125,255,170"], [B, "255,150,80"]]) {
+        const f = 0.6 + 0.4 * Math.sin(t * 2 + P[0]);
+        glow(P[0], P[1], S * 0.16 * f, "rgba(" + col + ",.55)");
+        glow(P[0], P[1], S * 0.05, "rgba(255,245,210,.9)");
+        if (!calm && R() < 0.16) {
+          for (let i = 0; i < 3; i++) {
+            const g = R() * 6.28;
+            const l = S * (0.1 + R() * 0.18);
+            bolt(P[0], P[1], P[0] + Math.cos(g) * l, P[1] + Math.sin(g) * l, 22, "rgba(255,236,190,.85)", 1);
+          }
+        }
+      }
+      ctx.globalCompositeOperation = "source-over";
+      rocks.forEach(([d, g, s, q], i) => {
+        const P = i % 2 ? A : B;
+        const k = (d + t * 0.035 * (0.4 + q)) % 1;
+        const r = k * S * 0.55;
+        let rx = P[0] + Math.cos(g) * r + mx * s * 5;
+        let ry = P[1] + Math.sin(g) * r + my * s * 4;
+        const dx = rx - px, dy = ry - py;
+        const h = Math.hypot(dx, dy);
+        if (h < 110) { rx += (dx / h) * (110 - h) * 0.6; ry += (dy / h) * (110 - h) * 0.6; }
+        ctx.save();
+        ctx.translate(rx, ry);
+        ctx.rotate(t * (q - 0.5) * 2 + g);
+        ctx.globalAlpha = 1 - k;
+        ctx.fillStyle = q > 0.5 ? "#8d6650" : "#4d3a30";
+        ctx.beginPath();
+        ctx.moveTo(-s, -s * 0.4);
+        ctx.lineTo(s * 0.3, -s);
+        ctx.lineTo(s, s * 0.3);
+        ctx.lineTo(-s * 0.2, s * 0.8);
+        ctx.fill();
+        ctx.restore();
+      });
+      ctx.globalCompositeOperation = "lighter";
+      const age = performance.now() - active;
+      if (px > 0 && age < 900) glow(px, py, 70, "rgba(125,255,138," + 0.35 * (1 - age / 900) + ")");
+      trail = trail.filter((p) => performance.now() - p[2] < 350);
+      for (let i = 1; i < trail.length; i++) {
+        bolt(
+          trail[i - 1][0], trail[i - 1][1], trail[i][0], trail[i][1],
+          14, "rgba(190,255,200," + (i / trail.length) * 0.8 + ")", 1.4
+        );
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+    const darkVisible = () => seen && !document.hidden && sky.offsetParent !== null;
+    function size() {
+      W = section.clientWidth;
+      H = section.clientHeight;
+      if (!W || !H) return;
+      sky.width = Math.round(W * dpr);
+      sky.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (calm) draw(0);
+    }
+    function loop(ms) {
+      raf = 0;
+      if (!darkVisible()) return;
+      if (ms - last > 30) {
+        last = ms;
+        draw(ms || 0);
+      }
+      if (!calm) raf = requestAnimationFrame(loop);
+    }
+    const startSky = () => {
+      if (!calm && !raf && darkVisible()) {
+        last = 0;
+        raf = requestAnimationFrame(loop);
+      }
+    };
+    new ResizeObserver(size).observe(section);
+    new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting;
+      if (seen) startSky();
+    }).observe(section);
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) startSky(); }, { passive: true });
+    planets.forEach((img) => {
+      img.addEventListener("load", () => {
+        if (calm) draw(0);
+        else startSky();
+      }, { once: true });
+    });
+    new MutationObserver(() => {
+      size();
+      startSky();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    const moveSky = (e) => {
+      if (sky.offsetParent === null) return;
+      const r = section.getBoundingClientRect();
+      px = e.clientX - r.left;
+      py = e.clientY - r.top;
+      tx = (px / r.width) * 2 - 1;
+      ty = (py / r.height) * 2 - 1;
+      active = performance.now();
+      trail.push([px, py, active]);
+      if (trail.length > 14) trail.shift();
+      startSky();
+      if (calm && darkVisible()) draw(0);
+    };
+    section.addEventListener("pointermove", moveSky, { passive: true });
+    section.addEventListener("pointerdown", moveSky, { passive: true });
+    section.addEventListener("pointerleave", () => {
+      tx = ty = 0;
+      px = py = -999;
+      startSky();
+    }, { passive: true });
+    size();
+    startSky();
+  }
+
+  /* Light theme: Battleworld stage parallax, orb drift and golden cursor dust */
+  const bw = section.querySelector(".contact-battleworld");
+  if (bw) {
+    const dustCanvas = bw.querySelector(".bw-dust");
+    const dustCtx = dustCanvas ? dustCanvas.getContext("2d") : null;
+    const earths = [...bw.querySelectorAll(".bw-stage .bw-a, .bw-stage .bw-b")];
+    const lightVisible = () => !document.hidden && bw.offsetParent !== null;
+    let dtx = 0, dty = 0, dmx = 0, dmy = 0, dust = [], draf = 0;
+
+    function dustTick() {
+      draf = 0;
+      if (!lightVisible()) return;
+      const w = bw.clientWidth, h = bw.clientHeight;
+      if (!w || !h) return;
+      if (dustCanvas.width !== w || dustCanvas.height !== h) {
+        dustCanvas.width = w;
+        dustCanvas.height = h;
+      }
+      dmx += (dtx - dmx) * 0.08;
+      dmy += (dty - dmy) * 0.08;
+      bw.style.setProperty("--mx", dmx.toFixed(3));
+      bw.style.setProperty("--my", dmy.toFixed(3));
+      if (dustCtx) {
+        dustCtx.clearRect(0, 0, w, h);
+        dust = dust.filter((p) => (p.l -= 0.018) > 0);
+        for (const p of dust) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.02;
+          dustCtx.globalAlpha = p.l;
+          dustCtx.fillStyle = p.c;
+          dustCtx.beginPath();
+          dustCtx.arc(p.x, p.y, p.s * p.l, 0, Math.PI * 2);
+          dustCtx.fill();
+        }
+        dustCtx.globalAlpha = 1;
+      }
+      const moving = dust.length || Math.abs(dtx - dmx) + Math.abs(dty - dmy) > 0.002;
+      if (moving) draf = requestAnimationFrame(dustTick);
+    }
+    const startDust = () => {
+      if (calm || draf || !lightVisible()) return;
+      draf = requestAnimationFrame(dustTick);
+    };
+    if (!calm) {
+      const moveLight = (e) => {
+        if (bw.offsetParent === null) return;
+        const r = section.getBoundingClientRect();
+        const px = e.clientX - r.left;
+        const py = e.clientY - r.top;
+        dtx = (px / r.width) * 2 - 1;
+        dty = (py / r.height) * 2 - 1;
+        for (const el of earths) {
+          const b = el.getBoundingClientRect();
+          el.classList.toggle(
+            "pull",
+            Math.hypot(e.clientX - b.left - b.width / 2, e.clientY - b.top - b.height / 2) < b.width * 0.7
+          );
+        }
+        if (dustCtx) {
+          for (let i = 0; i < 3 && dust.length < 120; i++) {
+            dust.push({
+              x: px, y: py,
+              vx: (Math.random() - 0.5) * 1.6,
+              vy: -Math.random(),
+              s: 1.5 + Math.random() * 3,
+              l: 1,
+              c: Math.random() < 0.5 ? "#c8921f" : "#e9b53f",
+            });
+          }
+        }
+        startDust();
+      };
+      section.addEventListener("pointermove", moveLight, { passive: true });
+      section.addEventListener("pointerdown", moveLight, { passive: true });
+      section.addEventListener("pointerleave", () => {
+        dtx = dty = 0;
+        earths.forEach((el) => el.classList.remove("pull"));
+        startDust();
+      }, { passive: true });
+    }
+  }
+}
+
 function deferHeroModel(container) {
   if (!container) return;
   const start = () => {
@@ -3114,6 +3684,8 @@ async function init() {
   setupGlassTouch();
   setupChrome();
   setupClickFX();
+  setupHeroSpell();
+  setupContactBackdrop();
   document.getElementById("year").textContent = new Date().getFullYear();
   const heroModel = document.getElementById("hero-model");
   setupLightbox();

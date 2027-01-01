@@ -5,9 +5,9 @@
   .core { fill: #ffd27a; stroke: none; filter: drop-shadow(0 0 8px #ffb347); }
   .ember { fill: #ffc76b; stroke: none; animation: ember 5s ease-in-out infinite; }
   .spin { transform-origin: 400.0px 400.0px; }
-  .outer { animation: spin 80s linear infinite; }
-  .sq { animation: spinrev 52s linear infinite; stroke: #ff9a2e; }
-  .inner { animation: spin 34s linear infinite; stroke: #ffd27a; }
+  .outer { animation: spin 200s linear infinite; }
+  .sq { animation: spinrev 260s linear infinite; stroke: #ff9a2e; }
+  .inner { animation: spin 150s linear infinite; stroke: #ffd27a; }
   @keyframes spin { to { transform: rotate(360deg); } }
   @keyframes spinrev { to { transform: rotate(-360deg); } }
   @keyframes ember { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
