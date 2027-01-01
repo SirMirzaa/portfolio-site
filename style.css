@@ -62,21 +62,20 @@ body {
   transition: background 0.5s var(--ease), color 0.3s;
 }
 /* Dark mode gradient overlay */
-body:not([data-theme="light"])::after {
+html:not([data-theme="light"]) body::after {
   content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background:
     radial-gradient(circle at 50% -10%, rgba(120,207,110,0.09), transparent 34rem),
     linear-gradient(180deg, #08130d 0%, transparent 42%, #040906 100%);
 }
-/* Light mode gradient overlay */
-[data-theme="light"] body::after,
-body[data-theme="light"]::after {
-  content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+/* Light mode: luminous ivory backdrop painted on the body so the Darkhold rune field stays visible above it */
+[data-theme="light"] body,
+body[data-theme="light"] {
   background:
-    url('assets/images/god-emperor-backdrop.webp') center/cover no-repeat,
-    radial-gradient(circle at 50% -10%, rgba(212,175,55,0.12), transparent 34rem),
-    linear-gradient(180deg, #ebe5da 0%, transparent 42%, #e8dfc8 100%);
-  opacity: 0.9;
+    radial-gradient(circle at 50% -10%, rgba(212,175,55,0.14), transparent 34rem),
+    linear-gradient(180deg, rgba(235,229,218,.42) 0%, rgba(235,229,218,.12) 42%, rgba(232,223,200,.62) 100%),
+    url('assets/images/god-emperor-backdrop.webp') center / cover fixed no-repeat,
+    var(--bg);
 }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
@@ -89,7 +88,7 @@ body::before {
   transition: opacity 0.3s;
 }
 [data-theme="light"] body::before { opacity: 0.09; }
-body > *:not(script):not(style) { position: relative; z-index: 1; }
+body > *:not(script):not(style) { position: relative; z-index: 2; }
 /* Scanline overlay */
 body > .scanline-overlay {
   content: ""; position: fixed; inset: 0; z-index: 1000; pointer-events: none;
@@ -99,7 +98,7 @@ body > .scanline-overlay {
 [data-theme="light"] .scanline-overlay { opacity: 0.02; }
 /* Darkhold rune motif: arcane sigils woven across both themes */
 body > .darkhold-overlay {
-  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
   background: var(--accent);
   opacity: 0.085;
   -webkit-mask-image: url('assets/images/darkhold-pattern.svg');
@@ -113,7 +112,11 @@ body > .darkhold-overlay {
   animation: darkhold-drift 180s linear infinite;
   transition: opacity 0.5s var(--ease);
 }
-[data-theme="light"] .darkhold-overlay { opacity: 0.11; }
+[data-theme="light"] .darkhold-overlay {
+  opacity: 0.24;
+  background: #a97b1f;
+  mix-blend-mode: multiply;
+}
 @keyframes darkhold-drift {
   from { -webkit-mask-position: 0 0; mask-position: 0 0; }
   to { -webkit-mask-position: 1120px 1120px; mask-position: 1120px 1120px; }
@@ -121,7 +124,7 @@ body > .darkhold-overlay {
 @media (prefers-reduced-motion: reduce) {
   .darkhold-overlay { animation: none; }
 }
-body > *:not(script):not(style) { position: relative; z-index: 1; }
+body > *:not(script):not(style) { position: relative; z-index: 2; }
 ::selection { background: var(--accent); color: var(--bg); }
 a { color: inherit; text-decoration: none; }
 ul { list-style: none; }
@@ -2319,7 +2322,7 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   filter: drop-shadow(0 26px 46px rgba(0,0,0,0.5)) drop-shadow(0 0 34px rgba(120,207,110,0.16));
 }
 [data-theme="light"] .about-photo:has(.earth-rig) {
-  filter: drop-shadow(0 20px 34px rgba(90,66,20,0.22)) drop-shadow(0 0 30px rgba(120,207,110,0.14));
+  filter: drop-shadow(0 20px 34px rgba(90,66,20,0.22)) drop-shadow(0 0 30px rgba(184,134,11,0.16));
 }
 .about-photo:has(.earth-rig)::before,
 .about-photo:has(.earth-rig)::after { display: none; }
@@ -2380,6 +2383,39 @@ html.cursor-on .cursor-arrow { opacity: 1; }
 .earth-glare {
   transform: translateZ(90px); mix-blend-mode: screen;
   background: radial-gradient(circle at var(--x, 30%) var(--y, 20%), rgba(190,255,210,.28), transparent 45%);
+}
+/* Light mode (God Emperor): ivory and antique-gold variant from kartu-earth1218-light */
+[data-theme="light"] .earth-g1 { stop-color: #fffaf0; }
+[data-theme="light"] .earth-g2 { stop-color: #f5ead2; }
+[data-theme="light"] .earth-g3 { stop-color: #e8d5aa; }
+[data-theme="light"] .earth-body,
+[data-theme="light"] .earth-frame,
+[data-theme="light"] .earth-panel,
+[data-theme="light"] .earth-runelist,
+[data-theme="light"] .earth-win-outline,
+[data-theme="light"] .earth-lines,
+[data-theme="light"] .earth-back-runes { stroke: #8a6420; }
+[data-theme="light"] .earth-panel { fill: #efdfb9; }
+[data-theme="light"] .earth-win-bg { fill: #cdb987; }
+[data-theme="light"] .earth-hint { fill: #3d2c0c; }
+[data-theme="light"] .earth-badge,
+[data-theme="light"] .earth-bars { fill: #8a6420; }
+[data-theme="light"] .earth-badge-text { fill: #fff8e8; }
+[data-theme="light"] .earth-id { fill: #2e2210; }
+[data-theme="light"] .earth-back-bg { fill: #e8d5aa; }
+[data-theme="light"] .earth-back-title { fill: #2e2210; }
+[data-theme="light"] .earth-back-sub { fill: #6b4d16; }
+[data-theme="light"] .earth-holo {
+  mix-blend-mode: multiply;
+  background:
+    radial-gradient(circle at var(--x, 30%) var(--y, 20%), rgba(255,215,120,.55), transparent 45%),
+    radial-gradient(ellipse at 50% 110%, rgba(214,160,50,.5), transparent 55%);
+}
+[data-theme="light"] .earth-card.is-ghost .earth-layer { filter: drop-shadow(0 0 3px rgba(184,134,11,.3)); }
+[data-theme="light"] .earth-holo-svg { stroke: #b8860b; }
+[data-theme="light"] .earth-holo .ember { fill: #d4a22f; }
+[data-theme="light"] .earth-glare {
+  background: radial-gradient(circle at var(--x, 30%) var(--y, 20%), rgba(255,236,170,.34), transparent 45%);
 }
 
 .earth-controls {
