@@ -829,6 +829,13 @@ const loadSTLThree = () => Promise.all([
   import("three/addons/loaders/STLLoader.js"),
   import("three/addons/controls/OrbitControls.js"),
 ]);
+const loadSimThree = () => Promise.all([
+  loadThreeCore(),
+  import("three/addons/loaders/STLLoader.js"),
+  import("three/addons/controls/OrbitControls.js"),
+  import("three/addons/utils/BufferGeometryUtils.js"),
+  import("three/addons/environments/RoomEnvironment.js"),
+]);
 const loadBirotorThree = () => Promise.all([
   loadThreeCore(),
   import("three/addons/controls/OrbitControls.js"),
@@ -3211,44 +3218,46 @@ function buildVibrocapSchematic() {
   const DRAIN_PER_MIN = 0.6;
   const MIN_SUN = 0.25;
 
-  const W = 124, H = 66;
-  const BLOCKS = {
-    solar: [4, 6, "Solar panel"], mppt: [148, 6, "MPPT"], cap: [292, 6, "Supercaps"],
-    ats: [4, 104, "Auto switch"], inverter: [148, 104, "Inverter"], lvd: [292, 104, "LVD guard"],
-    cleaner: [4, 202, "Cleaner"], grid: [148, 202, "PLN wall"], dashboard: [292, 202, "Phone view"]
+  // Floor plan of the 3D scene: [x, z, label]
+  const PLAN = {
+    solar: [-3.6, -3.8, "Solar panel"], mppt: [0, -3.8, "MPPT"], cap: [3.6, -3.8, "Supercaps"],
+    ats: [-3.6, 0, "Auto switch"], inverter: [0, 0, "Inverter"], lvd: [3.6, 0, "LVD guard"],
+    cleaner: [-3.6, 3.8, "Cleaner"], grid: [0, 3.8, "PLN wall"], dashboard: [3.6, 3.8, "Phone view"]
   };
-  const WIRES = [
-    { id: "charge", d: "M128 39H148", tone: "#ffcf4a" },
-    { id: "charge", d: "M272 39H292", tone: "#ffcf4a" },
-    { id: "solar", d: "M354 72V104", tone: "#6fa8ff" },
-    { id: "solar", d: "M292 137H272", tone: "#6fa8ff" },
-    { id: "solar", d: "M148 137H128", tone: "#6fa8ff" },
-    { id: "grid", d: "M210 202V186H100V170", tone: "#ffb45e" },
-    { id: "load", d: "M44 170V202", tone: "#7fd4ff" }
+  const CABLES = [
+    { id: "charge", tone: 0xffcf4a, path: [[-2.25, -3.8], [-1.35, -3.8]] },
+    { id: "charge", tone: 0xffcf4a, path: [[1.35, -3.8], [2.25, -3.8]] },
+    { id: "solar", tone: 0x6fa8ff, path: [[4.95, -3.8], [5.3, -3.8], [5.3, 0], [4.95, 0]] },
+    { id: "solar", tone: 0x6fa8ff, path: [[2.25, 0], [1.35, 0]] },
+    { id: "solar", tone: 0x6fa8ff, path: [[-1.35, -0.4], [-2.25, -0.4]] },
+    { id: "grid", tone: 0xffb45e, path: [[-1.35, 3.8], [-1.8, 3.8], [-1.8, 0.6], [-2.25, 0.6]] },
+    { id: "load", tone: 0x7fd4ff, path: [[-4.95, 0], [-5.3, 0], [-5.3, 3.8], [-4.95, 3.8]] }
   ];
 
-  const diagram = () => {
-    const wires = WIRES.map((w) => `<path class="vc-pipe" d="${w.d}"/><path class="vc-pulse" data-flow="${w.id}" d="${w.d}" stroke="${w.tone}"/>`).join("");
-    const blocks = Object.entries(BLOCKS).map(([key, [x, y, name]]) => {
-      const n = NODES[key];
-      return `<g class="vc-blk" transform="translate(${x} ${y})" data-key="${key}" style="--vc-tone:${n.tone}" tabindex="0" role="button" aria-pressed="false" aria-label="${n.name}: ${n.tag}">
-        <rect class="vc-blk-bg" width="${W}" height="${H}" rx="10"/>
-        ${key === "cap" ? `<rect class="vc-tank" x="8" y="54" width="108" height="5" rx="2.5"/><rect class="vc-tank-fill" x="8" y="54" width="0" height="5" rx="2.5"/><path class="vc-tank-cut" d="M${8 + 108 * (V_CUT - V_MIN) / (V_MAX - V_MIN)} 51V62"/>` : ""}
-        <g class="vc-blk-ico" transform="translate(7 ${key === "cap" ? 11 : 17}) scale(.5)">${ILLUS[key]}</g>
-        <text class="vc-blk-name" x="44" y="${key === "cap" ? 25 : 30}">${name}</text>
-        <text class="vc-blk-value" data-value="${key}" x="44" y="${key === "cap" ? 41 : 46}"></text>
-      </g>`;
-    }).join("");
-    return `<svg class="vc-svg" viewBox="0 0 420 274" role="group" aria-label="VIBROCAP energy flow">${wires}${blocks}</svg>`;
-  };
-
-  const root = el("div", "vibro-sch");
+  const root = el("div", "vibro-sch vibro-sim");
   const head = el("div", "vc-head");
   head.append(el("div", "vc-title", "Follow the energy"), el("span", "vc-note", "1 second = 1 minute"));
   const status = el("p", "vc-status");
   status.setAttribute("aria-live", "polite");
-  const flow = el("div", "vc-flow");
-  flow.innerHTML = diagram();
+  const flow = el("div", "gimbal-stage vibro-stage");
+  const labels = el("div", "vc-labels");
+  const labelNodes = {}, values = {};
+  Object.entries(PLAN).forEach(([key, [, , name]]) => {
+    const btn = el("button", "vc-node");
+    btn.type = "button";
+    btn.dataset.key = key;
+    btn.style.setProperty("--vc-tone", NODES[key].tone);
+    values[key] = el("span");
+    values[key].dataset.value = key;
+    btn.append(el("strong", null, name), values[key]);
+    labelNodes[key] = btn;
+    labels.append(btn);
+  });
+  const tank = el("i", "vc-level");
+  const fill = el("i");
+  tank.append(fill);
+  labelNodes.cap.append(tank);
+  flow.append(labels);
 
   const controls = el("div", "sim-controls");
   const sunLabel = el("label", "sim-slider");
@@ -3272,8 +3281,10 @@ function buildVibrocapSchematic() {
   root.append(head, status, flow, controls, parts, info, el("p", "vc-note", "Charging follows the measured run. Drain speed and the 14 V reconnect point are illustrative."));
 
   const viewer = createVibrocapViewer(root);
+  let selected = null;
   const select = (key) => {
     const n = NODES[key];
+    selected = key;
     root.querySelectorAll("[data-key]").forEach((node) => {
       const on = node.dataset.key === key;
       node.classList.toggle("is-active", on);
@@ -3290,39 +3301,31 @@ function buildVibrocapSchematic() {
   };
   root.querySelectorAll("[data-key]").forEach((node) => {
     node.addEventListener("click", () => select(node.dataset.key));
-    if (node.tagName !== "BUTTON") {
-      node.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(node.dataset.key); }
-      });
-    }
   });
 
   let volts = 11.5, connected = true, cleanerOn = true, raf = 0, last = 0, visible = false;
-  const values = {};
-  flow.querySelectorAll("[data-value]").forEach((node) => { values[node.dataset.value] = node; });
-  const fill = flow.querySelector(".vc-tank-fill");
+  let flows = {};
   const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
 
   const paint = () => {
     const sun = Number(sunInput.value) / 100;
     const charging = sun >= MIN_SUN && volts < V_MAX;
-    const active = {
+    flows = {
       charge: charging,
       solar: cleanerOn && connected,
       grid: cleanerOn && !connected,
       load: cleanerOn
     };
-    flow.querySelectorAll("[data-flow]").forEach((p) => p.classList.toggle("is-on", active[p.dataset.flow]));
-    fill.setAttribute("width", String(108 * (volts - V_MIN) / (V_MAX - V_MIN)));
+    fill.style.width = `${(100 * (volts - V_MIN) / (V_MAX - V_MIN)).toFixed(1)}%`;
     fill.classList.toggle("is-low", !connected);
     setText(values.solar, sun ? `${Math.round(sun * 100)}% sun` : "Dark");
     setText(values.mppt, charging ? "Charging" : volts >= V_MAX ? "Full" : "Waiting");
     setText(values.cap, `${volts.toFixed(1)} V`);
     setText(values.lvd, connected ? "Connected" : "Cut off");
-    setText(values.inverter, active.solar ? "DC to AC" : "Idle");
+    setText(values.inverter, flows.solar ? "DC to AC" : "Idle");
     setText(values.ats, connected ? "On stored" : "On PLN");
     setText(values.cleaner, cleanerOn ? "Running" : "Off");
-    setText(values.grid, active.grid ? "Supplying" : "Standby");
+    setText(values.grid, flows.grid ? "Supplying" : "Standby");
     setText(values.dashboard, `${volts.toFixed(1)} V live`);
     setText(sunOut, `${sunInput.value}%`);
     loadBtn.setAttribute("aria-pressed", String(cleanerOn));
@@ -3358,6 +3361,148 @@ function buildVibrocapSchematic() {
   sunInput.addEventListener("input", paint);
   loadBtn.addEventListener("click", () => { cleanerOn = !cleanerOn; paint(); });
 
+  const dispose3D = mountSim3D(root, flow, "3D view of the VIBROCAP energy path. Drag to orbit, click a part for details.", async ({ T, scene, camera, controls: orbit }) => {
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const factories = createVibrocapModelFactories(T);
+    const add = (parent, geometry, material, x = 0, y = 0, z = 0) => {
+      const mesh = new T.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      parent.add(mesh);
+      return mesh;
+    };
+    const glowMat = (color, opacity = 1) => new T.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: opacity === 1 });
+
+    const nodes = {}, pads = {};
+    Object.entries(PLAN).forEach(([key, [x, z]]) => {
+      const g = new T.Group();
+      g.position.set(x, 0, z);
+      g.userData.key = key;
+      pads[key] = add(g, new T.BoxGeometry(2.7, 0.08, 2.2), new T.MeshStandardMaterial({ color: 0x6f8f78, roughness: 0.8, transparent: true, opacity: 0.3 }), 0, -0.04);
+      const model = factories[key]();
+      const box = new T.Box3().setFromObject(model);
+      const size = box.getSize(new T.Vector3()), center = box.getCenter(new T.Vector3());
+      const k = 2 / Math.max(size.x, size.y, size.z);
+      model.scale.setScalar(k);
+      model.position.set(-center.x * k, -box.min.y * k, -center.z * k);
+      const holder = new T.Group();
+      holder.add(model);
+      g.add(holder);
+      scene.add(g);
+      nodes[key] = { group: g, holder, height: size.y * k };
+    });
+    const capMats = new Set();
+    nodes.cap.holder.traverse((o) => { if (o.material && o.material.color.getHex() === 0x214ca8) capMats.add(o.material); });
+
+    const cables = CABLES.map(({ id, tone, path }) => {
+      const pts = path.map(([x, z]) => new T.Vector3(x, 0.06, z));
+      const lengths = pts.slice(1).map((p, i) => p.distanceTo(pts[i]));
+      const total = lengths.reduce((a, b) => a + b, 0);
+      const sleeve = new T.MeshStandardMaterial({ color: 0x56635b, roughness: 0.7 });
+      pts.slice(1).forEach((p, i) => {
+        const pipe = add(scene, new T.CylinderGeometry(0.06, 0.06, lengths[i], 10), sleeve);
+        pipe.position.copy(p).add(pts[i]).multiplyScalar(0.5);
+        pipe.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), p.clone().sub(pts[i]).normalize());
+        add(scene, new T.SphereGeometry(0.06, 10, 8), sleeve).position.copy(p);
+      });
+      const count = Math.max(2, Math.round(total / 0.5));
+      const pulseMat = glowMat(tone);
+      const pulses = Array.from({ length: count }, () => add(scene, new T.SphereGeometry(0.12, 14, 10), pulseMat));
+      return { id, pts, lengths, total, pulses };
+    });
+    const along = (cable, distance, out) => {
+      let d = distance % cable.total, i = 0;
+      while (i < cable.lengths.length - 1 && d > cable.lengths[i]) d -= cable.lengths[i++];
+      return out.lerpVectors(cable.pts[i], cable.pts[i + 1], Math.min(1, d / cable.lengths[i]));
+    };
+
+    const sunAt = new T.Vector3(-4.9, 2.6, -4.9), panelAt = new T.Vector3(-3.6, 0.35, -3.8);
+    const sunBall = add(scene, new T.SphereGeometry(0.38, 28, 20), glowMat(0xffcf4a));
+    sunBall.position.copy(sunAt);
+    const rayGeo = new T.CylinderGeometry(0.3, 0.95, sunAt.distanceTo(panelAt), 28, 1, true);
+    const ray = add(scene, rayGeo, new T.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false }));
+    ray.position.copy(sunAt).add(panelAt).multiplyScalar(0.5);
+    ray.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), sunAt.clone().sub(panelAt).normalize());
+
+    const lamp = (key) => add(nodes[key].group, new T.SphereGeometry(0.13, 16, 12), new T.MeshBasicMaterial(), 1.15, 0.12, -0.9);
+    const lvdLamp = lamp("lvd"), atsLamp = lamp("ats");
+    const bubbleMat = glowMat(0xbfeaff, 0.75);
+    const bubbles = Array.from({ length: 10 }, (_, i) => add(nodes.cleaner.group, new T.SphereGeometry(0.05 + (i % 3) * 0.02, 10, 8), bubbleMat, Math.sin(i * 2.4) * 0.65, 0, Math.cos(i * 3.7) * 0.4));
+
+    const canvas = flow.querySelector("canvas");
+    const raycaster = new T.Raycaster(), pointer = new T.Vector2();
+    let down = null;
+    canvas.addEventListener("pointerdown", (e) => { down = [e.clientX, e.clientY]; });
+    canvas.addEventListener("click", (e) => {
+      if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
+      const r = canvas.getBoundingClientRect();
+      pointer.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
+      raycaster.setFromCamera(pointer, camera);
+      const hit = raycaster.intersectObjects(Object.values(nodes).map((n) => n.group), true)[0];
+      let node = hit && hit.object;
+      while (node && !node.userData.key) node = node.parent;
+      if (node) select(node.userData.key);
+    });
+
+    orbit.minPolarAngle = 0.45;
+    orbit.maxPolarAngle = 1.1;
+    orbit.minAzimuthAngle = -0.5;
+    orbit.maxAzimuthAngle = 0.5;
+    orbit.target.set(0, 0.2, 0.5);
+    camera.position.set(1.2, 12, 11);
+    const corners = [];
+    for (const x of [-5.6, 5.6]) for (const [y, z] of [[0, 6.2], [0, -5], [2.9, -5]]) corners.push(new T.Vector3(x, y, z));
+    const dir = new T.Vector3(), right = new T.Vector3(), up = new T.Vector3(), v = new T.Vector3();
+    const tone = new T.Color();
+    let time = 0;
+
+    return (dt) => {
+      if (!calm) time += dt;
+      const sun = Number(sunInput.value) / 100;
+      cables.forEach((cable) => cable.pulses.forEach((p, i) => {
+        p.visible = Boolean(flows[cable.id]);
+        along(cable, time * 1.1 + i * cable.total / cable.pulses.length, p.position);
+      }));
+      sunBall.scale.setScalar(0.5 + sun * 0.6);
+      sunBall.material.opacity = 0.2 + sun * 0.8;
+      ray.material.opacity = sun * 0.24;
+      ray.visible = sun > 0;
+      capMats.forEach((m) => { m.emissive.setHex(0x3b82ff); m.emissiveIntensity = (volts - V_MIN) / (V_MAX - V_MIN) * 0.9; });
+      lvdLamp.material.color.setHex(connected ? 0x35e06f : 0xff3326);
+      atsLamp.material.color.setHex(connected ? 0x6fa8ff : 0xffb45e);
+      nodes.cleaner.holder.position.x = cleanerOn && !calm ? Math.sin(time * 60) * 0.012 : 0;
+      bubbles.forEach((b, i) => {
+        const t = (time * 0.7 + i * 0.37) % 1;
+        b.visible = cleanerOn;
+        b.position.y = nodes.cleaner.height + t * 0.5;
+        b.scale.setScalar(1 - t * 0.7);
+      });
+      Object.entries(pads).forEach(([key, pad]) => {
+        const on = key === selected;
+        pad.material.color.copy(tone.set(on ? NODES[key].tone : 0x6f8f78));
+        pad.material.opacity = on ? 0.65 : 0.3;
+      });
+
+      // Fit the whole floor plan, labels included, at any aspect ratio and orbit angle
+      dir.copy(camera.position).sub(orbit.target).normalize();
+      right.set(0, 1, 0).cross(dir).normalize();
+      up.copy(dir).cross(right);
+      const tan = Math.tan(camera.fov * Math.PI / 360);
+      let distance = 0;
+      corners.forEach((c) => {
+        v.copy(c).sub(orbit.target);
+        distance = Math.max(distance, v.dot(dir) + Math.max(Math.abs(v.dot(right)) / (tan * camera.aspect), Math.abs(v.dot(up)) / tan));
+      });
+      camera.position.copy(orbit.target).addScaledVector(dir, distance * 1.02);
+      camera.lookAt(orbit.target);
+      camera.updateMatrixWorld();
+      const w = flow.clientWidth, h = flow.clientHeight;
+      Object.entries(PLAN).forEach(([key, [x, z]]) => {
+        v.set(x, 0, z + 1.15).project(camera);
+        labelNodes[key].style.transform = `translate(-50%, 0) translate(${((v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - v.y) / 2 * h).toFixed(1)}px)`;
+      });
+    };
+  });
+
   select("solar");
   paint();
   root._cleanup = () => {
@@ -3365,7 +3510,365 @@ function buildVibrocapSchematic() {
     cancelAnimationFrame(raf);
     io.disconnect();
     viewer.dispose();
+    dispose3D();
   };
+  return root;
+}
+
+/* ---------- Shared 3D stage for the interactive demos ---------- */
+// build(ctx) returns update(dt); loading, visibility, sizing and disposal live here
+function mountSim3D(root, stage, label, build) {
+  const canvas = el("canvas");
+  canvas.setAttribute("aria-label", label);
+  const message = el("span", "gimbal-message", "Loading 3D");
+  stage.append(canvas, message);
+  let ctx = null, update = null, loading = false, disposed = false, visible = false, raf = 0, last = 0;
+
+  const resize = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!ctx || !w || !h) return;
+    ctx.renderer.setSize(w, h, false);
+    ctx.camera.aspect = w / h;
+    ctx.camera.updateProjectionMatrix();
+  };
+  const tick = (now) => {
+    raf = 0;
+    if (disposed || !visible || !update) return;
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
+    last = now;
+    update(dt);
+    ctx.controls.update();
+    ctx.renderer.render(ctx.scene, ctx.camera);
+    if (ctx.afterRender) ctx.afterRender();
+    raf = requestAnimationFrame(tick);
+  };
+  const start = () => {
+    if (disposed || !visible || !update || raf) return;
+    last = performance.now();
+    raf = requestAnimationFrame(tick);
+  };
+  const release = () => {
+    if (!ctx) return;
+    ctx.controls.dispose();
+    [ctx.scene, ...(ctx.extraScenes || [])].forEach((s) => s.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      [].concat(o.material || []).forEach((m) => { if (m.map) m.map.dispose(); m.dispose(); });
+    }));
+    ctx.envTarget.dispose();
+    ctx.renderer.dispose();
+    ctx.renderer.forceContextLoss();
+    ctx = null;
+  };
+  const load = async () => {
+    if (loading || disposed) return;
+    loading = true;
+    try {
+      const [T, { STLLoader }, { OrbitControls }, { toCreasedNormals }, { RoomEnvironment }] = await loadSimThree();
+      if (disposed) return;
+      const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.toneMapping = T.ACESFilmicToneMapping;
+      const scene = new T.Scene();
+      const pmrem = new T.PMREMGenerator(renderer);
+      const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
+      pmrem.dispose();
+      scene.environment = envTarget.texture;
+      scene.environmentIntensity = 0.55;
+      const key = new T.DirectionalLight(0xffffff, 2);
+      key.position.set(3, 5, 4);
+      scene.add(key);
+      const camera = new T.PerspectiveCamera(30, 1.5, 0.1, 100);
+      const controls = new OrbitControls(camera, canvas);
+      controls.enableZoom = false;
+      controls.enablePan = false;
+      controls.enableDamping = true;
+      canvas.style.touchAction = "pan-y";
+      ctx = { T, renderer, scene, camera, controls, envTarget };
+      const loader = new STLLoader();
+      ctx.loadSTL = async (src) => {
+        const raw = await loader.loadAsync(src);
+        const geometry = toCreasedNormals(raw, 0.6);
+        if (geometry !== raw) raw.dispose();
+        return geometry;
+      };
+      const ready = await build(ctx);
+      if (disposed) { release(); return; }
+      update = ready;
+      message.hidden = true;
+      root.classList.add("is-ready");
+      resize();
+      start();
+    } catch (err) {
+      if (disposed) { release(); return; }
+      console.warn(`${label} unavailable:`, err);
+      message.textContent = "3D is not available in this browser";
+    }
+  };
+  const io = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) { load(); start(); }
+  });
+  io.observe(stage);
+  const ro = new ResizeObserver(resize);
+  ro.observe(stage);
+  return () => {
+    if (disposed) return;
+    disposed = true;
+    cancelAnimationFrame(raf);
+    io.disconnect();
+    ro.disconnect();
+    // While build() is still loading, load() releases the scene itself
+    if (update) release();
+  };
+}
+
+/* ---------- Smart Hydration Bottle: interactive demo ---------- */
+function buildBottleSimulator() {
+  // Calibration values from the firmware, in millimetres and millilitres
+  const EMPTY_MM = 295, FULL_MM = 118, CAPACITY = 700;
+  const PARTS = {
+    tof: ["Distance sensor", "The VL53L0X fires invisible laser light at the water and times its return."],
+    esp: ["ESP32-C3", "The small computer that turns distance into millilitres and hosts the phone dashboard over its own WiFi."],
+    leds: ["LED ring", "Twelve lights that show the water status at a glance."],
+    buzzer: ["Buzzer", "Beeps when you ask the bottle where it is."],
+    battery: ["Battery", "A rechargeable LiPo cell keeps the electronics running away from a socket."]
+  };
+  const root = el("div", "vibro-sch bottle-sim");
+  const head = el("div", "vc-head");
+  const buttons = el("div", "vc-modes");
+  const button = (parent, label, pressed) => {
+    const b = el("button", "vc-mode", label);
+    b.type = "button";
+    if (pressed !== undefined) b.setAttribute("aria-pressed", String(pressed));
+    parent.append(b);
+    return b;
+  };
+  const insideBtn = button(buttons, "See inside", true);
+  const apartBtn = button(buttons, "Take apart", false);
+  const findBtn = button(buttons, "Find my bottle");
+  head.append(el("div", "vc-title", "How does a bottle know you are thirsty?"), buttons);
+  const status = el("p", "vc-status");
+  status.setAttribute("aria-live", "polite");
+  const stage = el("div", "gimbal-stage bottle-stage");
+
+  const controls = el("div", "sim-controls");
+  const slider = el("label", "sim-slider");
+  const input = el("input");
+  Object.assign(input, { type: "range", min: "0", max: String(CAPACITY), step: "10", value: "520" });
+  const inputOut = el("output");
+  slider.append(el("span", null, "Water"), input, inputOut);
+  controls.append(slider);
+  const drinkBtn = button(controls, "Drink 150 mL");
+  const refillBtn = button(controls, "Refill");
+
+  const readout = el("div", "gimbal-readout");
+  const cell = (label) => {
+    const box = el("div"), value = el("strong");
+    box.append(el("span", null, label), value);
+    readout.append(box);
+    return value;
+  };
+  const distanceOut = cell("Sensor to water"), volumeOut = cell("Water left"), levelOut = cell("Level"), statusOut = cell("Status");
+
+  const parts = el("div", "vc-parts");
+  parts.append(el("span", null, "Find a part"));
+  const partInfo = el("p", "vc-note bottle-part", "Pick a part to see where it sits.");
+  let selected = null, water = 520, shown = 520, apart = false, inside = true, findStart = -Infinity;
+  const partButtons = Object.entries(PARTS).map(([key, [name, text]]) => {
+    const b = button(parts, name, false);
+    b.addEventListener("click", () => {
+      selected = selected === key ? null : key;
+      if (selected) apart = true;
+      partInfo.textContent = selected ? text : "Pick a part to see where it sits.";
+      partButtons.forEach(([k, node]) => node.setAttribute("aria-pressed", String(k === selected)));
+      sync();
+    });
+    return [key, b];
+  });
+
+  const steps = el("ol", "gimbal-steps");
+  [["Measure", "Light from the lid bounces off the water surface."], ["Work out", "A longer trip means less water, so distance becomes millilitres."], ["Tell you", "The ring changes colour and the phone dashboard updates."]]
+    .forEach(([title, text]) => {
+      const li = el("li");
+      li.append(el("strong", null, title), el("span", null, text));
+      steps.append(li);
+    });
+  root.append(head, status, stage, controls, readout, parts, partInfo, steps,
+    el("p", "vc-note", "The sleeve and lid are the real printed parts. The inner bottle and the placement of the electronics are illustrative."));
+
+  const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+  const findAge = () => (performance.now() - findStart) / 1000;
+  const level = () => {
+    const pct = water / CAPACITY * 100;
+    return pct > 60 ? { name: "Optimal", color: 0x35e06f, text: "Plenty of water left. The ring glows green." }
+      : pct > 20 ? { name: "Time to drink", color: 0xff8a1f, text: "The level is dropping. The ring turns orange as a reminder." }
+        : { name: "Dehydrated", color: 0xff3326, text: "Almost empty. The ring turns red until you refill." };
+  };
+  const sync = () => {
+    const now = level();
+    input.value = String(water);
+    setText(inputOut, `${water} mL`);
+    setText(distanceOut, `${Math.round(EMPTY_MM - (EMPTY_MM - FULL_MM) * water / CAPACITY)} mm`);
+    setText(volumeOut, `${water} mL`);
+    setText(levelOut, `${Math.round(water / CAPACITY * 100)}%`);
+    setText(statusOut, now.name);
+    statusOut.style.color = `#${now.color.toString(16).padStart(6, "0")}`;
+    setText(status, findAge() < 3 ? "Beep, beep. The ring cycles through every colour so you can spot the bottle." : now.text);
+    insideBtn.setAttribute("aria-pressed", String(inside));
+    apartBtn.setAttribute("aria-pressed", String(apart));
+    setText(apartBtn, apart ? "Put together" : "Take apart");
+    drinkBtn.disabled = water === 0;
+  };
+  const setWater = (v) => { water = Math.max(0, Math.min(CAPACITY, v)); sync(); };
+  input.addEventListener("input", () => setWater(Number(input.value)));
+  drinkBtn.addEventListener("click", () => setWater(water - 150));
+  refillBtn.addEventListener("click", () => setWater(CAPACITY));
+  insideBtn.addEventListener("click", () => { inside = !inside; sync(); });
+  apartBtn.addEventListener("click", () => { apart = !apart; sync(); });
+  findBtn.addEventListener("click", () => { findStart = performance.now(); sync(); setTimeout(sync, 3050); });
+
+  const dispose = mountSim3D(root, stage, "3D smart bottle. Drag to orbit.", async ({ T, scene, camera, controls: orbit, loadSTL }) => {
+    const [sleeveGeo, lidGeo] = await Promise.all([loadSTL("assets/models/h2o-halo-bottle.stl"), loadSTL("assets/models/h2o-halo-lid.stl")]);
+    // Everything inside `world` is in millimetres, with y = 0 at the sleeve ceiling
+    const world = new T.Group();
+    world.scale.setScalar(0.01);
+    scene.add(world);
+    const mat = (color, roughness = 0.5, metalness = 0, extra = {}) => new T.MeshStandardMaterial({ color, roughness, metalness, ...extra });
+    const add = (parent, geometry, material, x = 0, y = 0, z = 0) => {
+      const mesh = new T.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      parent.add(mesh);
+      return mesh;
+    };
+    const group = (parent) => { const g = new T.Group(); parent.add(g); return g; };
+
+    const shellMat = mat(0xe3ebe5, 0.48, 0, { transparent: true, side: T.DoubleSide });
+    const lidMat = mat(0x3c8f63, 0.45, 0, { transparent: true, side: T.DoubleSide });
+    const sleeve = add(world, sleeveGeo, shellMat);
+    sleeve.rotation.z = Math.PI;
+    const lid = add(world, lidGeo, lidMat, 0, 53);
+    sleeve.renderOrder = lid.renderOrder = 4;
+
+    const SENSOR_Y = 14, BOTTOM = SENSOR_Y - EMPTY_MM;
+    const inner = group(world);
+    const profile = [[0, BOTTOM - 3], [32, BOTTOM - 3], [36.4, BOTTOM + 2], [36.4, -58], [34, -42], [25, -26], [22, -20], [22, -3]].map(([x, y]) => new T.Vector2(x, y));
+    const glass = add(inner, new T.LatheGeometry(profile, 72), mat(0xcfeee6, 0.06, 0, { transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false }));
+    glass.renderOrder = 3;
+    const waterGeo = new T.CylinderGeometry(35.6, 35.6, 1, 64, 1, true);
+    waterGeo.translate(0, 0.5, 0);
+    const waterBody = add(inner, waterGeo, mat(0x2f9be0, 0.12, 0, { transparent: true, opacity: 0.55, depthWrite: false }), 0, BOTTOM);
+    waterBody.renderOrder = 1;
+    const surfaceGeo = new T.CircleGeometry(35.6, 64);
+    surfaceGeo.rotateX(-Math.PI / 2);
+    const surface = add(inner, surfaceGeo, mat(0x8fd6ff, 0.08, 0.1, { transparent: true, opacity: 0.8, side: T.DoubleSide, depthWrite: false }));
+    surface.renderOrder = 2;
+
+    const beamGeo = new T.CylinderGeometry(1.2, 6, 1, 32, 1, true);
+    beamGeo.translate(0, -0.5, 0);
+    const beam = add(world, beamGeo, new T.MeshBasicMaterial({ color: 0xff5a7a, transparent: true, opacity: 0.35, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }));
+    const pulseGeo = new T.TorusGeometry(5, 0.9, 8, 32);
+    pulseGeo.rotateX(Math.PI / 2);
+    const pulse = add(world, pulseGeo, new T.MeshBasicMaterial({ color: 0xff8aa0, transparent: true }));
+    beam.renderOrder = pulse.renderOrder = 3;
+
+    const electronics = group(world);
+    const groups = {};
+    Object.keys(PARTS).forEach((key) => { groups[key] = group(electronics); });
+    const ring = new T.Shape();
+    ring.absarc(0, 0, 42, 0, Math.PI * 2);
+    const hole = new T.Path();
+    hole.absarc(0, 0, 14, 0, Math.PI * 2, true);
+    ring.holes.push(hole);
+    const boardGeo = new T.ExtrudeGeometry(ring, { depth: 1.6, bevelEnabled: false, curveSegments: 48 });
+    boardGeo.rotateX(-Math.PI / 2);
+    add(electronics, boardGeo, mat(0x126b3c, 0.5), 0, 20);
+    const black = () => mat(0x15181b, 0.5), metal = () => mat(0xc9d0d6, 0.28, 0.85);
+    add(groups.tof, new T.BoxGeometry(20, 1.6, 12), mat(0x4b2c86, 0.5), 0, 16.5);
+    add(groups.tof, new T.BoxGeometry(5, 2, 3), black(), 0, 14.8);
+    for (const x of [-7.5, 7.5]) add(groups.tof, new T.CylinderGeometry(1.4, 1.4, 3, 16), metal(), x, 18.5);
+    add(groups.esp, new T.BoxGeometry(18, 1.6, 22.5), black(), -25, 23.5, 3);
+    add(groups.esp, new T.BoxGeometry(7, 1.4, 7), mat(0x2b3036, 0.35), -25, 25, 2);
+    add(groups.esp, new T.BoxGeometry(9, 3.2, 7), metal(), -25, 25.8, 12);
+    add(groups.buzzer, new T.CylinderGeometry(6, 6, 9, 32), black(), 0, 26.2, 27);
+    add(groups.buzzer, new T.CylinderGeometry(1.3, 1.3, 0.3, 16), metal(), 0, 30.8, 27);
+    add(groups.battery, new T.BoxGeometry(20, 7, 32), mat(0xb9c3cb, 0.35, 0.5), 25, 25.3, 0);
+    add(groups.battery, new T.BoxGeometry(20.2, 7.2, 5), mat(0xe0a63b, 0.5), 25, 25.3, -13);
+    const ledBase = new T.TorusGeometry(39.5, 1.5, 8, 72);
+    ledBase.rotateX(Math.PI / 2);
+    add(groups.leds, ledBase, mat(0x1b2023, 0.5), 0, 22.4);
+    const leds = Array.from({ length: 12 }, (_, i) => {
+      const a = i / 12 * Math.PI * 2;
+      const led = add(groups.leds, new T.BoxGeometry(5, 2, 5), new T.MeshBasicMaterial({ toneMapped: false }), Math.cos(a) * 39.5, 24.5, Math.sin(a) * 39.5);
+      led.rotation.y = -a;
+      return led;
+    });
+    const halo = new T.PointLight(0xffffff, 1, 3, 1.6);
+    halo.position.set(0, 30, 0);
+    electronics.add(halo);
+
+    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    orbit.autoRotate = !calm;
+    orbit.autoRotateSpeed = 0.9;
+    orbit.minPolarAngle = 0.6;
+    orbit.maxPolarAngle = 1.75;
+    camera.position.set(3.2, 1.1, 3.6);
+    const dir = new T.Vector3(), color = new T.Color(), target = new T.Color();
+    let explode = 0, opacity = 0.24, time = 0;
+
+    return (dt) => {
+      time += dt;
+      const ease = 1 - Math.exp(-dt * 5);
+      explode += ((apart ? 1 : 0) - explode) * ease;
+      opacity += ((inside ? 0.24 : 1) - opacity) * ease;
+      shown += (water - shown) * ease;
+      shellMat.opacity = lidMat.opacity = opacity;
+      shellMat.depthWrite = lidMat.depthWrite = opacity > 0.9;
+      lid.position.y = 53 + 95 * explode;
+      electronics.position.y = 50 * explode;
+      inner.position.y = -125 * explode;
+
+      const height = Math.max(0.5, (EMPTY_MM - FULL_MM) * shown / CAPACITY);
+      waterBody.scale.y = height;
+      waterBody.visible = surface.visible = shown > 2;
+      surface.position.y = BOTTOM + height;
+      const slosh = calm ? 0 : Math.min(0.08, 0.008 + Math.abs(water - shown) * 0.0006);
+      surface.rotation.set(Math.sin(time * 5) * slosh, 0, Math.cos(time * 4.3) * slosh);
+
+      const top = SENSOR_Y + electronics.position.y;
+      const reach = top - (BOTTOM + height + inner.position.y);
+      beam.position.y = top;
+      beam.scale.y = reach;
+      const trip = calm ? 0.5 : time * 0.8 % 1;
+      pulse.position.y = top - reach * (1 - Math.abs(1 - trip * 2));
+      beam.visible = pulse.visible = explode < 0.25;
+
+      const age = findAge(), finding = age < 3;
+      const glow = finding ? 0.6 + 0.4 * Math.sin(time * 6) : 1;
+      target.setHex(level().color);
+      leds.forEach((led, i) => {
+        if (finding) color.setHSL((i / 12 + time * 0.5) % 1, 1, 0.55).multiplyScalar(glow);
+        else color.copy(target);
+        led.material.color.lerp(color, finding ? 1 : ease);
+      });
+      halo.color.copy(leds[0].material.color);
+      halo.intensity = 2.2 * glow;
+      const beeping = finding && Math.floor(age / 0.25) % 2 === 0;
+      groups.buzzer.scale.setScalar(beeping ? 1.18 : 1);
+      Object.entries(groups).forEach(([key, g]) => g.children.forEach((mesh) => {
+        if (mesh.material.emissive) mesh.material.emissive.setHex(key === selected ? 0x2f9a58 : 0);
+      }));
+
+      // Keep the whole assembly framed while it opens and closes, whatever the orbit angle
+      const high = (53 + 95 * explode) / 100, low = (BOTTOM - 3 - 125 * explode) / 100;
+      dir.copy(camera.position).sub(orbit.target).normalize();
+      orbit.target.set(0, (high + low) / 2, 0);
+      const tan = Math.tan(camera.fov * Math.PI / 360);
+      const distance = Math.max((high - low) / 2 / tan, 0.8 / (tan * camera.aspect)) * 1.08 + 0.5;
+      camera.position.copy(orbit.target).addScaledVector(dir, distance);
+    };
+  });
+  sync();
+  root._cleanup = dispose;
   return root;
 }
 
@@ -3384,16 +3887,15 @@ function buildGimbalSimulator() {
   };
   const stabBtn = button("Stabiliser on", true);
   const shakeBtn = button("Shaky hand", !calm);
+  const apartBtn = button("Take apart", false);
   const resetBtn = button("Reset");
-  head.append(el("div", "vc-title", "Can you make the ball roll?"), buttons);
+  head.append(el("div", "vc-title", "Can you spoil the shot?"), buttons);
 
   const status = el("p", "vc-status");
   status.setAttribute("aria-live", "polite");
-  const stage = el("div", "gimbal-stage");
-  const canvas = el("canvas");
-  canvas.setAttribute("aria-label", "3D gimbal. Drag to tilt the handle, or use the sliders below.");
-  const message = el("span", "gimbal-message", "Loading 3D");
-  stage.append(canvas, message);
+  const stage = el("div", "gimbal-stage gimbal-rig-stage");
+  const feed = el("div", "gimbal-feed");
+  feed.append(el("span", null, "Camera view"));
 
   const AXES = [["roll", "Roll", "side to side"], ["pitch", "Pitch", "forward and back"], ["yaw", "Yaw", "turn left and right"]];
   const hand = { roll: 0, pitch: 0, yaw: 0 };
@@ -3405,238 +3907,214 @@ function buildGimbalSimulator() {
     name.append(el("small", null, hint));
     const input = el("input");
     Object.assign(input, { type: "range", min: "-40", max: "40", step: "1", value: "0" });
-    const out = el("output", null, "0°");
+    const out = el("output", null, "0\u00b0");
     row.append(name, input, out);
     controls.append(row);
     sliders[key] = { input, out };
   });
   const readout = el("div", "gimbal-readout");
-  AXES.forEach(([key, label]) => {
-    const cell = el("div");
-    servoOut[key] = el("strong", null, "90°");
-    cell.append(el("span", null, `${label} servo`), servoOut[key]);
-    readout.append(cell);
-  });
-  const tiltCell = el("div");
-  const tiltOut = el("strong", null, "0°");
-  tiltCell.append(el("span", null, "Platform tilt"), tiltOut);
-  readout.append(tiltCell);
+  const cell = (label, value) => {
+    const box = el("div"), out = el("strong", null, value);
+    box.append(el("span", null, label), out);
+    readout.append(box);
+    return out;
+  };
+  AXES.forEach(([key, label]) => { servoOut[key] = cell(`${label} servo`, "90\u00b0"); });
+  const tiltOut = cell("Camera tilt", "0\u00b0");
 
   const steps = el("ol", "gimbal-steps");
-  [["Feel", "The MPU6050 senses how the handle is tilted."], ["Think", "The Arduino Nano works out the opposite angle."], ["Correct", "Three servos turn the platform back to level."]]
+  [["Feel", "The MPU6050 senses how the handle is tilted."], ["Think", "The Arduino Nano works out the opposite angle."], ["Correct", "Three servos turn the camera back to level."]]
     .forEach(([title, text]) => {
       const li = el("li");
       li.append(el("strong", null, title), el("span", null, text));
       steps.append(li);
     });
-  root.append(head, status, stage, controls, readout, steps, el("p", "vc-note", "Simplified model. On the real prototype, roll tracked well while pitch still drifted."));
+  root.append(head, status, stage, controls, readout, steps, el("p", "vc-note", "The frame is built from the real printed parts; the servos and camera are illustrative. This is an ideal model: on the real prototype, roll tracked well while pitch still drifted."));
 
-  let stabilised = true, shaking = !calm, disposed = false, visible = false, loading = false;
-  let raf = 0, last = 0, time = 0, sim = null;
+  let stabilised = true, shaking = !calm, apart = false, time = 0;
   const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
-  const syncButtons = () => {
+  const sync = () => {
     stabBtn.setAttribute("aria-pressed", String(stabilised));
-    stabBtn.textContent = stabilised ? "Stabiliser on" : "Stabiliser off";
+    setText(stabBtn, stabilised ? "Stabiliser on" : "Stabiliser off");
     shakeBtn.setAttribute("aria-pressed", String(shaking));
-    status.textContent = stabilised
-      ? "Tilt the handle. The servos turn the other way, so the ball stays put."
-      : "The servos are locked. The platform now copies every hand movement.";
+    apartBtn.setAttribute("aria-pressed", String(apart));
+    setText(apartBtn, apart ? "Put together" : "Take apart");
+    setText(status, stabilised
+      ? "The hand moves, the servos turn the other way, and the camera view stays level."
+      : "The servos are locked. The camera now copies every hand movement.");
   };
-  const stopShaking = () => { if (shaking) { shaking = false; syncButtons(); } };
-  stabBtn.addEventListener("click", () => { stabilised = !stabilised; syncButtons(); });
-  shakeBtn.addEventListener("click", () => { shaking = !shaking; syncButtons(); });
+  stabBtn.addEventListener("click", () => { stabilised = !stabilised; sync(); });
+  shakeBtn.addEventListener("click", () => { shaking = !shaking; sync(); });
+  apartBtn.addEventListener("click", () => { apart = !apart; sync(); });
   resetBtn.addEventListener("click", () => {
     Object.assign(hand, { roll: 0, pitch: 0, yaw: 0 });
     stabilised = true;
-    shaking = false;
-    if (sim) { sim.ball.position.x = 0; sim.ball.position.z = 0; sim.velocity.set(0, 0, 0); }
-    syncButtons();
+    shaking = apart = false;
+    sync();
   });
   AXES.forEach(([key]) => sliders[key].input.addEventListener("input", (e) => {
-    stopShaking();
+    shaking = false;
     hand[key] = Number(e.target.value);
+    sync();
   }));
 
-  let drag = null;
-  const limit = (v) => Math.max(-40, Math.min(40, v));
-  canvas.addEventListener("pointerdown", (e) => {
-    stopShaking();
-    drag = { x: e.clientX, y: e.clientY, roll: hand.roll, pitch: hand.pitch };
-    canvas.setPointerCapture(e.pointerId);
-  });
-  canvas.addEventListener("pointermove", (e) => {
-    if (!drag) return;
-    hand.roll = limit(drag.roll + (e.clientX - drag.x) * 0.3);
-    hand.pitch = limit(drag.pitch + (e.clientY - drag.y) * 0.3);
-  });
-  ["pointerup", "pointercancel", "lostpointercapture"].forEach((type) => canvas.addEventListener(type, () => { drag = null; }));
-
-  const buildScene = (T) => {
-    const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.outputColorSpace = T.SRGBColorSpace;
-    const scene = new T.Scene();
-    const camera = new T.PerspectiveCamera(34, 1.6, 0.1, 50);
-    scene.add(new T.HemisphereLight(0xffffff, 0x2a332c, 2));
-    const light = new T.DirectionalLight(0xffffff, 2.4);
-    light.position.set(2.5, 5, 3);
-    scene.add(light);
-
-    const mat = (color, roughness = 0.6) => new T.MeshStandardMaterial({ color, roughness });
-    const dark = mat(0x343c40), frame = mat(0xb9c0bb), servo = mat(0x2865b8, 0.45), gold = mat(0xd6a83e, 0.4);
+  const dispose = mountSim3D(root, stage, "3D gimbal with a camera on top. Drag to orbit, use the sliders to tilt the handle.", async (ctx) => {
+    const { T, renderer, scene, camera, controls: orbit, loadSTL } = ctx;
+    const [boxGeo, coverGeo, rollGeo, pitchGeo, topGeo] = await Promise.all(
+      ["yaw-servo-mount", "bottom-cover", "roll-servo-base", "pitch-servo-base", "top-platform"].map((n) => loadSTL(`assets/models/gimbal/${n}.stl`))
+    );
+    const mat = (color, roughness = 0.5, metalness = 0) => new T.MeshStandardMaterial({ color, roughness, metalness });
     const add = (parent, geometry, material, x = 0, y = 0, z = 0) => {
       const mesh = new T.Mesh(geometry, material);
       mesh.position.set(x, y, z);
       parent.add(mesh);
       return mesh;
     };
-    const group = (parent, y) => { const g = new T.Group(); g.position.y = y; parent.add(g); return g; };
+    const group = (parent, x = 0, y = 0, z = 0) => { const g = new T.Group(); g.position.set(x, y, z); parent.add(g); return g; };
+    // Each matrix takes a part from its CAD axes to its joint, in millimetres, with the joint at the origin
+    const place = (geometry, ...m) => geometry.applyMatrix4(new T.Matrix4().set(...m, 0, 0, 0, 1));
+    place(boxGeo, 0, 1, 0, -48.5, 0, 0, -1, -16, -1, 0, 0, 39.5);
+    place(coverGeo, 1, 0, 0, -42.4, 0, 0, -1, -146, 0, 1, 0, 46.4);
+    place(rollGeo, 0, -1, 0, 15, 0, 0, -1, 80.61, 1, 0, 0, -65.61);
+    place(pitchGeo, 1, 0, 0, -43.49, 0, -1, 0, 15, 0, 0, -1, 73.49);
+    place(topGeo, 0, 1, 0, 0, 0, 0, -1, 23, -1, 0, 0, 36);
 
-    const handle = group(scene, 0);
-    add(handle, new T.CylinderGeometry(0.2, 0.23, 1, 24), dark, 0, -0.62);
-    add(handle, new T.BoxGeometry(1.1, 0.28, 0.8), frame);
-    add(handle, new T.BoxGeometry(0.5, 0.14, 0.02), dark, 0, 0, 0.41);
-    const yaw = group(handle, 0.2);
-    add(yaw, new T.CylinderGeometry(0.34, 0.34, 0.12, 32), gold);
-    add(yaw, new T.BoxGeometry(0.46, 0.3, 0.26), servo, 0, 0.2, -0.2);
-    const roll = group(yaw, 0.26);
-    add(roll, new T.CylinderGeometry(0.1, 0.1, 0.16, 20), gold).rotation.x = Math.PI / 2;
-    add(roll, new T.BoxGeometry(0.3, 0.44, 0.1), frame, 0, 0.18, 0.1);
-    const pitch = group(roll, 0.42);
-    add(pitch, new T.BoxGeometry(0.46, 0.24, 0.26), servo);
-    add(pitch, new T.CylinderGeometry(0.09, 0.09, 0.62, 20), gold).rotation.z = Math.PI / 2;
-    const tray = group(pitch, 0.24);
-    add(tray, new T.CylinderGeometry(0.72, 0.72, 0.06, 48), frame);
-    add(tray, new T.TorusGeometry(0.72, 0.035, 10, 56), gold, 0, 0.05).rotation.x = Math.PI / 2;
-    const ball = add(tray, new T.SphereGeometry(0.12, 28, 20), mat(0xe9532f, 0.3), 0, 0.15);
-    const floor = new T.GridHelper(5, 10, 0x6f8f78, 0x6f8f78);
-    floor.position.y = -1.25;
-    floor.material.transparent = true;
-    floor.material.opacity = 0.25;
-    scene.add(floor);
+    const world = group(scene);
+    world.scale.setScalar(0.01);
+    const handle = group(world);
+    const base = group(handle, -5, 81, -14.5);
+    const yaw = group(base), roll = group(yaw), pitch = group(roll);
+    const shell = mat(0x3b4540, 0.6), frame = mat(0xe4e8e2, 0.5), accent = mat(0x4da873, 0.5);
+    add(base, boxGeo, shell);
+    const cover = add(base, coverGeo, accent);
+    add(yaw, rollGeo, frame);
+    add(roll, pitchGeo, accent);
+    add(pitch, topGeo, frame);
 
-    return {
-      T, renderer, scene, camera, handle, yaw, roll, pitch, tray, ball,
-      velocity: new T.Vector3(), quat: new T.Quaternion(), euler: new T.Euler(), vec: new T.Vector3(),
-      joints: { yaw: 0, roll: 0, pitch: 0 }
+    // Standard-size servo: shaft along `shaft`, long side of the body along `body`, horn face at the origin
+    const servo = (parent, body, shaft, x = 0, y = 0, z = 0) => {
+      const g = group(parent, x, y, z);
+      const bx = new T.Vector3(...body), by = new T.Vector3(...shaft);
+      g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(bx, by, new T.Vector3().crossVectors(bx, by)));
+      const black = mat(0x202429, 0.42), gold = mat(0xd3a547, 0.3, 0.7);
+      add(g, new T.BoxGeometry(40, 37, 20), black, 10, -24.5);
+      add(g, new T.BoxGeometry(54, 2.5, 20), black, 10, -14.75);
+      add(g, new T.CylinderGeometry(6, 6, 3, 28), black, 0, -4.8);
+      add(g, new T.CylinderGeometry(10, 10, 2.5, 32), mat(0xf1f1ec, 0.5), 0, -1.6);
+      for (const sx of [-14, 34]) for (const sz of [-5, 5]) add(g, new T.CylinderGeometry(2, 2, 1.4, 16), gold, sx, -12.8, sz);
+      return g;
     };
-  };
+    servo(base, [1, 0, 0], [0, 1, 0]);
+    const ROLL_AT = [0, 62.1, -44.6], PITCH_AT = [-22.5, 0, 55];
+    servo(yaw, [0, -1, 0], [0, 0, 1], ...ROLL_AT);
+    servo(roll, [0, 0, -1], [1, 0, 0], ...PITCH_AT);
 
-  const resize = () => {
-    if (!sim || !stage.clientWidth || !stage.clientHeight) return;
-    const aspect = stage.clientWidth / stage.clientHeight;
-    sim.renderer.setSize(stage.clientWidth, stage.clientHeight, false);
-    sim.camera.aspect = aspect;
-    const pull = Math.max(1, 1.15 / aspect);
-    sim.camera.position.set(1.5 * pull, 2.1 * pull, 4.9 * pull);
-    sim.camera.lookAt(0, 0.1, 0);
-    sim.camera.updateProjectionMatrix();
-  };
+    const cam = group(pitch, 38, 23, -1);
+    const body = mat(0x1a1d20, 0.55), chrome = mat(0xc5cbd0, 0.25, 0.85);
+    add(cam, new T.BoxGeometry(62, 34, 24), body, 0, 17);
+    add(cam, new T.BoxGeometry(62.4, 7, 24.4), chrome, 0, 35);
+    add(cam, new T.BoxGeometry(20, 9, 18), body, 0, 42);
+    add(cam, new T.BoxGeometry(11, 26, 8), body, -25, 16, 14);
+    add(cam, new T.CylinderGeometry(3.4, 3.4, 4, 24), mat(0xd9452f, 0.35), -23, 40);
+    add(cam, new T.CylinderGeometry(5, 5, 4, 24), chrome, 22, 40);
+    const barrel = (r, depth, z, material) => { add(cam, new T.CylinderGeometry(r, r, depth, 48), material, 4, 18, z).rotation.x = Math.PI / 2; };
+    barrel(15.5, 4, 14, chrome);
+    barrel(14, 20, 25, body);
+    barrel(14.6, 5, 28, mat(0x33383c, 0.8));
+    barrel(11.5, 0.6, 35.2, new T.MeshPhysicalMaterial({ color: 0x23406e, roughness: 0.05, metalness: 0.3, clearcoat: 1 }));
 
-  const update = (dt) => {
-    const { T, joints, quat, euler, vec, ball, velocity } = sim;
+    // Small landscape that the camera on the platform films
+    const view = new T.Scene();
+    view.background = new T.Color(0x9fd0ee);
+    view.add(new T.HemisphereLight(0xffffff, 0x6b7f58, 2.4));
+    const sun = new T.DirectionalLight(0xfff0d0, 2);
+    sun.position.set(-4, 6, -3);
+    view.add(sun);
+    const ground = add(view, new T.CircleGeometry(90, 48), mat(0x6fa35c, 1), 0, -1.6);
+    ground.rotation.x = -Math.PI / 2;
+    for (const [x, z, r, h, c] of [[-16, 52, 20, 15, 0x6d8792], [10, 60, 26, 21, 0x5c7783], [34, 50, 18, 12, 0x7b949d]]) add(view, new T.ConeGeometry(r, h, 5), mat(c, 1), x, h / 2 - 1.6, z);
+    add(view, new T.BoxGeometry(4, 2.6, 3), mat(0xf3e6cd, 0.9), 0, -0.3, 15);
+    const roof = add(view, new T.ConeGeometry(3.3, 1.7, 4), mat(0xb9452f, 0.8), 0, 1.85, 15);
+    roof.rotation.y = Math.PI / 4;
+    add(view, new T.BoxGeometry(0.8, 1.5, 0.1), mat(0x5b3d28, 0.9), 0, -0.85, 13.45);
+    for (const [x, z, k] of [[-5, 14, 1], [5.5, 17, 1.25], [-9, 22, 1.5], [10, 24, 1.5]]) {
+      add(view, new T.CylinderGeometry(0.2 * k, 0.25 * k, 1.4 * k, 10), mat(0x6b4a30, 1), x, -1.6 + 0.7 * k, z);
+      add(view, new T.ConeGeometry(1.2 * k, 3 * k, 12), mat(0x2f7044, 1), x, -1.6 + 2.6 * k, z);
+    }
+    const lens = new T.PerspectiveCamera(42, 1.6, 0.1, 200);
+    const turn = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI);
+    stage.append(feed);
+    ctx.afterRender = () => {
+      const w = feed.clientWidth, h = feed.clientHeight;
+      const x = feed.offsetLeft + feed.clientLeft, y = stage.clientHeight - feed.offsetTop - feed.clientTop - h;
+      lens.aspect = w / h;
+      lens.updateProjectionMatrix();
+      renderer.setScissorTest(true);
+      renderer.setScissor(x, y, w, h);
+      renderer.setViewport(x, y, w, h);
+      renderer.render(view, lens);
+      renderer.setScissorTest(false);
+      renderer.setViewport(0, 0, stage.clientWidth, stage.clientHeight);
+    };
+    ctx.extraScenes = [view];
+
+    orbit.minPolarAngle = 0.5;
+    orbit.maxPolarAngle = 1.8;
+    camera.position.set(3.4, 2.5, 4.6);
+    const joints = { yaw: 0, roll: 0, pitch: 0 };
+    const quat = new T.Quaternion(), euler = new T.Euler(), vec = new T.Vector3(), dir = new T.Vector3();
     const rad = T.MathUtils.degToRad, deg = T.MathUtils.radToDeg;
-    if (shaking) {
-      time += dt;
-      hand.roll = 20 * Math.sin(time * 1.5) + 5 * Math.sin(time * 4.1);
-      hand.pitch = 15 * Math.sin(time * 1.1 + 1) + 4 * Math.sin(time * 3.6);
-      hand.yaw = 16 * Math.sin(time * 0.7);
-    }
-    sim.handle.rotation.set(rad(hand.pitch), rad(hand.yaw), rad(-hand.roll), "YXZ");
+    let explode = 0;
 
-    // The joints, in yaw, roll, pitch order, must equal the inverse of the hand rotation
-    euler.setFromQuaternion(quat.copy(sim.handle.quaternion).invert(), "YZX");
-    const target = stabilised ? { yaw: euler.y, roll: euler.z, pitch: euler.x } : { yaw: 0, roll: 0, pitch: 0 };
-    const ease = 1 - Math.exp(-dt / 0.05);
-    Object.keys(joints).forEach((key) => {
-      const goal = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, target[key]));
-      joints[key] += (goal - joints[key]) * ease;
-    });
-    sim.yaw.rotation.y = joints.yaw;
-    sim.roll.rotation.z = joints.roll;
-    sim.pitch.rotation.x = joints.pitch;
-    sim.scene.updateMatrixWorld(true);
+    return (dt) => {
+      if (shaking) {
+        time += dt;
+        hand.roll = 20 * Math.sin(time * 1.5) + 5 * Math.sin(time * 4.1);
+        hand.pitch = 15 * Math.sin(time * 1.1 + 1) + 4 * Math.sin(time * 3.6);
+        hand.yaw = 16 * Math.sin(time * 0.7);
+      }
+      explode += ((apart ? 1 : 0) - explode) * (1 - Math.exp(-dt * 5));
+      yaw.position.set(0, 45 * explode, 0);
+      roll.position.set(ROLL_AT[0], ROLL_AT[1] + 30 * explode, ROLL_AT[2] + 45 * explode);
+      pitch.position.set(PITCH_AT[0] + 35 * explode, PITCH_AT[1] + 40 * explode, PITCH_AT[2]);
+      cam.position.y = 23 + 35 * explode;
+      cover.position.y = -40 * explode;
 
-    sim.tray.getWorldQuaternion(quat);
-    vec.set(0, 1, 0).applyQuaternion(quat);
-    const tilt = deg(Math.acos(Math.min(1, vec.y)));
-    vec.set(0, -1, 0).applyQuaternion(quat.invert());
-    // Rolling friction holds the ball still on a nearly level platform
-    if (tilt > 4) { velocity.x += vec.x * 5 * dt; velocity.z += vec.z * 5 * dt; }
-    velocity.multiplyScalar(Math.exp(-dt * (tilt > 4 ? 0.8 : 5)));
-    ball.position.x += velocity.x * dt;
-    ball.position.z += velocity.z * dt;
-    const r = Math.hypot(ball.position.x, ball.position.z);
-    if (r > 0.56) {
-      const nx = ball.position.x / r, nz = ball.position.z / r;
-      ball.position.x = nx * 0.56;
-      ball.position.z = nz * 0.56;
-      const out = velocity.x * nx + velocity.z * nz;
-      if (out > 0) { velocity.x -= 1.3 * out * nx; velocity.z -= 1.3 * out * nz; }
-    }
+      handle.rotation.set(rad(hand.pitch), rad(hand.yaw), rad(-hand.roll), "YXZ");
+      // The joints, in yaw, roll, pitch order, must equal the inverse of the hand rotation
+      euler.setFromQuaternion(quat.copy(handle.quaternion).invert(), "YZX");
+      const goal = stabilised ? { yaw: euler.y, roll: euler.z, pitch: euler.x } : { yaw: 0, roll: 0, pitch: 0 };
+      const ease = 1 - Math.exp(-dt / 0.05);
+      Object.keys(joints).forEach((key) => {
+        joints[key] += (Math.max(-Math.PI / 2, Math.min(Math.PI / 2, goal[key])) - joints[key]) * ease;
+      });
+      yaw.rotation.y = joints.yaw;
+      roll.rotation.z = joints.roll;
+      pitch.rotation.x = joints.pitch;
+      scene.updateMatrixWorld(true);
+      cam.getWorldQuaternion(quat);
+      vec.set(0, 1, 0).applyQuaternion(quat);
+      const tilt = deg(Math.acos(Math.min(1, vec.y)));
+      lens.quaternion.copy(quat).multiply(turn);
 
-    AXES.forEach(([key]) => {
-      const value = String(Math.round(hand[key]));
-      if (sliders[key].input.value !== value) sliders[key].input.value = value;
-      setText(sliders[key].out, `${Number(value)}°`);
-      setText(servoOut[key], `${Math.round(90 + deg(joints[key]))}°`);
-    });
-    setText(tiltOut, `${Math.round(tilt)}°`);
-    tiltCell.classList.toggle("is-level", tilt < 4);
-  };
+      AXES.forEach(([key]) => {
+        const value = String(Math.round(hand[key]));
+        if (sliders[key].input.value !== value) sliders[key].input.value = value;
+        setText(sliders[key].out, `${Number(value)}\u00b0`);
+        setText(servoOut[key], `${Math.round(90 + deg(joints[key]))}\u00b0`);
+      });
+      setText(tiltOut, `${Math.round(tilt)}\u00b0`);
+      tiltOut.parentNode.classList.toggle("is-level", tilt < 4);
 
-  const tick = (now) => {
-    raf = 0;
-    if (disposed || !sim || !visible) return;
-    update(Math.min(0.04, Math.max(0, (now - last) / 1000)));
-    last = now;
-    sim.renderer.render(sim.scene, sim.camera);
-    raf = requestAnimationFrame(tick);
-  };
-  const start = () => {
-    if (disposed || !visible || !sim || raf) return;
-    last = performance.now();
-    raf = requestAnimationFrame(tick);
-  };
-  const load = () => {
-    if (sim || loading || disposed) return;
-    loading = true;
-    loadBirotorThree().then(([T]) => {
-      if (disposed) return;
-      sim = buildScene(T);
-      message.hidden = true;
-      root.classList.add("is-ready");
-      resize();
-      start();
-    }).catch((err) => {
-      console.warn("Gimbal simulation unavailable:", err);
-      message.textContent = "3D is not available in this browser";
-    });
-  };
-
-  const io = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    if (visible) { load(); start(); }
+      dir.copy(camera.position).sub(orbit.target).normalize();
+      orbit.target.set(0, 0.7 + 0.55 * explode, 0);
+      const tan = Math.tan(camera.fov * Math.PI / 360);
+      const distance = Math.max((1.6 + 0.95 * explode) / tan, 1.55 / (tan * camera.aspect)) + 0.4;
+      camera.position.copy(orbit.target).addScaledVector(dir, distance);
+    };
   });
-  io.observe(stage);
-  const ro = new ResizeObserver(resize);
-  ro.observe(stage);
-  syncButtons();
-
-  root._cleanup = () => {
-    if (disposed) return;
-    disposed = true;
-    cancelAnimationFrame(raf);
-    io.disconnect();
-    ro.disconnect();
-    if (!sim) return;
-    sim.scene.traverse((o) => {
-      if (o.geometry) o.geometry.dispose();
-      if (o.material) o.material.dispose();
-    });
-    sim.renderer.dispose();
-    sim.renderer.forceContextLoss();
-  };
+  sync();
+  root._cleanup = dispose;
   return root;
 }
 
@@ -3728,6 +4206,7 @@ function mediaVisual(p) {
     if (m.type === "schematic") {
       const schematic = m.schematic === "vibrocap" ? buildVibrocapSchematic()
         : m.schematic === "gimbal" ? buildGimbalSimulator()
+        : m.schematic === "bottle" ? buildBottleSimulator()
         : buildBirotorSchematic();
       slide.append(schematic);
       if (schematic._cleanup) slideCleanup = schematic._cleanup;
@@ -4576,10 +5055,11 @@ function setupContactBackdrop() {
         ctx.fillRect(a * W - mx * 14 * s, b * H - my * 10 * s, s, s);
       }
       ctx.globalAlpha = 1;
-      const S = Math.max(W * 0.48, H * 0.75);
+      // Sized and centred to stay clear of the section's top and bottom fades
+      const S = Math.min(Math.max(W * 0.34, H * 0.5), W * 0.9, H * 0.62);
       const near = (Math.sin(t * 0.25) * 0.5 + 0.5) * 0.05 + (1 - Math.min(1, Math.abs(mx))) * 0.03 * (px > 0);
-      const a = [W * (-0.01 + near) + mx * 34, H * (0.14 + near * 0.6) + my * 24];
-      const b = [W * (1.01 - near) + mx * 52, H * (0.88 - near * 0.6) + my * 36];
+      const a = [W * (-0.01 + near) + mx * 34, H * (0.45 + near * 0.6) + my * 24];
+      const b = [W * (1.01 - near) + mx * 52, H * (0.57 - near * 0.6) + my * 36];
       [a, b].forEach((p, i) => {
         ctx.save();
         ctx.translate(p[0], p[1]);
@@ -4593,7 +5073,7 @@ function setupContactBackdrop() {
       const B = [b[0] - S * 0.4, b[1] - S * 0.2];
       for (let n = 0; n < 3; n++) {
         const cx = W * (0.5 + 0.12 * (n - 1)) + mx * 90;
-        const cy = H * (0.02 + 0.09 * n) + my * 70;
+        const cy = H * (0.14 + 0.09 * n) + my * 70;
         const k = (t * 0.22 + n * 0.33) % 1;
         ctx.beginPath();
         ctx.moveTo(A[0], A[1]);

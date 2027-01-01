@@ -688,6 +688,11 @@
     "image": "assets/images/h2o-halo-pcb-top.png",
     "media": [
       {
+        "type": "schematic",
+        "label": "Try it",
+        "schematic": "bottle"
+      },
+      {
         "type": "image",
         "label": "PWA dashboard",
         "src": "assets/images/smartbottle/pwa-dashboard.jpg"
