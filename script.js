@@ -4018,7 +4018,7 @@ function setupContactBackdrop() {
   const sky = section.querySelector(".contact-sky");
   if (sky && sky.getContext) {
     const ctx = sky.getContext("2d");
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = 1;
     const planets = [
       "assets/images/contact-bg/dark-planet-a.webp",
       "assets/images/contact-bg/dark-planet-b.webp",
@@ -4031,8 +4031,9 @@ function setupContactBackdrop() {
     const stars = Array.from({ length: 130 }, () => [R(), R(), R() * 1.4 + 0.3, R()]);
     const rocks = Array.from({ length: 46 }, () => [R(), R() * 6.28, R() * 5 + 2, R()]);
     let W = 0, H = 0, mx = 0, my = 0, tx = 0, ty = 0;
-    let px = -999, py = -999, active = 0, seen = true, last = 0, raf = 0;
+    let px = -999, py = -999, active = 0, seen = true, skyOn = true, lastTime = 0, raf = 0;
     let trail = [];
+    const glowSprites = new Map();
 
     function bolt(ax, ay, bx, by, j, col, w) {
       ctx.beginPath();
@@ -4046,18 +4047,33 @@ function setupContactBackdrop() {
       ctx.lineWidth = w;
       ctx.stroke();
     }
-    function glow(gx, gy, r, col) {
-      const g = ctx.createRadialGradient(gx, gy, 0, gx, gy, r);
-      g.addColorStop(0, col);
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(gx - r, gy - r, r * 2, r * 2);
+    function glowSprite(rgb) {
+      let sprite = glowSprites.get(rgb);
+      if (sprite) return sprite;
+      sprite = document.createElement("canvas");
+      sprite.width = sprite.height = 64;
+      const g = sprite.getContext("2d");
+      const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+      grad.addColorStop(0, "rgba(" + rgb + ",1)");
+      grad.addColorStop(0.45, "rgba(" + rgb + ",.35)");
+      grad.addColorStop(1, "rgba(" + rgb + ",0)");
+      g.fillStyle = grad;
+      g.fillRect(0, 0, 64, 64);
+      glowSprites.set(rgb, sprite);
+      return sprite;
     }
-    function draw(ms) {
+    function glow(gx, gy, r, rgb, alpha = 1) {
+      const prev = ctx.globalAlpha;
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(glowSprite(rgb), gx - r, gy - r, r * 2, r * 2);
+      ctx.globalAlpha = prev;
+    }
+    function draw(ms, dt) {
       if (!W || !H) return;
       const t = ms / 1000;
-      mx += (tx - mx) * 0.06;
-      my += (ty - my) * 0.06;
+      const ease = 1 - Math.exp(-dt * 4.2);
+      mx += (tx - mx) * ease;
+      my += (ty - my) * ease;
       ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle = "#040a09";
       ctx.fillRect(0, 0, W, H);
@@ -4099,14 +4115,15 @@ function setupContactBackdrop() {
             v * v * A[0] + 2 * v * u * cx + u * u * B[0],
             v * v * A[1] + 2 * v * u * cy + u * u * B[1],
             3 + j,
-            n === 1 ? "rgba(255,150,80,.35)" : "rgba(130,255,150,.35)"
+            n === 1 ? "255,150,80" : "130,255,150",
+            0.35
           );
         }
       }
       for (const [P, col] of [[A, "125,255,170"], [B, "255,150,80"]]) {
         const f = 0.6 + 0.4 * Math.sin(t * 2 + P[0]);
-        glow(P[0], P[1], S * 0.16 * f, "rgba(" + col + ",.55)");
-        glow(P[0], P[1], S * 0.05, "rgba(255,245,210,.9)");
+        glow(P[0], P[1], S * 0.16 * f, col, 0.55);
+        glow(P[0], P[1], S * 0.05, "255,245,210", 0.9);
         if (!calm && R() < 0.16) {
           for (let i = 0; i < 3; i++) {
             const g = R() * 6.28;
@@ -4123,7 +4140,7 @@ function setupContactBackdrop() {
         let rx = P[0] + Math.cos(g) * r + mx * s * 5;
         let ry = P[1] + Math.sin(g) * r + my * s * 4;
         const dx = rx - px, dy = ry - py;
-        const h = Math.hypot(dx, dy);
+        const h = Math.max(1, Math.hypot(dx, dy));
         if (h < 110) { rx += (dx / h) * (110 - h) * 0.6; ry += (dy / h) * (110 - h) * 0.6; }
         ctx.save();
         ctx.translate(rx, ry);
@@ -4139,9 +4156,10 @@ function setupContactBackdrop() {
         ctx.restore();
       });
       ctx.globalCompositeOperation = "lighter";
-      const age = performance.now() - active;
-      if (px > 0 && age < 900) glow(px, py, 70, "rgba(125,255,138," + 0.35 * (1 - age / 900) + ")");
-      trail = trail.filter((p) => performance.now() - p[2] < 350);
+      const now = performance.now();
+      const age = now - active;
+      if (px > 0 && age < 900) glow(px, py, 70, "125,255,138", 0.35 * (1 - age / 900));
+      trail = trail.filter((p) => now - p[2] < 350);
       for (let i = 1; i < trail.length; i++) {
         bolt(
           trail[i - 1][0], trail[i - 1][1], trail[i][0], trail[i][1],
@@ -4150,7 +4168,7 @@ function setupContactBackdrop() {
       }
       ctx.globalCompositeOperation = "source-over";
     }
-    const darkVisible = () => seen && !document.hidden && sky.offsetParent !== null;
+    const darkVisible = () => seen && !document.hidden && skyOn;
     function size() {
       W = section.clientWidth;
       H = section.clientHeight;
@@ -4158,20 +4176,19 @@ function setupContactBackdrop() {
       sky.width = Math.round(W * dpr);
       sky.height = Math.round(H * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      if (calm) draw(0);
+      if (calm) draw(0, 1 / 60);
     }
     function loop(ms) {
       raf = 0;
       if (!darkVisible()) return;
-      if (ms - last > 30) {
-        last = ms;
-        draw(ms || 0);
-      }
+      const dt = lastTime ? Math.min(0.05, (ms - lastTime) / 1000) : 1 / 60;
+      lastTime = ms;
+      draw(ms || 0, dt || 1 / 60);
       if (!calm) raf = requestAnimationFrame(loop);
     }
     const startSky = () => {
       if (!calm && !raf && darkVisible()) {
-        last = 0;
+        lastTime = 0;
         raf = requestAnimationFrame(loop);
       }
     };
@@ -4183,26 +4200,27 @@ function setupContactBackdrop() {
     document.addEventListener("visibilitychange", () => { if (!document.hidden) startSky(); }, { passive: true });
     planets.forEach((img) => {
       img.addEventListener("load", () => {
-        if (calm) draw(0);
+        if (calm) draw(0, 1 / 60);
         else startSky();
       }, { once: true });
     });
     new MutationObserver(() => {
+      skyOn = sky.offsetParent !== null;
       size();
       startSky();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     const moveSky = (e) => {
-      if (sky.offsetParent === null) return;
+      if (!skyOn) return;
       const r = section.getBoundingClientRect();
       px = e.clientX - r.left;
       py = e.clientY - r.top;
-      tx = (px / r.width) * 2 - 1;
-      ty = (py / r.height) * 2 - 1;
+      tx = (px / Math.max(1, r.width)) * 2 - 1;
+      ty = (py / Math.max(1, r.height)) * 2 - 1;
       active = performance.now();
       trail.push([px, py, active]);
       if (trail.length > 14) trail.shift();
       startSky();
-      if (calm && darkVisible()) draw(0);
+      if (calm && darkVisible()) draw(0, 1 / 60);
     };
     section.addEventListener("pointermove", moveSky, { passive: true });
     section.addEventListener("pointerdown", moveSky, { passive: true });
@@ -4211,6 +4229,7 @@ function setupContactBackdrop() {
       px = py = -999;
       startSky();
     }, { passive: true });
+    skyOn = sky.offsetParent !== null;
     size();
     startSky();
   }
@@ -4222,9 +4241,9 @@ function setupContactBackdrop() {
     const dustCtx = dustCanvas ? dustCanvas.getContext("2d") : null;
     const earths = [...bw.querySelectorAll(".bw-stage .bw-a, .bw-stage .bw-b")];
     const lightVisible = () => !document.hidden && bw.offsetParent !== null;
-    let dtx = 0, dty = 0, dmx = 0, dmy = 0, dust = [], draf = 0;
+    let dtx = 0, dty = 0, dmx = 0, dmy = 0, dust = [], draf = 0, dlast = 0;
 
-    function dustTick() {
+    function dustTick(now) {
       draf = 0;
       if (!lightVisible()) return;
       const w = bw.clientWidth, h = bw.clientHeight;
@@ -4233,8 +4252,11 @@ function setupContactBackdrop() {
         dustCanvas.width = w;
         dustCanvas.height = h;
       }
-      dmx += (dtx - dmx) * 0.08;
-      dmy += (dty - dmy) * 0.08;
+      const dt = dlast ? Math.min(0.05, (now - dlast) / 1000) : 1 / 60;
+      dlast = now;
+      const ease = 1 - Math.exp(-dt * 5);
+      dmx += (dtx - dmx) * ease;
+      dmy += (dty - dmy) * ease;
       bw.style.setProperty("--mx", dmx.toFixed(3));
       bw.style.setProperty("--my", dmy.toFixed(3));
       if (dustCtx) {
@@ -4257,6 +4279,7 @@ function setupContactBackdrop() {
     }
     const startDust = () => {
       if (calm || draf || !lightVisible()) return;
+      dlast = 0;
       draf = requestAnimationFrame(dustTick);
     };
     if (!calm) {
