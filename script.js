@@ -3361,8 +3361,12 @@ function buildVibrocapSchematic() {
   sunInput.addEventListener("input", paint);
   loadBtn.addEventListener("click", () => { cleanerOn = !cleanerOn; paint(); });
 
+  const isLight = () => (document.documentElement.dataset.theme || document.body.dataset.theme) === "light";
+  let themeObserver = null;
   const dispose3D = mountSim3D(root, flow, "3D view of the VIBROCAP energy path. Drag to orbit, click a part for details.", async ({ T, scene, camera, controls: orbit }) => {
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const small = window.matchMedia("(max-width: 700px), (pointer: coarse)").matches;
+    const FLOOR = -0.3;
     const factories = createVibrocapModelFactories(T);
     const add = (parent, geometry, material, x = 0, y = 0, z = 0) => {
       const mesh = new T.Mesh(geometry, material);
@@ -3370,18 +3374,180 @@ function buildVibrocapSchematic() {
       parent.add(mesh);
       return mesh;
     };
-    const glowMat = (color, opacity = 1) => new T.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: opacity === 1 });
+    const rng = (() => { let s = 1218; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 
-    const nodes = {}, pads = {};
+    // Materials that change between Doomsday (dark) and God Emperor (light)
+    const stone = new T.MeshStandardMaterial({ roughness: 0.62, metalness: 0.25, flatShading: true });
+    const obsidian = new T.MeshStandardMaterial({ roughness: 0.38, metalness: 0.45, flatShading: true });
+    const trim = new T.MeshStandardMaterial({ roughness: 0.3, metalness: 0.85 });
+    const windowMat = new T.MeshBasicMaterial();
+    const glows = [];
+    const glowMat = (params, Type = T.MeshBasicMaterial) => {
+      const m = new Type({ transparent: true, depthWrite: false, ...params });
+      glows.push(m);
+      return m;
+    };
+
+    const haloCanvas = document.createElement("canvas");
+    haloCanvas.width = haloCanvas.height = 64;
+    const hc = haloCanvas.getContext("2d");
+    const fade = hc.createRadialGradient(32, 32, 0, 32, 32, 32);
+    fade.addColorStop(0, "rgba(255,255,255,1)");
+    fade.addColorStop(0.3, "rgba(255,255,255,0.42)");
+    fade.addColorStop(1, "rgba(255,255,255,0)");
+    hc.fillStyle = fade;
+    hc.fillRect(0, 0, 64, 64);
+    const haloMap = new T.CanvasTexture(haloCanvas);
+    const halo = (parent, color, size, x = 0, y = 0, z = 0) => {
+      const s = new T.Sprite(glowMat({ map: haloMap, color }, T.SpriteMaterial));
+      s.scale.setScalar(size);
+      s.position.set(x, y, z);
+      parent.add(s);
+      return s;
+    };
+
+    // Floor: cracked slabs that dissolve at the rim, with two rune circles turning above them
+    const texSize = small ? 512 : 1024;
+    const disc = (radius, y) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = texSize;
+      const map = new T.CanvasTexture(canvas);
+      map.colorSpace = T.SRGBColorSpace;
+      map.anisotropy = 4;
+      const geometry = new T.CircleGeometry(radius, 64);
+      geometry.rotateX(-Math.PI / 2);
+      return { canvas, map, geometry, y };
+    };
+    const slab = disc(9.6, FLOOR);
+    const floor = add(scene, slab.geometry, new T.MeshStandardMaterial({ map: slab.map, transparent: true, roughness: 0.7, metalness: 0.2 }), 0, FLOOR, 0);
+    floor.renderOrder = -2;
+    const runeDiscs = [[7.6, 0.96, 46], [5.1, 0.95, 30]].map(([radius, edge, count], i) => {
+      const d = disc(radius, 0);
+      const mesh = add(scene, d.geometry, glowMat({ map: d.map, opacity: 0.6 }), 0, FLOOR + 0.02 + i * 0.01, 0);
+      mesh.renderOrder = -1;
+      return { ...d, mesh, edge, count };
+    });
+    const drawFloor = (light) => {
+      const S = texSize, c = S / 2, g = slab.canvas.getContext("2d");
+      let seed = 77;
+      const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      g.clearRect(0, 0, S, S);
+      const rings = [0, 0.16, 0.34, 0.54, 0.76, 1];
+      for (let r = 0; r < 5; r++) {
+        const n = [6, 10, 16, 22, 28][r], off = rand();
+        for (let k = 0; k < n; k++) {
+          const a0 = (k + off) / n * Math.PI * 2, a1 = (k + 1 + off) / n * Math.PI * 2, v = rand();
+          g.beginPath();
+          g.arc(c, c, rings[r + 1] * c, a0, a1);
+          g.arc(c, c, rings[r] * c, a1, a0, true);
+          g.closePath();
+          g.fillStyle = light ? `hsl(40 ${34 + v * 14}% ${74 + v * 12}%)` : `hsl(150 ${18 + v * 12}% ${7 + v * 7}%)`;
+          g.fill();
+          g.strokeStyle = light ? "rgba(120,86,26,0.5)" : "rgba(0,0,0,0.9)";
+          g.lineWidth = S / 300;
+          g.stroke();
+        }
+      }
+      g.strokeStyle = light ? "rgba(196,140,34,0.75)" : "rgba(84,255,140,0.5)";
+      g.lineWidth = S / 620;
+      for (let k = 0; k < 15; k++) {
+        let a = rand() * Math.PI * 2, r = (0.12 + rand() * 0.5) * c;
+        g.beginPath();
+        g.moveTo(c + Math.cos(a) * r, c + Math.sin(a) * r);
+        for (let j = 0; j < 7; j++) {
+          a += (rand() - 0.5) * 0.22;
+          r += rand() * 0.07 * c;
+          g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r);
+        }
+        g.stroke();
+      }
+      const rim = g.createRadialGradient(c, c, c * 0.55, c, c, c);
+      rim.addColorStop(0, "rgba(0,0,0,1)");
+      rim.addColorStop(1, "rgba(0,0,0,0)");
+      g.globalCompositeOperation = "destination-in";
+      g.fillStyle = rim;
+      g.fillRect(0, 0, S, S);
+      g.globalCompositeOperation = "source-over";
+      slab.map.needsUpdate = true;
+
+      runeDiscs.forEach(({ canvas, map, edge, count }, i) => {
+        const q = canvas.getContext("2d");
+        q.clearRect(0, 0, S, S);
+        q.strokeStyle = light ? "#a8741a" : "#63ff98";
+        q.lineCap = "round";
+        const ring = (r, w) => { q.lineWidth = w * S / 1024; q.beginPath(); q.arc(c, c, r * c, 0, Math.PI * 2); q.stroke(); };
+        ring(edge, 4);
+        ring(edge - 0.12, 2);
+        ring(edge - 0.15, 1.5);
+        for (let k = 0; k < count; k++) {
+          q.save();
+          q.translate(c, c);
+          q.rotate(k / count * Math.PI * 2);
+          q.translate(0, -(edge - 0.06) * c);
+          const h = 0.034 * c;
+          q.lineWidth = 3.4 * S / 1024;
+          q.beginPath();
+          q.moveTo(0, -h);
+          q.lineTo(0, h);
+          for (let b = 0; b < 2; b++) {
+            const y = (rand() * 1.6 - 1) * h, side = rand() > 0.5 ? 1 : -1;
+            q.moveTo(0, y);
+            q.lineTo(side * h * 0.75, y + h * (rand() > 0.5 ? 0.6 : -0.6));
+          }
+          q.stroke();
+          q.restore();
+        }
+        // Interlocking polygons inside each circle
+        const sides = i ? 4 : 3, r = (edge - 0.15) * c;
+        q.lineWidth = 2 * S / 1024;
+        for (let p = 0; p < 2; p++) {
+          q.beginPath();
+          for (let k = 0; k <= sides; k++) {
+            const a = (k + p / 2) / sides * Math.PI * 2;
+            q[k ? "lineTo" : "moveTo"](c + Math.cos(a) * r, c + Math.sin(a) * r);
+          }
+          q.stroke();
+        }
+        map.needsUpdate = true;
+      });
+    };
+
+    // Backdrop: a keep between shards of obsidian
+    const keep = new T.Group();
+    keep.position.set(0.4, FLOOR, -7.9);
+    scene.add(keep);
+    [[0, 1.5, 1.1, 2.4], [-1.35, 0.8, 0.62, 2.9], [1.35, 0.8, 0.62, 2.9], [0, 0.75, 0.5, 4.1], [-2.3, 0.6, 0.5, 1.7], [2.3, 0.6, 0.5, 1.7]].forEach(([x, w, d, h], i) => {
+      add(keep, new T.CylinderGeometry(w * 0.62, w * 0.74, h, 6), obsidian, x, h / 2, i ? 0.1 : -0.1);
+      if (i) add(keep, new T.ConeGeometry(w * 0.82, w * 1.5, 6), stone, x, h + w * 0.75, 0.1);
+      if (i < 4) for (const y of [0.45, 0.68]) add(keep, new T.BoxGeometry(0.1, 0.26, 0.05), windowMat, x, h * y, (i ? 0.1 : -0.1) + w * 0.62);
+    });
+    for (let i = 0; i < (small ? 12 : 20); i++) {
+      const side = i % 2 ? 1 : -1, x = side * (3.6 + rng() * 5), h = 1.2 + rng() * 3;
+      const shard = add(scene, new T.ConeGeometry(0.3 + rng() * 0.45, h, 5), obsidian, x, FLOOR + h / 2 - 0.15, -6.7 - rng() * 2.2);
+      shard.rotation.set((rng() - 0.5) * 0.2, rng() * 3, -side * rng() * 0.28);
+    }
+    const riftHalo = halo(scene, 0x3cff86, 11, 0.4, 2, -9);
+    const rimLight = new T.PointLight(0x54ff90, 60, 22, 1.7);
+    rimLight.position.set(0, 4.5, -6.5);
+    scene.add(rimLight);
+
+    // Each part stands on its own plinth
+    const nodes = {}, seals = {};
+    const baseGeo = new T.CylinderGeometry(1.36, 1.46, 0.16, 8), capGeo = new T.CylinderGeometry(1.24, 1.32, 0.14, 8), bandGeo = new T.CylinderGeometry(1.33, 1.33, 0.035, 8);
+    const sealGeo = new T.RingGeometry(1.09, 1.17, 8);
+    sealGeo.rotateX(-Math.PI / 2);
+    sealGeo.rotateY(Math.PI / 8);
     Object.entries(PLAN).forEach(([key, [x, z]]) => {
       const g = new T.Group();
       g.position.set(x, 0, z);
       g.userData.key = key;
-      pads[key] = add(g, new T.BoxGeometry(2.7, 0.08, 2.2), new T.MeshStandardMaterial({ color: 0x6f8f78, roughness: 0.8, transparent: true, opacity: 0.3 }), 0, -0.04);
+      for (const [geo, m, y] of [[baseGeo, stone, FLOOR + 0.08], [bandGeo, trim, FLOOR + 0.165], [capGeo, stone, -0.07]]) add(g, geo, m, 0, y).rotation.y = Math.PI / 8;
+      seals[key] = add(g, sealGeo, glowMat({ color: NODES[key].tone }), 0, 0.012);
+      seals[key].rotation.y = Math.PI / 8;
       const model = factories[key]();
       const box = new T.Box3().setFromObject(model);
       const size = box.getSize(new T.Vector3()), center = box.getCenter(new T.Vector3());
-      const k = 2 / Math.max(size.x, size.y, size.z);
+      const k = 1.85 / Math.max(size.x, size.y, size.z);
       model.scale.setScalar(k);
       model.position.set(-center.x * k, -box.min.y * k, -center.z * k);
       const holder = new T.Group();
@@ -3391,42 +3557,107 @@ function buildVibrocapSchematic() {
       nodes[key] = { group: g, holder, height: size.y * k };
     });
     const capMats = new Set();
-    nodes.cap.holder.traverse((o) => { if (o.material && o.material.color.getHex() === 0x214ca8) capMats.add(o.material); });
+    nodes.cap.holder.traverse((o) => { if (o.material && o.material.color && o.material.color.getHex() === 0x214ca8) capMats.add(o.material); });
+    const capHalo = halo(nodes.cap.group, 0x4f9dff, 3.4, 0, nodes.cap.height * 0.55, 0);
 
+    // Sparks that jump across the supercapacitors while they charge
+    const ARC = 9;
+    const arcs = Array.from({ length: 3 }, () => {
+      const geometry = new T.BufferGeometry();
+      geometry.setAttribute("position", new T.BufferAttribute(new Float32Array(ARC * 3), 3));
+      const line = new T.Line(geometry, glowMat({ color: 0xa9d4ff }, T.LineBasicMaterial));
+      line.frustumCulled = false;
+      nodes.cap.group.add(line);
+      return line;
+    });
+    const strike = (line) => {
+      const p = line.geometry.attributes.position, y = nodes.cap.height;
+      const ax = Math.random() * 1.6 - 0.8, bx = Math.random() * 1.6 - 0.8, az = Math.random() * 0.8 - 0.4, bz = Math.random() * 0.8 - 0.4;
+      for (let i = 0; i < ARC; i++) {
+        const t = i / (ARC - 1), j = Math.sin(t * Math.PI);
+        p.setXYZ(i, ax + (bx - ax) * t + (Math.random() - 0.5) * 0.22 * j, y + 0.05 + j * 0.42 + (Math.random() - 0.5) * 0.16 * j, az + (bz - az) * t + (Math.random() - 0.5) * 0.22 * j);
+      }
+      p.needsUpdate = true;
+    };
+
+    // Armoured conduits with a lit core
+    const UP = new T.Vector3(0, 1, 0), CONDUIT = FLOOR + 0.1;
     const cables = CABLES.map(({ id, tone, path }) => {
-      const pts = path.map(([x, z]) => new T.Vector3(x, 0.06, z));
+      const pts = path.map(([x, z]) => new T.Vector3(x, CONDUIT, z));
       const lengths = pts.slice(1).map((p, i) => p.distanceTo(pts[i]));
       const total = lengths.reduce((a, b) => a + b, 0);
-      const sleeve = new T.MeshStandardMaterial({ color: 0x56635b, roughness: 0.7 });
+      const core = glowMat({ color: tone });
       pts.slice(1).forEach((p, i) => {
-        const pipe = add(scene, new T.CylinderGeometry(0.06, 0.06, lengths[i], 10), sleeve);
-        pipe.position.copy(p).add(pts[i]).multiplyScalar(0.5);
-        pipe.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), p.clone().sub(pts[i]).normalize());
-        add(scene, new T.SphereGeometry(0.06, 10, 8), sleeve).position.copy(p);
+        const mid = p.clone().add(pts[i]).multiplyScalar(0.5), turn = new T.Quaternion().setFromUnitVectors(UP, p.clone().sub(pts[i]).normalize());
+        add(scene, new T.CylinderGeometry(0.1, 0.1, lengths[i], 8), obsidian).position.copy(mid);
+        scene.children[scene.children.length - 1].quaternion.copy(turn);
+        const lit = add(scene, new T.CylinderGeometry(0.035, 0.035, lengths[i], 6), core, mid.x, mid.y + 0.09, mid.z);
+        lit.quaternion.copy(turn);
+        add(scene, new T.SphereGeometry(0.13, 10, 8), trim).position.copy(p);
+        for (let d = 0.35; d < lengths[i]; d += 0.75) {
+          const clamp = add(scene, new T.CylinderGeometry(0.13, 0.13, 0.09, 8), trim);
+          clamp.position.lerpVectors(pts[i], p, d / lengths[i]);
+          clamp.quaternion.copy(turn);
+        }
       });
-      const count = Math.max(2, Math.round(total / 0.5));
-      const pulseMat = glowMat(tone);
-      const pulses = Array.from({ length: count }, () => add(scene, new T.SphereGeometry(0.12, 14, 10), pulseMat));
-      return { id, pts, lengths, total, pulses };
+      const count = Math.max(2, Math.round(total / 0.8));
+      const pulses = Array.from({ length: count }, () => halo(scene, tone, 0.62));
+      return { id, pts, lengths, total, pulses, core };
     });
     const along = (cable, distance, out) => {
       let d = distance % cable.total, i = 0;
       while (i < cable.lengths.length - 1 && d > cable.lengths[i]) d -= cable.lengths[i++];
-      return out.lerpVectors(cable.pts[i], cable.pts[i + 1], Math.min(1, d / cable.lengths[i]));
+      out.lerpVectors(cable.pts[i], cable.pts[i + 1], Math.min(1, d / cable.lengths[i]));
+      out.y += 0.12;
     };
 
     const sunAt = new T.Vector3(-4.9, 2.6, -4.9), panelAt = new T.Vector3(-3.6, 0.35, -3.8);
-    const sunBall = add(scene, new T.SphereGeometry(0.38, 28, 20), glowMat(0xffcf4a));
+    const sunBall = add(scene, new T.IcosahedronGeometry(0.34, 2), glowMat({ color: 0xffdf86 }));
     sunBall.position.copy(sunAt);
-    const rayGeo = new T.CylinderGeometry(0.3, 0.95, sunAt.distanceTo(panelAt), 28, 1, true);
-    const ray = add(scene, rayGeo, new T.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false }));
+    const sunHalo = halo(scene, 0xffb52e, 2.6, ...sunAt.toArray());
+    const ray = add(scene, new T.CylinderGeometry(0.26, 0.95, sunAt.distanceTo(panelAt), 24, 1, true), glowMat({ color: 0xffd76a, side: T.DoubleSide }));
     ray.position.copy(sunAt).add(panelAt).multiplyScalar(0.5);
-    ray.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), sunAt.clone().sub(panelAt).normalize());
+    ray.quaternion.setFromUnitVectors(UP, sunAt.clone().sub(panelAt).normalize());
 
-    const lamp = (key) => add(nodes[key].group, new T.SphereGeometry(0.13, 16, 12), new T.MeshBasicMaterial(), 1.15, 0.12, -0.9);
+    const lamp = (key) => {
+      const ball = add(nodes[key].group, new T.SphereGeometry(0.1, 14, 10), new T.MeshBasicMaterial(), 0.95, 0.12, -0.55);
+      return { ball, glow: halo(nodes[key].group, 0xffffff, 0.8, 0.95, 0.12, -0.55) };
+    };
     const lvdLamp = lamp("lvd"), atsLamp = lamp("ats");
-    const bubbleMat = glowMat(0xbfeaff, 0.75);
-    const bubbles = Array.from({ length: 10 }, (_, i) => add(nodes.cleaner.group, new T.SphereGeometry(0.05 + (i % 3) * 0.02, 10, 8), bubbleMat, Math.sin(i * 2.4) * 0.65, 0, Math.cos(i * 3.7) * 0.4));
+    const setLamp = (l, hex) => { l.ball.material.color.setHex(hex); l.glow.material.color.setHex(hex); };
+    const bubbleMat = glowMat({ color: 0xbfeaff, opacity: 0.75 });
+    const bubbles = Array.from({ length: 10 }, (_, i) => add(nodes.cleaner.group, new T.SphereGeometry(0.05 + (i % 3) * 0.02, 8, 6), bubbleMat, Math.sin(i * 2.4) * 0.6, 0, Math.cos(i * 3.7) * 0.36));
+
+    const EMBERS = small ? 45 : 110;
+    const emberPos = new Float32Array(EMBERS * 3), emberSpeed = [];
+    for (let i = 0; i < EMBERS; i++) {
+      emberPos.set([(rng() - 0.5) * 15, rng() * 5, (rng() - 0.5) * 14 - 1], i * 3);
+      emberSpeed.push(0.12 + rng() * 0.35);
+    }
+    const emberGeo = new T.BufferGeometry();
+    emberGeo.setAttribute("position", new T.BufferAttribute(emberPos, 3));
+    const embers = new T.Points(emberGeo, glowMat({ map: haloMap, color: 0x7dffab, size: 0.15, opacity: 0.8 }, T.PointsMaterial));
+    embers.frustumCulled = false;
+    scene.add(embers);
+
+    let light = false;
+    const applyTheme = () => {
+      light = isLight();
+      stone.color.setHex(light ? 0xe6d6b2 : 0x26362d);
+      obsidian.color.setHex(light ? 0xa98b56 : 0x17231c);
+      trim.color.setHex(light ? 0xc8962e : 0x5f9c76);
+      windowMat.color.setHex(light ? 0xfff0b8 : 0x6dff9c);
+      rimLight.color.setHex(light ? 0xffd27a : 0x54ff90);
+      rimLight.intensity = light ? 24 : 60;
+      riftHalo.material.color.setHex(light ? 0xf3c75c : 0x2fd873);
+      embers.material.color.setHex(light ? 0xb8801f : 0x7dffab);
+      glows.forEach((m) => { m.blending = light ? T.NormalBlending : T.AdditiveBlending; m.needsUpdate = true; });
+      drawFloor(light);
+    };
+    applyTheme();
+    if (themeObserver) themeObserver.disconnect();
+    themeObserver = new MutationObserver(() => { if (isLight() !== light) applyTheme(); });
+    [document.documentElement, document.body].forEach((n) => themeObserver.observe(n, { attributes: true, attributeFilter: ["data-theme"] }));
 
     const canvas = flow.querySelector("canvas");
     const raycaster = new T.Raycaster(), pointer = new T.Vector2();
@@ -3437,7 +3668,7 @@ function buildVibrocapSchematic() {
       const r = canvas.getBoundingClientRect();
       pointer.set((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
       raycaster.setFromCamera(pointer, camera);
-      const hit = raycaster.intersectObjects(Object.values(nodes).map((n) => n.group), true)[0];
+      const hit = raycaster.intersectObjects(Object.values(nodes).map((n) => n.group), true).find((h) => !h.object.isSprite && !h.object.isLine);
       let node = hit && hit.object;
       while (node && !node.userData.key) node = node.parent;
       if (node) select(node.userData.key);
@@ -3448,27 +3679,44 @@ function buildVibrocapSchematic() {
     orbit.minAzimuthAngle = -0.5;
     orbit.maxAzimuthAngle = 0.5;
     orbit.target.set(0, 0.2, 0.5);
-    camera.position.set(1.2, 12, 11);
+    camera.position.set(1.2, 11, 12);
     const corners = [];
-    for (const x of [-5.6, 5.6]) for (const [y, z] of [[0, 6.2], [0, -5], [2.9, -5]]) corners.push(new T.Vector3(x, y, z));
+    for (const x of [-5.5, 5.5]) for (const [y, z] of [[FLOOR, 6.5], [FLOOR, -5], [3.2, -5]]) corners.push(new T.Vector3(x, y, z));
     const dir = new T.Vector3(), right = new T.Vector3(), up = new T.Vector3(), v = new T.Vector3();
-    const tone = new T.Color();
-    let time = 0;
+    let time = 0, nextStrike = 0;
 
     return (dt) => {
       if (!calm) time += dt;
-      const sun = Number(sunInput.value) / 100;
-      cables.forEach((cable) => cable.pulses.forEach((p, i) => {
-        p.visible = Boolean(flows[cable.id]);
-        along(cable, time * 1.1 + i * cable.total / cable.pulses.length, p.position);
-      }));
+      const sun = Number(sunInput.value) / 100, stored = (volts - V_MIN) / (V_MAX - V_MIN);
+      const breathe = 0.85 + 0.15 * Math.sin(time * 2.2);
+      cables.forEach((cable) => {
+        const live = Boolean(flows[cable.id]);
+        cable.core.opacity = live ? 0.9 : 0.14;
+        cable.pulses.forEach((p, i) => {
+          p.visible = live;
+          if (live) along(cable, time * 1.3 + i * cable.total / cable.pulses.length, p.position);
+        });
+      });
+      runeDiscs[0].mesh.rotation.y = time * 0.045;
+      runeDiscs[1].mesh.rotation.y = -time * 0.07;
+      runeDiscs.forEach(({ mesh }) => { mesh.material.opacity = (light ? 0.6 : 0.42) * breathe; });
+      riftHalo.material.opacity = (light ? 0.35 : 0.3) * breathe;
+
       sunBall.scale.setScalar(0.5 + sun * 0.6);
       sunBall.material.opacity = 0.2 + sun * 0.8;
-      ray.material.opacity = sun * 0.24;
+      sunHalo.material.opacity = sun * 0.85;
+      sunHalo.scale.setScalar(1.4 + sun * 1.8 * breathe);
+      ray.material.opacity = sun * 0.2;
       ray.visible = sun > 0;
-      capMats.forEach((m) => { m.emissive.setHex(0x3b82ff); m.emissiveIntensity = (volts - V_MIN) / (V_MAX - V_MIN) * 0.9; });
-      lvdLamp.material.color.setHex(connected ? 0x35e06f : 0xff3326);
-      atsLamp.material.color.setHex(connected ? 0x6fa8ff : 0xffb45e);
+
+      capMats.forEach((m) => { m.emissive.setHex(0x3b82ff); m.emissiveIntensity = stored * 1.1; });
+      capHalo.material.opacity = stored * 0.5 * breathe;
+      nextStrike -= dt;
+      if (nextStrike <= 0) { arcs.forEach(strike); nextStrike = 0.09; }
+      arcs.forEach((a, i) => { a.visible = !calm && Boolean(flows.charge) && Math.sin(time * 7 + i * 2.1) > 0.1; });
+
+      setLamp(lvdLamp, connected ? 0x35e06f : 0xff3326);
+      setLamp(atsLamp, connected ? 0x6fa8ff : 0xffb45e);
       nodes.cleaner.holder.position.x = cleanerOn && !calm ? Math.sin(time * 60) * 0.012 : 0;
       bubbles.forEach((b, i) => {
         const t = (time * 0.7 + i * 0.37) % 1;
@@ -3476,11 +3724,20 @@ function buildVibrocapSchematic() {
         b.position.y = nodes.cleaner.height + t * 0.5;
         b.scale.setScalar(1 - t * 0.7);
       });
-      Object.entries(pads).forEach(([key, pad]) => {
+      const live = { solar: sun > 0, mppt: flows.charge, cap: stored > 0.02, lvd: connected, inverter: flows.solar, ats: cleanerOn, cleaner: cleanerOn, grid: flows.grid, dashboard: true };
+      Object.entries(seals).forEach(([key, seal]) => {
         const on = key === selected;
-        pad.material.color.copy(tone.set(on ? NODES[key].tone : 0x6f8f78));
-        pad.material.opacity = on ? 0.65 : 0.3;
+        seal.material.opacity = on ? 1 : live[key] ? 0.6 * breathe : 0.12;
+        seal.scale.setScalar(on ? 1.03 : 1);
       });
+      if (!calm) {
+        for (let i = 0; i < EMBERS; i++) {
+          const n = i * 3 + 1;
+          emberPos[n] += emberSpeed[i] * dt;
+          if (emberPos[n] > 5) emberPos[n] = FLOOR;
+        }
+        emberGeo.attributes.position.needsUpdate = true;
+      }
 
       // Fit the whole floor plan, labels included, at any aspect ratio and orbit angle
       dir.copy(camera.position).sub(orbit.target).normalize();
@@ -3497,7 +3754,7 @@ function buildVibrocapSchematic() {
       camera.updateMatrixWorld();
       const w = flow.clientWidth, h = flow.clientHeight;
       Object.entries(PLAN).forEach(([key, [x, z]]) => {
-        v.set(x, 0, z + 1.15).project(camera);
+        v.set(x, FLOOR, z + 1.3).project(camera);
         labelNodes[key].style.transform = `translate(-50%, 0) translate(${((v.x + 1) / 2 * w).toFixed(1)}px, ${((1 - v.y) / 2 * h).toFixed(1)}px)`;
       });
     };
@@ -3510,6 +3767,7 @@ function buildVibrocapSchematic() {
     cancelAnimationFrame(raf);
     io.disconnect();
     viewer.dispose();
+    if (themeObserver) themeObserver.disconnect();
     dispose3D();
   };
   return root;
@@ -3518,11 +3776,21 @@ function buildVibrocapSchematic() {
 /* ---------- Shared 3D stage for the interactive demos ---------- */
 // build(ctx) returns update(dt); loading, visibility, sizing and disposal live here
 function mountSim3D(root, stage, label, build) {
-  const canvas = el("canvas");
-  canvas.setAttribute("aria-label", label);
+  const phone = window.matchMedia("(pointer: coarse)").matches;
+  const makeCanvas = () => {
+    const c = el("canvas");
+    c.setAttribute("aria-label", label);
+    c.addEventListener("webglcontextlost", () => {
+      if (disposed || c !== canvas || !update) return;
+      unload();
+      if (visible) load();
+    });
+    return c;
+  };
+  let canvas = makeCanvas();
   const message = el("span", "gimbal-message", "Loading 3D");
   stage.append(canvas, message);
-  let ctx = null, update = null, loading = false, disposed = false, visible = false, raf = 0, last = 0;
+  let ctx = null, update = null, loading = false, disposed = false, visible = false, far = false, raf = 0, last = 0;
 
   const resize = () => {
     const w = stage.clientWidth, h = stage.clientHeight;
@@ -3559,6 +3827,20 @@ function mountSim3D(root, stage, label, build) {
     ctx.renderer.forceContextLoss();
     ctx = null;
   };
+  // Phones only keep a few WebGL contexts alive, so scenes far off screen are dropped and rebuilt on return
+  const unload = () => {
+    if (!update) return;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    update = null;
+    release();
+    const fresh = makeCanvas();
+    canvas.replaceWith(fresh);
+    canvas = fresh;
+    loading = false;
+    message.hidden = false;
+    root.classList.remove("is-ready");
+  };
   const load = async () => {
     if (loading || disposed) return;
     loading = true;
@@ -3566,7 +3848,7 @@ function mountSim3D(root, stage, label, build) {
       const [T, { STLLoader }, { OrbitControls }, { toCreasedNormals }, { RoomEnvironment }] = await loadSimThree();
       if (disposed) return;
       const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, window.matchMedia("(pointer: coarse)").matches ? 1.25 : 1.5));
       renderer.toneMapping = T.ACESFilmicToneMapping;
       const scene = new T.Scene();
       const pmrem = new T.PMREMGenerator(renderer);
@@ -3598,6 +3880,7 @@ function mountSim3D(root, stage, label, build) {
       root.classList.add("is-ready");
       resize();
       start();
+      if (phone && far) unload();
     } catch (err) {
       if (disposed) { release(); return; }
       console.warn(`${label} unavailable:`, err);
@@ -3609,6 +3892,11 @@ function mountSim3D(root, stage, label, build) {
     if (visible) { load(); start(); }
   });
   io.observe(stage);
+  const farIo = new IntersectionObserver(([entry]) => {
+    far = !entry.isIntersecting;
+    if (phone && far) unload();
+  }, { rootMargin: "150% 0px" });
+  farIo.observe(stage);
   const ro = new ResizeObserver(resize);
   ro.observe(stage);
   return () => {
@@ -3616,6 +3904,7 @@ function mountSim3D(root, stage, label, build) {
     disposed = true;
     cancelAnimationFrame(raf);
     io.disconnect();
+    farIo.disconnect();
     ro.disconnect();
     // While build() is still loading, load() releases the scene itself
     if (update) release();
@@ -3625,11 +3914,11 @@ function mountSim3D(root, stage, label, build) {
 /* ---------- Smart Hydration Bottle: interactive demo ---------- */
 function buildBottleSimulator() {
   // Calibration values from the firmware, in millimetres and millilitres
-  const EMPTY_MM = 295, FULL_MM = 118, CAPACITY = 700;
+  const EMPTY_MM = 272, FULL_MM = 70, CAPACITY = 700;
   const PARTS = {
-    tof: ["Distance sensor", "The VL53L0X fires invisible laser light at the water and times its return."],
-    esp: ["ESP32-C3", "The small computer that turns distance into millilitres and hosts the phone dashboard over its own WiFi."],
-    leds: ["LED ring", "Twelve lights that show the water status at a glance."],
+    tof: ["Distance sensor", "The VL53L0X sits inside the cap, fires invisible laser light at the water and times its return."],
+    esp: ["ESP32-C3", "The small computer that turns distance into millilitres and hosts the phone dashboard over its own WiFi. It sits in the base, clear of the steel bottle."],
+    leds: ["LED ring", "Twelve lights in two grooves around the case: red below half, amber above it, green when full."],
     buzzer: ["Buzzer", "Beeps when you ask the bottle where it is."],
     battery: ["Battery", "A rechargeable LiPo cell keeps the electronics running away from a socket."]
   };
@@ -3687,22 +3976,23 @@ function buildBottleSimulator() {
   });
 
   const steps = el("ol", "gimbal-steps");
-  [["Measure", "Light from the lid bounces off the water surface."], ["Work out", "A longer trip means less water, so distance becomes millilitres."], ["Tell you", "The ring changes colour and the phone dashboard updates."]]
+  [["Measure", "Light from the cap bounces off the water surface."], ["Work out", "A longer trip means less water, so distance becomes millilitres."], ["Tell you", "The ring changes colour and the phone dashboard updates."]]
     .forEach(([title, text]) => {
       const li = el("li");
       li.append(el("strong", null, title), el("span", null, text));
       steps.append(li);
     });
   root.append(head, status, stage, controls, readout, parts, partInfo, steps,
-    el("p", "vc-note", "The sleeve and lid are the real printed parts. The inner bottle and the placement of the electronics are illustrative."));
+    el("p", "vc-note", "The case and screw lid are the real printed parts. The steel bottle, cap and electronics are drawn to fit them."));
 
   const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
   const findAge = () => (performance.now() - findStart) / 1000;
   const level = () => {
     const pct = water / CAPACITY * 100;
-    return pct > 60 ? { name: "Optimal", color: 0x35e06f, text: "Plenty of water left. The ring glows green." }
-      : pct > 20 ? { name: "Time to drink", color: 0xff8a1f, text: "The level is dropping. The ring turns orange as a reminder." }
-        : { name: "Dehydrated", color: 0xff3326, text: "Almost empty. The ring turns red until you refill." };
+    const name = pct > 60 ? "Optimal" : pct > 20 ? "Time to drink" : "Dehydrated";
+    return pct >= 100 ? { name, color: 0x35e06f, text: "The bottle is full, so the ring glows green." }
+      : pct >= 50 ? { name, color: 0xffa51f, text: "At least half is left. The ring is amber." }
+        : { name, color: 0xff3326, text: "Less than half is left. The ring turns red as a nudge to drink." };
   };
   const sync = () => {
     const now = level();
@@ -3712,7 +4002,6 @@ function buildBottleSimulator() {
     setText(volumeOut, `${water} mL`);
     setText(levelOut, `${Math.round(water / CAPACITY * 100)}%`);
     setText(statusOut, now.name);
-    statusOut.style.color = `#${now.color.toString(16).padStart(6, "0")}`;
     setText(status, findAge() < 3 ? "Beep, beep. The ring cycles through every colour so you can spot the bottle." : now.text);
     insideBtn.setAttribute("aria-pressed", String(inside));
     apartBtn.setAttribute("aria-pressed", String(apart));
@@ -3728,8 +4017,8 @@ function buildBottleSimulator() {
   findBtn.addEventListener("click", () => { findStart = performance.now(); sync(); setTimeout(sync, 3050); });
 
   const dispose = mountSim3D(root, stage, "3D smart bottle. Drag to orbit.", async ({ T, scene, camera, controls: orbit, loadSTL }) => {
-    const [sleeveGeo, lidGeo] = await Promise.all([loadSTL("assets/models/h2o-halo-bottle.stl"), loadSTL("assets/models/h2o-halo-lid.stl")]);
-    // Everything inside `world` is in millimetres, with y = 0 at the sleeve ceiling
+    const [caseGeo, lidGeo] = await Promise.all([loadSTL("assets/models/h2o-halo-bottle.stl"), loadSTL("assets/models/h2o-halo-lid.stl")]);
+    // Everything inside `world` is in millimetres, with y = 0 at the floor the steel bottle rests on
     const world = new T.Group();
     world.scale.setScalar(0.01);
     scene.add(world);
@@ -3742,76 +4031,84 @@ function buildBottleSimulator() {
     };
     const group = (parent) => { const g = new T.Group(); parent.add(g); return g; };
 
-    const shellMat = mat(0xe3ebe5, 0.48, 0, { transparent: true, side: T.DoubleSide });
-    const lidMat = mat(0x3c8f63, 0.45, 0, { transparent: true, side: T.DoubleSide });
-    const sleeve = add(world, sleeveGeo, shellMat);
-    sleeve.rotation.z = Math.PI;
-    const lid = add(world, lidGeo, lidMat, 0, 53);
-    sleeve.renderOrder = lid.renderOrder = 4;
+    const shellMat = mat(0x6fa387, 0.42, 0.1, { transparent: true, side: T.DoubleSide });
+    const lidMat = mat(0x2f7a53, 0.4, 0.1, { transparent: true, side: T.DoubleSide });
+    const steelMat = mat(0xd5dde0, 0.24, 0.9, { transparent: true, side: T.DoubleSide });
+    const capMat = mat(0x1f2a24, 0.5, 0.2, { transparent: true, side: T.DoubleSide });
+    add(world, caseGeo, shellMat).renderOrder = 4;
+    // The lid screws in from below, thread upwards
+    const lid = add(world, lidGeo, lidMat, 0, -53);
+    lid.rotation.z = Math.PI;
+    lid.renderOrder = 4;
 
-    const SENSOR_Y = 14, BOTTOM = SENSOR_Y - EMPTY_MM;
+    const BOTTOM = 3, SENSOR_Y = BOTTOM + EMPTY_MM;
     const inner = group(world);
-    const profile = [[0, BOTTOM - 3], [32, BOTTOM - 3], [36.4, BOTTOM + 2], [36.4, -58], [34, -42], [25, -26], [22, -20], [22, -3]].map(([x, y]) => new T.Vector2(x, y));
-    const glass = add(inner, new T.LatheGeometry(profile, 72), mat(0xcfeee6, 0.06, 0, { transparent: true, opacity: 0.2, side: T.DoubleSide, depthWrite: false }));
-    glass.renderOrder = 3;
-    const waterGeo = new T.CylinderGeometry(35.6, 35.6, 1, 64, 1, true);
+    const profile = [[0, 0.6], [33, 0.6], [36.4, 4], [36.4, 208], [34.5, 222], [28, 235], [24.5, 241], [24.5, 272]].map(([x, y]) => new T.Vector2(x, y));
+    add(inner, new T.LatheGeometry(profile, 72), steelMat).renderOrder = 3;
+    const waterGeo = new T.CylinderGeometry(35.4, 35.4, 1, 64, 1, true);
     waterGeo.translate(0, 0.5, 0);
-    const waterBody = add(inner, waterGeo, mat(0x2f9be0, 0.12, 0, { transparent: true, opacity: 0.55, depthWrite: false }), 0, BOTTOM);
+    const waterBody = add(inner, waterGeo, mat(0x2f9be0, 0.12, 0, { transparent: true, opacity: 0.6, depthWrite: false }), 0, BOTTOM);
     waterBody.renderOrder = 1;
-    const surfaceGeo = new T.CircleGeometry(35.6, 64);
+    const surfaceGeo = new T.CircleGeometry(35.4, 64);
     surfaceGeo.rotateX(-Math.PI / 2);
-    const surface = add(inner, surfaceGeo, mat(0x8fd6ff, 0.08, 0.1, { transparent: true, opacity: 0.8, side: T.DoubleSide, depthWrite: false }));
+    const surface = add(inner, surfaceGeo, mat(0x8fd6ff, 0.08, 0.1, { transparent: true, opacity: 0.85, side: T.DoubleSide, depthWrite: false }));
     surface.renderOrder = 2;
 
-    const beamGeo = new T.CylinderGeometry(1.2, 6, 1, 32, 1, true);
+    const beamGeo = new T.CylinderGeometry(1.4, 7, 1, 32, 1, true);
     beamGeo.translate(0, -0.5, 0);
-    const beam = add(world, beamGeo, new T.MeshBasicMaterial({ color: 0xff5a7a, transparent: true, opacity: 0.35, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }));
-    const pulseGeo = new T.TorusGeometry(5, 0.9, 8, 32);
+    const beam = add(world, beamGeo, new T.MeshBasicMaterial({ color: 0xff5a7a, transparent: true, opacity: 0.4, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending }));
+    const pulseGeo = new T.TorusGeometry(6, 1.1, 8, 32);
     pulseGeo.rotateX(Math.PI / 2);
     const pulse = add(world, pulseGeo, new T.MeshBasicMaterial({ color: 0xff8aa0, transparent: true }));
-    beam.renderOrder = pulse.renderOrder = 3;
+    beam.renderOrder = pulse.renderOrder = 2;
 
-    const electronics = group(world);
     const groups = {};
-    Object.keys(PARTS).forEach((key) => { groups[key] = group(electronics); });
-    const ring = new T.Shape();
-    ring.absarc(0, 0, 42, 0, Math.PI * 2);
-    const hole = new T.Path();
-    hole.absarc(0, 0, 14, 0, Math.PI * 2, true);
-    ring.holes.push(hole);
-    const boardGeo = new T.ExtrudeGeometry(ring, { depth: 1.6, bevelEnabled: false, curveSegments: 48 });
-    boardGeo.rotateX(-Math.PI / 2);
-    add(electronics, boardGeo, mat(0x126b3c, 0.5), 0, 20);
+    Object.keys(PARTS).forEach((key) => { groups[key] = group(world); });
     const black = () => mat(0x15181b, 0.5), metal = () => mat(0xc9d0d6, 0.28, 0.85);
-    add(groups.tof, new T.BoxGeometry(20, 1.6, 12), mat(0x4b2c86, 0.5), 0, 16.5);
-    add(groups.tof, new T.BoxGeometry(5, 2, 3), black(), 0, 14.8);
-    for (const x of [-7.5, 7.5]) add(groups.tof, new T.CylinderGeometry(1.4, 1.4, 3, 16), metal(), x, 18.5);
-    add(groups.esp, new T.BoxGeometry(18, 1.6, 22.5), black(), -25, 23.5, 3);
-    add(groups.esp, new T.BoxGeometry(7, 1.4, 7), mat(0x2b3036, 0.35), -25, 25, 2);
-    add(groups.esp, new T.BoxGeometry(9, 3.2, 7), metal(), -25, 25.8, 12);
-    add(groups.buzzer, new T.CylinderGeometry(6, 6, 9, 32), black(), 0, 26.2, 27);
-    add(groups.buzzer, new T.CylinderGeometry(1.3, 1.3, 0.3, 16), metal(), 0, 30.8, 27);
-    add(groups.battery, new T.BoxGeometry(20, 7, 32), mat(0xb9c3cb, 0.35, 0.5), 25, 25.3, 0);
-    add(groups.battery, new T.BoxGeometry(20.2, 7.2, 5), mat(0xe0a63b, 0.5), 25, 25.3, -13);
-    const ledBase = new T.TorusGeometry(39.5, 1.5, 8, 72);
-    ledBase.rotateX(Math.PI / 2);
-    add(groups.leds, ledBase, mat(0x1b2023, 0.5), 0, 22.4);
+
+    // Cap, with the sensor looking down through the neck
+    const top = group(world);
+    const capProfile = [[24, 262], [29, 262], [30, 264], [30, 290], [26, 295], [0, 295]].map(([x, y]) => new T.Vector2(x, y));
+    add(top, new T.LatheGeometry(capProfile, 56), capMat).renderOrder = 3;
+    top.add(groups.tof);
+    add(groups.tof, new T.BoxGeometry(25, 1.8, 13), mat(0x4b2c86, 0.5), 0, SENSOR_Y + 3);
+    add(groups.tof, new T.BoxGeometry(6, 2.2, 3.4), black(), 0, SENSOR_Y + 1.1);
+    for (const x of [-9, 9]) add(groups.tof, new T.CylinderGeometry(1.6, 1.6, 3, 16), metal(), x, SENSOR_Y + 4.4);
+
+    // Round board in the base: connectors face the bottle, the ESP32 faces the lid
+    const board = group(world);
+    const boardGeo = new T.CylinderGeometry(40, 40, 1.6, 56);
+    add(board, boardGeo, mat(0x126b3c, 0.5), 0, -18);
+    add(board, new T.BoxGeometry(9, 3.4, 7.5), metal(), 0, -20.6, -37);
+    for (const x of [-16, 0, 16]) add(board, new T.BoxGeometry(8, 5, 6), mat(0xe8e4d6, 0.6), x, -14.8, 22);
+    board.add(groups.esp, groups.buzzer);
+    add(groups.esp, new T.BoxGeometry(18, 0.9, 20), black(), -18, -19.3, 8);
+    add(groups.esp, new T.BoxGeometry(16, 2.6, 13), metal(), -18, -21, 11);
+    add(groups.buzzer, new T.CylinderGeometry(6, 6, 7, 32), black(), 22, -22.3, 14);
+    add(groups.buzzer, new T.CylinderGeometry(1.4, 1.4, 0.4, 16), metal(), 22, -26, 14);
+    add(groups.battery, new T.BoxGeometry(50, 7, 34), mat(0xb9c3cb, 0.35, 0.5), 0, -32, -6);
+    add(groups.battery, new T.BoxGeometry(5, 7.2, 34.2), mat(0xe0a63b, 0.5), -23, -32, -6);
+
+    // Six lights in each of the two grooves around the case
     const leds = Array.from({ length: 12 }, (_, i) => {
-      const a = i / 12 * Math.PI * 2;
-      const led = add(groups.leds, new T.BoxGeometry(5, 2, 5), new T.MeshBasicMaterial({ toneMapped: false }), Math.cos(a) * 39.5, 24.5, Math.sin(a) * 39.5);
+      const a = ((i < 6 ? -60 : 120) + (i % 6) * 24) * Math.PI / 180;
+      const led = add(groups.leds, new T.BoxGeometry(2.4, 6, 6), new T.MeshBasicMaterial({ toneMapped: false }), Math.cos(a) * 42.4, 26, Math.sin(a) * 42.4);
       led.rotation.y = -a;
       return led;
     });
-    const halo = new T.PointLight(0xffffff, 1, 3, 1.6);
-    halo.position.set(0, 30, 0);
-    electronics.add(halo);
+    const halos = [1, -1].map((side) => {
+      const light = new T.PointLight(0xffffff, 1, 2.2, 1.6);
+      light.position.set(side * 75, 26, 0);
+      groups.leds.add(light);
+      return light;
+    });
 
     const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     orbit.autoRotate = !calm;
     orbit.autoRotateSpeed = 0.9;
     orbit.minPolarAngle = 0.6;
-    orbit.maxPolarAngle = 1.75;
-    camera.position.set(3.2, 1.1, 3.6);
+    orbit.maxPolarAngle = 1.9;
+    camera.position.set(4.4, 1, 2.2);
     const dir = new T.Vector3(), color = new T.Color(), target = new T.Color();
     let explode = 0, opacity = 0.24, time = 0;
 
@@ -3821,11 +4118,12 @@ function buildBottleSimulator() {
       explode += ((apart ? 1 : 0) - explode) * ease;
       opacity += ((inside ? 0.24 : 1) - opacity) * ease;
       shown += (water - shown) * ease;
-      shellMat.opacity = lidMat.opacity = opacity;
-      shellMat.depthWrite = lidMat.depthWrite = opacity > 0.9;
-      lid.position.y = 53 + 95 * explode;
-      electronics.position.y = 50 * explode;
-      inner.position.y = -125 * explode;
+      [shellMat, lidMat, steelMat, capMat].forEach((m) => { m.opacity = opacity; m.depthWrite = opacity > 0.9; });
+      inner.position.y = 120 * explode;
+      top.position.y = 175 * explode;
+      board.position.y = -55 * explode;
+      groups.battery.position.y = -80 * explode;
+      lid.position.y = -53 - 105 * explode;
 
       const height = Math.max(0.5, (EMPTY_MM - FULL_MM) * shown / CAPACITY);
       waterBody.scale.y = height;
@@ -3834,13 +4132,13 @@ function buildBottleSimulator() {
       const slosh = calm ? 0 : Math.min(0.08, 0.008 + Math.abs(water - shown) * 0.0006);
       surface.rotation.set(Math.sin(time * 5) * slosh, 0, Math.cos(time * 4.3) * slosh);
 
-      const top = SENSOR_Y + electronics.position.y;
-      const reach = top - (BOTTOM + height + inner.position.y);
-      beam.position.y = top;
+      const from = SENSOR_Y + top.position.y;
+      const reach = from - (BOTTOM + height + inner.position.y);
+      beam.position.y = from;
       beam.scale.y = reach;
       const trip = calm ? 0.5 : time * 0.8 % 1;
-      pulse.position.y = top - reach * (1 - Math.abs(1 - trip * 2));
-      beam.visible = pulse.visible = explode < 0.25;
+      pulse.position.y = from - reach * (1 - Math.abs(1 - trip * 2));
+      beam.visible = pulse.visible = inside && explode < 0.25;
 
       const age = findAge(), finding = age < 3;
       const glow = finding ? 0.6 + 0.4 * Math.sin(time * 6) : 1;
@@ -3850,23 +4148,26 @@ function buildBottleSimulator() {
         else color.copy(target);
         led.material.color.lerp(color, finding ? 1 : ease);
       });
-      halo.color.copy(leds[0].material.color);
-      halo.intensity = 2.2 * glow;
+      halos.forEach((light, i) => {
+        light.color.copy(leds[i * 6 + 2].material.color);
+        light.intensity = 1.6 * glow;
+      });
       const beeping = finding && Math.floor(age / 0.25) % 2 === 0;
-      groups.buzzer.scale.setScalar(beeping ? 1.18 : 1);
+      groups.buzzer.scale.setScalar(beeping ? 1.06 : 1);
       Object.entries(groups).forEach(([key, g]) => g.children.forEach((mesh) => {
-        if (mesh.material.emissive) mesh.material.emissive.setHex(key === selected ? 0x2f9a58 : 0);
+        if (mesh.material && mesh.material.emissive) mesh.material.emissive.setHex(key === selected ? 0x2f9a58 : 0);
       }));
 
       // Keep the whole assembly framed while it opens and closes, whatever the orbit angle
-      const high = (53 + 95 * explode) / 100, low = (BOTTOM - 3 - 125 * explode) / 100;
+      const high = (297 + 175 * explode) / 100, low = (-55 - 105 * explode) / 100;
       dir.copy(camera.position).sub(orbit.target).normalize();
       orbit.target.set(0, (high + low) / 2, 0);
       const tan = Math.tan(camera.fov * Math.PI / 360);
-      const distance = Math.max((high - low) / 2 / tan, 0.8 / (tan * camera.aspect)) * 1.08 + 0.5;
+      const distance = Math.max((high - low) / 2 / tan, 0.85 / (tan * camera.aspect)) * 1.08 + 0.5;
       camera.position.copy(orbit.target).addScaledVector(dir, distance);
     };
   });
+
   sync();
   root._cleanup = dispose;
   return root;
@@ -3929,7 +4230,7 @@ function buildGimbalSimulator() {
       li.append(el("strong", null, title), el("span", null, text));
       steps.append(li);
     });
-  root.append(head, status, stage, controls, readout, steps, el("p", "vc-note", "The frame is built from the real printed parts; the servos and camera are illustrative. This is an ideal model: on the real prototype, roll tracked well while pitch still drifted."));
+  root.append(head, status, stage, controls, readout, steps, el("p", "vc-note", "The frame is built from the real printed parts, with MG90S servos drawn to scale; the adapter plates and camera are illustrative. This is an ideal model: on the real prototype, roll tracked well while pitch still drifted."));
 
   let stabilised = true, shaking = !calm, apart = false, time = 0;
   const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
@@ -3991,17 +4292,21 @@ function buildGimbalSimulator() {
     add(roll, pitchGeo, accent);
     add(pitch, topGeo, frame);
 
-    // Standard-size servo: shaft along `shaft`, long side of the body along `body`, horn face at the origin
+    // MG90S to scale: shaft along `shaft`, long side of the body along `body`, horn face at the origin.
+    // The frame cut-outs are larger than the servo, so each one sits on an adapter plate.
     const servo = (parent, body, shaft, x = 0, y = 0, z = 0) => {
       const g = group(parent, x, y, z);
       const bx = new T.Vector3(...body), by = new T.Vector3(...shaft);
       g.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(bx, by, new T.Vector3().crossVectors(bx, by)));
       const black = mat(0x202429, 0.42), gold = mat(0xd3a547, 0.3, 0.7);
-      add(g, new T.BoxGeometry(40, 37, 20), black, 10, -24.5);
-      add(g, new T.BoxGeometry(54, 2.5, 20), black, 10, -14.75);
-      add(g, new T.CylinderGeometry(6, 6, 3, 28), black, 0, -4.8);
-      add(g, new T.CylinderGeometry(10, 10, 2.5, 32), mat(0xf1f1ec, 0.5), 0, -1.6);
-      for (const sx of [-14, 34]) for (const sz of [-5, 5]) add(g, new T.CylinderGeometry(2, 2, 1.4, 16), gold, sx, -12.8, sz);
+      add(g, new T.BoxGeometry(54, 2.5, 20), mat(0x8fa398, 0.6), 10, -14.75);
+      add(g, new T.BoxGeometry(22.8, 22.5, 12.2), black, 5.9, -17.95);
+      add(g, new T.BoxGeometry(32.3, 2.5, 12.2), black, 5.9, -12.25);
+      add(g, new T.CylinderGeometry(5.9, 5.9, 3.6, 28), black, 0, -4.9);
+      add(g, new T.CylinderGeometry(2.4, 2.4, 2, 20), gold, 0, -2.6);
+      add(g, new T.CylinderGeometry(7, 7, 1.8, 32), mat(0xf1f1ec, 0.5), 0, -1);
+      for (const sx of [-14, 34]) for (const sz of [-5, 5]) add(g, new T.CylinderGeometry(2, 2, 1.4, 16), gold, sx, -12.9, sz);
+      for (const sx of [-8, 19.8]) add(g, new T.CylinderGeometry(1.5, 1.5, 1.2, 16), gold, sx, -10.5);
       return g;
     };
     servo(base, [1, 0, 0], [0, 1, 0]);
