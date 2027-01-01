@@ -475,16 +475,16 @@ img { display: block; max-width: 100%; }
 }
 .mac-dot-pc.is-active { background: var(--accent-2); transform: scale(1.15); }
 
-.about-summary { font-size: clamp(1.05rem, 1.6vw, 1.3rem); color: var(--text-2); line-height: 1.75; }
+.about-summary { font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(1.08rem, 1.65vw, 1.35rem); color: var(--text-2); line-height: 1.8; }
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 920px; }
 .stat-box {
   --a: #8fe09b; --fg: #eef7f0;
-  --edge: linear-gradient(135deg, rgba(222,255,232,.85), rgba(143,224,155,.3) 38%, rgba(143,224,155,.14) 68%, rgba(200,255,216,.5));
+  --edge: linear-gradient(135deg, rgba(222,255,232,.92), rgba(143,224,155,.38) 35%, rgba(143,224,155,.18) 65%, rgba(200,255,216,.62));
   position: relative; padding: 18px 24px 20px; color: var(--fg);
   background:
-    linear-gradient(112deg, rgba(235,255,241,.1), transparent 22% 54%, rgba(235,255,241,.2) 64%, rgba(235,255,241,.05) 73%, transparent 73.5%),
-    url("assets/images/fiberglass-dark.png") 0 0 / 110px,
-    linear-gradient(150deg, rgba(74,140,98,.62), rgba(22,62,42,.5) 55%, rgba(46,104,72,.58));
+    linear-gradient(112deg, rgba(235,255,241,.15), transparent 20% 52%, rgba(235,255,241,.25) 62%, rgba(235,255,241,.08) 71%, transparent 71.5%),
+    url("assets/images/fiberglass-dark.png") 0 0 / 90px,
+    linear-gradient(150deg, rgba(74,140,98,.72), rgba(22,62,42,.6) 52%, rgba(46,104,72,.68));
   clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
@@ -492,7 +492,7 @@ img { display: block; max-width: 100%; }
 }
 /* Cut edge of the laminate, following the chamfered corners */
 .stat-box::before {
-  content: ""; position: absolute; inset: 0; background: var(--edge); opacity: .8;
+  content: ""; position: absolute; inset: 0; background: var(--edge); opacity: .85;
   clip-path: polygon(evenodd,
     16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px, 16px 0,
     17.2px 3px, calc(100% - 3px) 3px, calc(100% - 3px) calc(100% - 17.2px), calc(100% - 17.2px) calc(100% - 3px), 3px calc(100% - 3px), 3px 17.2px, 17.2px 3px);
@@ -512,11 +512,11 @@ img { display: block; max-width: 100%; }
 }
 [data-theme="light"] .stat-box {
   --a: #8a5c10; --fg: #2b2112;
-  --edge: linear-gradient(135deg, #fffdf5, rgba(176,132,52,.5) 38%, rgba(176,132,52,.3) 68%, rgba(255,250,232,.95));
+  --edge: linear-gradient(135deg, #fffef8, rgba(176,132,52,.58) 35%, rgba(176,132,52,.35) 65%, rgba(255,250,232,1));
   background:
-    linear-gradient(112deg, transparent 56%, rgba(255,255,255,.6) 64%, rgba(255,255,255,.2) 73%, transparent 73.5%),
-    url("assets/images/fiberglass-light.png") 0 0 / 110px,
-    linear-gradient(150deg, rgba(255,250,236,.82), rgba(236,217,172,.68));
+    linear-gradient(112deg, transparent 54%, rgba(255,255,255,.7) 62%, rgba(255,255,255,.25) 71%, transparent 71.5%),
+    url("assets/images/fiberglass-light.png") 0 0 / 90px,
+    linear-gradient(150deg, rgba(255,250,236,.88), rgba(236,217,172,.78));
 }
 @media (max-width: 560px) {
   .stats { grid-template-columns: 1fr; }
@@ -2984,8 +2984,15 @@ html.cursor-on .cursor-arrow { opacity: 1; }
 .vc-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.9rem 0; font-size: 0.75rem; color: var(--text-3); }
 .gimbal-stage {
   position: relative; height: clamp(260px, 32vw, 350px); overflow: hidden; border-radius: 0.85rem;
-  border: 1px solid var(--border); background: var(--surface);
+  border: 1px solid var(--border); background: var(--surface); isolation: isolate;
 }
+.gimbal-stage::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: #3ecf78; opacity: .18;
+  -webkit-mask: url("assets/images/darkhold-pattern.svg") center / 680px 680px;
+  mask: url("assets/images/darkhold-pattern.svg") center / 680px 680px;
+}
+[data-theme="light"] .gimbal-stage::before { background: #8a5c10; opacity: .22; }
 .gimbal-stage canvas { touch-action: pan-y; }
 .gimbal-message { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.8rem; color: var(--text-3); pointer-events: none; }
 .gimbal-message[hidden] { display: none; }
@@ -3002,12 +3009,30 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   .gimbal-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .gimbal-steps { grid-template-columns: 1fr; }
 }
-.bottle-stage { height: clamp(360px, 42vw, 480px); }
+.bottle-stage {
+  height: clamp(360px, 42vw, 480px); isolation: isolate;
+}
+.bottle-stage::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: #3ecf78; opacity: .18;
+  -webkit-mask: url("assets/images/darkhold-pattern.svg") center / 680px 680px;
+  mask: url("assets/images/darkhold-pattern.svg") center / 680px 680px;
+}
+[data-theme="light"] .bottle-stage::before { background: #8a5c10; opacity: .22; }
 .bottle-stage canvas { cursor: grab; }
 .bottle-stage canvas:active { cursor: grabbing; }
 .bottle-part { min-height: 3em; }
 .sim-controls .vc-mode:disabled { opacity: .45; cursor: default; }
-.gimbal-rig-stage { height: clamp(380px, 44vw, 500px); }
+.gimbal-rig-stage {
+  height: clamp(380px, 44vw, 500px); isolation: isolate;
+}
+.gimbal-rig-stage::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: #3ecf78; opacity: .18;
+  -webkit-mask: url("assets/images/darkhold-pattern.svg") center / 680px 680px;
+  mask: url("assets/images/darkhold-pattern.svg") center / 680px 680px;
+}
+[data-theme="light"] .gimbal-rig-stage::before { background: #8a5c10; opacity: .22; }
 .gimbal-rig-stage canvas { cursor: grab; }
 .gimbal-rig-stage canvas:active { cursor: grabbing; }
 .gimbal-feed {
