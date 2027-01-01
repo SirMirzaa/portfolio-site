@@ -6,16 +6,24 @@
   "tagline": "I design and construct hardware endowed with perception, reasoning, and actuation, encompassing bespoke PCBs and embedded firmware as well as robots and control systems.",
   "stats": [
     {
-      "value": "6",
-      "label": "Organizations & Teams"
+      "file": "FILE 1218-01",
+      "value": "347",
+      "label": "Airballs Made"
     },
     {
-      "value": "3+",
-      "label": "Custom PCBs"
+      "file": "FILE 1218-02",
+      "value": "1218",
+      "label": "Hours of Sleep Lost"
     },
     {
-      "value": "2",
-      "label": "Robotics & UAV teams"
+      "file": "FILE 1218-03",
+      "value": "56",
+      "label": "Short Circuits"
+    },
+    {
+      "file": "FILE 1218-04",
+      "value": "14",
+      "label": "Drones Crashed"
     }
   ],
   "summary": "Instrumentation and Control Engineering undergraduate with a pronounced enthusiasm for robotics, embedded systems, and automation. Demonstrated capacity for constructing integrated hardware and software solutions, including custom PCB design and AI-driven applications. Methodical, adaptable, and unreservedly committed to continuous refinement.",

@@ -202,20 +202,6 @@ const SKILL_INFO = {
       { name: "Coursework and prototyping", use: "Simulated mixed-signal circuits and checked schematics before building hardware." },
     ],
   },
-  "Indonesian: Native": {
-    icon: "indonesian", color: "#d62828",
-    desc: "Primary language for collaboration, documentation, and local fieldwork.",
-    uses: [
-      { name: "Team projects and organisations", use: "Coordinated with teammates and documented work across campus and community activities." },
-    ],
-  },
-  "English: Intermediate": {
-    icon: "english", color: "#2a4d8f",
-    desc: "Technical reading, project documentation, and international collaboration.",
-    uses: [
-      { name: "Project documentation", use: "Wrote English reports, project notes, and portfolio content for technical audiences." },
-    ],
-  },
 };
 
 let skillPopover = null;
@@ -468,11 +454,11 @@ function renderProfile(p, projectCount) {
   }
 
   const stats = document.getElementById("stats");
-  const statData = (p.stats || []).concat([{ value: `${projectCount}+`, label: "Projects" }]);
-  statData.forEach((s) => {
-    const box = el("div", "stat-box glass reveal");
+  (p.stats || []).forEach((s) => {
+    const box = el("div", "stat-box reveal");
     box.dataset.value = s.value;
-    box.append(el("strong", null, s.value), el("span", null, s.label));
+    if (s.file) box.append(el("small", null, s.file));
+    box.append(el("b", null, s.value), el("span", null, s.label));
     box.addEventListener("click", () => {
       box.classList.remove("is-pulse");
       void box.offsetWidth;
@@ -515,22 +501,25 @@ function renderProfile(p, projectCount) {
     const card = el("div", "skill-card glass reveal");
     const head = el("div", "skill-head");
     head.append(el("h4", null, s.category));
-    const tags = tagList(s.items, true);
-    tags.querySelectorAll(".tag-btn").forEach((btn) => {
-      const key = btn.textContent.trim();
-      btn.addEventListener("pointerenter", (e) => {
-        if (e.pointerType === "touch") return;
-        openSkillPopover(btn, key);
+    const interactive = s.category !== "Languages";
+    const tags = tagList(s.items, interactive);
+    if (interactive) {
+      tags.querySelectorAll(".tag-btn").forEach((btn) => {
+        const key = btn.textContent.trim();
+        btn.addEventListener("pointerenter", (e) => {
+          if (e.pointerType === "touch") return;
+          openSkillPopover(btn, key);
+        });
+        btn.addEventListener("pointerleave", (e) => {
+          if (e.pointerType === "touch") return;
+          scheduleSkillClose();
+        });
+        btn.addEventListener("click", (e) => {
+          e.preventDefault();
+          openSkillPopover(btn, key);
+        });
       });
-      btn.addEventListener("pointerleave", (e) => {
-        if (e.pointerType === "touch") return;
-        scheduleSkillClose();
-      });
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        openSkillPopover(btn, key);
-      });
-    });
+    }
     card.append(head, tags);
     skills.append(card);
   });
@@ -4136,9 +4125,9 @@ function setupStats() {
   if (!boxes.length) return;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   boxes.forEach((box) => {
-    const strong = box.querySelector("strong");
-    if (!strong) return;
-    const raw = box.dataset.value || strong.textContent;
+    const num = box.querySelector("b");
+    if (!num) return;
+    const raw = box.dataset.value || num.textContent;
     const match = String(raw).match(/^(\d+)(.*)$/);
     if (!match || reduce) return;
     const target = Number(match[1]);
@@ -4148,12 +4137,12 @@ function setupStats() {
       const tick = (now) => {
         const p = Math.min(1, (now - start) / 750);
         const eased = 1 - Math.pow(1 - p, 3);
-        strong.textContent = `${Math.round(target * eased)}${suffix}`;
+        num.textContent = `${Math.round(target * eased)}${suffix}`;
         if (p < 1) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
     };
-    strong.textContent = `0${suffix}`;
+    num.textContent = `0${suffix}`;
     const io = new IntersectionObserver(([entry]) => {
       if (entry.isIntersecting) { io.disconnect(); run(); }
     }, { threshold: 0.4 });
