@@ -350,8 +350,8 @@ function renderProfile(p, projectCount) {
 
     const rig = el("div", "earth-rig");
     rig.innerHTML = `
-      <div class="earth-stage" aria-label="Earth-1218 variant ID card">
-        <div class="earth-card is-ghost">
+      <div class="earth-stage" role="button" tabindex="0" aria-pressed="false" aria-label="Earth-1218 variant ID card. Click or press Enter to flip.">
+        <div class="earth-card">
           <div class="earth-face earth-front">
 <svg class="earth-layer" style="--z:0px" viewBox="0 0 600 940"><defs><linearGradient id="earthCardBg" x1="0" y1="0" x2="1" y2="1"><stop class="earth-g1" offset="0" stop-color="#2f4a27"/><stop class="earth-g2" offset=".35" stop-color="#14432c"/><stop class="earth-g3" offset="1" stop-color="#0d2a1c"/></linearGradient></defs>
 <path class="earth-body" d="M50 0H550L600 50V890L550 940H50L0 890V50Z" fill="url(#earthCardBg)" stroke="#8fe09b" stroke-width="3"/>
@@ -364,24 +364,16 @@ function renderProfile(p, projectCount) {
 <rect class="earth-win-outline" x="124" y="244" width="352" height="562" rx="35" fill="none" stroke="#8fe09b" stroke-width="3"/></svg><svg class="earth-layer" style="--z:48px" viewBox="0 0 600 940"><rect class="earth-badge" x="150" y="42" width="300" height="50" rx="5" fill="#8fe09b"/><text class="earth-badge-text" x="300" y="79" font-size="34" letter-spacing="4" fill="#10301f">VARIANT ID</text>
 <text class="earth-id" x="300" y="161" font-size="23" letter-spacing="1" fill="#f0fff3">1218-2007-001301</text><g class="earth-bars" fill="#8fe09b"><path d="M130 828H262V842H130zM338 828H470V842H338zM294 828H306V916H294z"/></g>
 <g class="earth-lines" fill="none" stroke="#8fe09b" stroke-width="3"><path d="M128 868H250L270 888V916M472 868H350L330 888V916"/></g></svg>
-            <div class="earth-holo" aria-hidden="true"><svg class="earth-holo-svg" viewBox="0 0 600 940" aria-hidden="true" fill="none" stroke="#5dff86"><g transform="translate(300 815) scale(.62) translate(-300 -540)"><g class="spin" stroke-width="3"><circle cx="300" cy="540" r="255"/><circle cx="300" cy="540" r="232" stroke-width="12" stroke-dasharray="4 14 18 8 3 22"/></g><g class="spin rev" stroke-width="2"><circle cx="300" cy="540" r="205"/><rect x="155" y="395" width="290" height="290" transform="rotate(0 300 540)"/><rect x="155" y="395" width="290" height="290" transform="rotate(45 300 540)"/></g></g><circle class="ember" style="animation-delay:0.00s" cx="60" cy="900" r="3" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:0.37s" cx="227" cy="847" r="4" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:0.74s" cx="394" cy="794" r="5" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:1.11s" cx="81" cy="881" r="6" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:1.48s" cx="248" cy="828" r="3" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:1.85s" cx="415" cy="775" r="4" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:2.22s" cx="102" cy="862" r="5" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:2.59s" cx="269" cy="809" r="6" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:2.96s" cx="436" cy="896" r="3" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:0.33s" cx="123" cy="843" r="4" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:0.70s" cx="290" cy="790" r="5" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:1.07s" cx="457" cy="877" r="6" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:1.44s" cx="144" cy="824" r="3" fill="#b6ffc8" stroke="none"/><circle class="ember" style="animation-delay:1.81s" cx="311" cy="771" r="4" fill="#b6ffc8" stroke="none"/></svg></div>
-            <div class="earth-glare" aria-hidden="true"></div>
           </div>
           <div class="earth-face earth-back">
 <svg class="earth-layer" viewBox="0 0 600 940"><path class="earth-back-bg" d="M50 0H550L600 50V890L550 940H50L0 890V50Z" fill="#0d2a1c"/><g class="earth-back-runes" fill="none" stroke="#8fe09b" stroke-width="3"><circle cx="300" cy="420" r="70"/><circle cx="300" cy="420" r="130"/><circle cx="300" cy="420" r="190"/><rect x="210" y="330" width="180" height="180" transform="rotate(0 300 420)"/><rect x="210" y="330" width="180" height="180" transform="rotate(30 300 420)"/><rect x="210" y="330" width="180" height="180" transform="rotate(60 300 420)"/><path d="M58 18H542L582 58V882L542 922H58L18 882V58Z"/></g><text class="earth-back-title" x="300" y="720" font-size="30" letter-spacing="4" fill="#d8ffdf">PROPERTY OF SIR</text><text class="earth-back-sub" x="300" y="765" font-size="19" letter-spacing="3" fill="#9dffb0">IF FOUND, DO NOT PRUNE</text></svg>
           </div>
         </div>
       </div>
-      <div class="earth-controls">
-        <button class="earth-pill earth-flip" type="button" aria-pressed="false">Flip card</button>
-        <button class="earth-pill earth-holo-btn" type="button" aria-pressed="true">Hologram</button>
-      </div>
     `;
     const stage = rig.querySelector(".earth-stage");
     const card = rig.querySelector(".earth-card");
     const photo = rig.querySelector(".earth-photo");
-    const flipBtn = rig.querySelector(".earth-flip");
-    const holoBtn = rig.querySelector(".earth-holo-btn");
 
     photo.setAttribute("href", cardImage.src);
     photo.setAttribute("preserveAspectRatio", cardImage.ar);
@@ -403,14 +395,30 @@ function renderProfile(p, projectCount) {
       if (held) dragTarget = Math.max(-35, Math.min(35, (window.innerWidth / 2 - e.clientX) / 6));
     };
 
+    let startX = 0, startY = 0, moved = false;
+    const toggleFlip = () => {
+      flip = flip ? 0 : 180;
+      stage.setAttribute("aria-pressed", String(flip === 180));
+      card.style.transition = "transform .7s cubic-bezier(.2,.8,.2,1)";
+      draw();
+      setTimeout(() => { card.style.transition = ""; }, 740);
+    };
+
     stage.addEventListener("pointerdown", (e) => {
       held = true;
+      moved = false;
+      startX = e.clientX;
+      startY = e.clientY;
       try { stage.setPointerCapture(e.pointerId); } catch (err) {}
       stage.classList.add("is-grabbing");
       look(e);
     });
-    stage.addEventListener("pointermove", look);
-    const release = () => {
+    stage.addEventListener("pointermove", (e) => {
+      if (held && Math.hypot(e.clientX - startX, e.clientY - startY) > 8) moved = true;
+      look(e);
+    });
+    const release = (e) => {
+      if (e && e.type === "pointerup" && held && !moved) toggleFlip();
       held = false;
       dragTarget = 0;
       stage.classList.remove("is-grabbing");
@@ -419,6 +427,11 @@ function renderProfile(p, projectCount) {
     stage.addEventListener("pointercancel", release);
     stage.addEventListener("pointerleave", () => {
       if (!held) { rx = 0; ry = 0; draw(); }
+    });
+    stage.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      e.preventDefault();
+      toggleFlip();
     });
 
     if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -433,21 +446,6 @@ function renderProfile(p, projectCount) {
       requestAnimationFrame(tick);
     }
 
-    flipBtn.addEventListener("click", () => {
-      flip = flip ? 0 : 180;
-      const flipped = flip === 180;
-      flipBtn.setAttribute("aria-pressed", String(flipped));
-      flipBtn.textContent = flipped ? "Show front" : "Flip card";
-      card.style.transition = "transform .7s cubic-bezier(.2,.8,.2,1)";
-      draw();
-      setTimeout(() => { card.style.transition = ""; }, 740);
-    });
-
-    holoBtn.addEventListener("click", () => {
-      const on = card.classList.toggle("is-ghost");
-      holoBtn.setAttribute("aria-pressed", String(on));
-    });
-
     draw();
     fig.append(rig);
     fig.hidden = false;
@@ -457,7 +455,6 @@ function renderProfile(p, projectCount) {
   (p.stats || []).forEach((s) => {
     const box = el("div", "stat-box reveal");
     box.dataset.value = s.value;
-    if (s.file) box.append(el("small", null, s.file));
     box.append(el("b", null, s.value), el("span", null, s.label));
     box.addEventListener("click", () => {
       box.classList.remove("is-pulse");
@@ -705,7 +702,7 @@ function setupCursor() {
 
 /* ---------- Interactive glass touch: light follows cursor, edge glints, body springs back ---------- */
 function setupGlassTouch() {
-  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .skill-pop-close, .timeline-toggle, .mac-dot-pc, .earth-pill, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar, .hero-sound-toggle";
+  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .skill-pop-close, .timeline-toggle, .mac-dot-pc, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar, .hero-sound-toggle";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const states = new Map();
   let px = 0, py = 0, active = [], pressed = false, raf = 0, last = 0;

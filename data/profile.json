@@ -6,27 +6,23 @@
   "tagline": "I design and construct hardware endowed with perception, reasoning, and actuation, encompassing bespoke PCBs and embedded firmware as well as robots and control systems.",
   "stats": [
     {
-      "file": "FILE 1218-01",
       "value": "347",
       "label": "Airballs Made"
     },
     {
-      "file": "FILE 1218-02",
       "value": "1218",
       "label": "Hours of Sleep Lost"
     },
     {
-      "file": "FILE 1218-03",
       "value": "56",
       "label": "Short Circuits"
     },
     {
-      "file": "FILE 1218-04",
       "value": "14",
       "label": "Drones Crashed"
     }
   ],
-  "summary": "Instrumentation and Control Engineering undergraduate with a pronounced enthusiasm for robotics, embedded systems, and automation. Demonstrated capacity for constructing integrated hardware and software solutions, including custom PCB design and AI-driven applications. Methodical, adaptable, and unreservedly committed to continuous refinement.",
+  "summary": "In this timeline, I study Instrumentation and Control Engineering, with a focus on robotics, embedded systems, and automation. I forge custom PCBs, breathe firmware into them, teach robots to behave, and build AI-driven applications. Some of my drones never make it home, but every crash makes the next build better. From schematic to working hardware, I like seeing an idea come alive.",
   "contact": {
     "email": "firstmirza472@gmail.com",
     "github": "https://github.com/SirMirzaa",
