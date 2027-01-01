@@ -3204,198 +3204,439 @@ function buildVibrocapSchematic() {
     }
   };
 
-  const MODES = {
-    solar: {
-      label: "Solar mode",
-      steps: [["solar"], ["mppt"], ["cap"], ["lvd"], ["inverter"], ["ats"], ["cleaner"]]
-    },
-    grid: {
-      label: "PLN grid mode",
-      steps: [["grid"], ["terminal"], ["ats"], ["cleaner"]],
-      branch: [["adapter"], ["esp32"]]
-    },
-    monitor: {
-      label: "Monitoring",
-      steps: [["mppt"], ["ina219"], ["esp32"], ["dashboard"]]
-    }
-  };
+  // Simulation constants. Charge rate follows the measured run (6 V to 14 V in 28 min);
+  // the drain rate and the 14 V reconnect point are illustrative.
+  const V_MIN = 6, V_MAX = 14, V_CUT = 9.5;
+  const CHARGE_PER_MIN = (V_MAX - V_MIN) / 28;
+  const DRAIN_PER_MIN = 0.6;
+  const MIN_SUN = 0.25;
 
-  const W = 150, H = 58;
-  const LAYOUTS = {
-    solar: {
-      h: 282,
-      blocks: { solar: [0, 8], mppt: [205, 8], cap: [410, 8], lvd: [410, 108], inverter: [205, 108], ats: [0, 108], cleaner: [0, 208] },
-      wires: [
-        { from: "solar", to: "mppt", label: "sunlight" },
-        { from: "mppt", to: "cap", label: "14 V / 0.5 A" },
-        { from: "cap", to: "lvd", label: "stores charge" },
-        { from: "lvd", to: "inverter", label: "safe cut-off" },
-        { from: "inverter", to: "ats", label: "DC → AC" },
-        { from: "ats", to: "cleaner", label: "auto fallback" }
-      ]
-    },
-    grid: {
-      h: 200,
-      blocks: { grid: [0, 8], terminal: [205, 8], ats: [410, 8], adapter: [0, 122], esp32: [205, 122], cleaner: [410, 122] },
-      wires: [
-        { from: "grid", to: "terminal", label: "wall AC" },
-        { from: "terminal", to: "ats", label: "takes over" },
-        { from: "ats", to: "cleaner", label: "AC out" },
-        { from: "terminal", to: "adapter", label: "5 V 2 A", d: "M280 66 V 96 H 75 V 122" },
-        { from: "adapter", to: "esp32", label: "powers" }
-      ]
-    },
-    monitor: {
-      h: 200,
-      blocks: { mppt: [0, 8], ina219: [205, 8], esp32: [205, 122], dashboard: [410, 122] },
-      wires: [
-        { from: "mppt", to: "ina219", label: "charging line" },
-        { from: "ina219", to: "esp32", label: "I2C" },
-        { from: "esp32", to: "dashboard", label: "WiFi AP" }
-      ]
-    }
+  const W = 124, H = 66;
+  const BLOCKS = {
+    solar: [4, 6, "Solar panel"], mppt: [148, 6, "MPPT"], cap: [292, 6, "Supercaps"],
+    ats: [4, 104, "Auto switch"], inverter: [148, 104, "Inverter"], lvd: [292, 104, "LVD guard"],
+    cleaner: [4, 202, "Cleaner"], grid: [148, 202, "PLN wall"], dashboard: [292, 202, "Phone view"]
   };
+  const WIRES = [
+    { id: "charge", d: "M128 39H148", tone: "#ffcf4a" },
+    { id: "charge", d: "M272 39H292", tone: "#ffcf4a" },
+    { id: "solar", d: "M354 72V104", tone: "#6fa8ff" },
+    { id: "solar", d: "M292 137H272", tone: "#6fa8ff" },
+    { id: "solar", d: "M148 137H128", tone: "#6fa8ff" },
+    { id: "grid", d: "M210 202V186H100V170", tone: "#ffb45e" },
+    { id: "load", d: "M44 170V202", tone: "#7fd4ff" }
+  ];
 
-  const wrapName = (name) => {
-    if (name.length <= 14) return [name];
-    const words = name.split(" ");
-    const lines = [words[0]];
-    for (let i = 1; i < words.length; i++) {
-      const last = lines[lines.length - 1];
-      if ((last + " " + words[i]).length <= 14) lines[lines.length - 1] = last + " " + words[i];
-      else lines.push(words[i]);
-    }
-    return lines;
-  };
-
-  const wireGeom = (w, blocks) => {
-    if (w.d) {
-      return { d: w.d, lx: 176, ly: 91 };
-    }
-    const [ax, ay] = blocks[w.from], [bx, by] = blocks[w.to];
-    if (ay === by) {
-      const right = bx > ax;
-      const x1 = ax + (right ? W : 0), x2 = bx + (right ? 0 : W), y = ay + H / 2;
-      return { d: `M${x1} ${y} H${x2}`, lx: (x1 + x2) / 2, ly: y - 7 };
-    }
-    const down = by > ay;
-    const x = ax + W / 2;
-    const y1 = ay + (down ? H : 0), y2 = by + (down ? 0 : H);
-    return { d: `M${x} ${y1} V${y2}`, lx: x + 9, ly: (y1 + y2) / 2 + 3 };
-  };
-
-  const buildDiagram = (mode) => {
-    const cfg = LAYOUTS[mode];
-    const marker = `vc-ar-${mode}`;
-    const wiresSvg = cfg.wires.map((w) => {
-      const g = wireGeom(w, cfg.blocks);
-      const tone = NODES[w.from].tone;
-      return `<g class="vc-wire-g" data-from="${w.from}" data-to="${w.to}">
-        <path class="vc-wire" d="${g.d}" stroke="${tone}" marker-end="url(#${marker})" />
-        <text class="vc-wire-label" x="${g.lx}" y="${g.ly}" text-anchor="middle">${w.label}</text>
-      </g>`;
-    }).join("");
-    const blocksSvg = Object.entries(cfg.blocks).map(([key, [x, y]]) => {
+  const diagram = () => {
+    const wires = WIRES.map((w) => `<path class="vc-pipe" d="${w.d}"/><path class="vc-pulse" data-flow="${w.id}" d="${w.d}" stroke="${w.tone}"/>`).join("");
+    const blocks = Object.entries(BLOCKS).map(([key, [x, y, name]]) => {
       const n = NODES[key];
-      const lines = wrapName(n.name);
-      const nameSvg = lines.length > 1
-        ? `<text class="vc-blk-name" x="54" y="${H / 2 - 3}"><tspan x="54" dy="0">${lines[0]}</tspan><tspan x="54" dy="12">${lines[1]}</tspan></text>`
-        : `<text class="vc-blk-name" x="54" y="${H / 2 + 4}" dominant-baseline="middle">${lines[0]}</text>`;
       return `<g class="vc-blk" transform="translate(${x} ${y})" data-key="${key}" style="--vc-tone:${n.tone}" tabindex="0" role="button" aria-pressed="false" aria-label="${n.name}: ${n.tag}">
-        <rect class="vc-blk-bg" width="${W}" height="${H}" rx="12" />
-        <rect class="vc-blk-bar" x="1" y="10" width="3" height="${H - 20}" rx="1.5" fill="${n.tone}" />
-        <g class="vc-blk-ico" transform="translate(11 10) scale(0.6)">${ILLUS[key]}</g>
-        ${nameSvg}
-        <text class="vc-blk-tag" x="54" y="${H / 2 + (lines.length > 1 ? 19 : 13)}">${n.tag.split(" · ")[0]}</text>
+        <rect class="vc-blk-bg" width="${W}" height="${H}" rx="10"/>
+        ${key === "cap" ? `<rect class="vc-tank" x="8" y="54" width="108" height="5" rx="2.5"/><rect class="vc-tank-fill" x="8" y="54" width="0" height="5" rx="2.5"/><path class="vc-tank-cut" d="M${8 + 108 * (V_CUT - V_MIN) / (V_MAX - V_MIN)} 51V62"/>` : ""}
+        <g class="vc-blk-ico" transform="translate(7 ${key === "cap" ? 11 : 17}) scale(.5)">${ILLUS[key]}</g>
+        <text class="vc-blk-name" x="44" y="${key === "cap" ? 25 : 30}">${name}</text>
+        <text class="vc-blk-value" data-value="${key}" x="44" y="${key === "cap" ? 41 : 46}"></text>
       </g>`;
     }).join("");
-    return `<svg class="vc-svg" viewBox="0 0 560 ${cfg.h}" preserveAspectRatio="xMidYMid meet" role="group" aria-label="VIBROCAP block diagram">
-      <defs>
-        <marker id="${marker}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-          <path d="M1 1 L9 5 L1 9 Z" fill="context-stroke" />
-        </marker>
-      </defs>
-      ${wiresSvg}
-      ${blocksSvg}
-    </svg>`;
+    return `<svg class="vc-svg" viewBox="0 0 420 274" role="group" aria-label="VIBROCAP energy flow">${wires}${blocks}</svg>`;
   };
 
   const root = el("div", "vibro-sch");
   const head = el("div", "vc-head");
-  const title = el("div", "vc-title");
-  title.append(el("span", "sch-live-dot"), document.createTextNode("How VIBROCAP works"), el("em", null, "· tap a block to understand it"));
-  const modes = el("div", "vc-modes");
-  head.append(title, modes);
-
-  const body = el("div", "vc-body");
+  head.append(el("div", "vc-title", "Follow the energy"), el("span", "vc-note", "1 second = 1 minute"));
+  const status = el("p", "vc-status");
+  status.setAttribute("aria-live", "polite");
   const flow = el("div", "vc-flow");
+  flow.innerHTML = diagram();
+
+  const controls = el("div", "sim-controls");
+  const sunLabel = el("label", "sim-slider");
+  const sunOut = el("output", null, "80%");
+  const sunInput = el("input");
+  Object.assign(sunInput, { type: "range", min: "0", max: "100", value: "80" });
+  sunLabel.append(el("span", null, "Sunlight"), sunInput, sunOut);
+  const loadBtn = el("button", "vc-mode", "Cleaner on");
+  loadBtn.type = "button";
+  controls.append(sunLabel, loadBtn);
+
+  const parts = el("div", "vc-parts");
+  parts.append(el("span", null, "Also inside"));
+  ["ina219", "esp32", "terminal", "adapter"].forEach((key) => {
+    const btn = el("button", "vc-mode", NODES[key].name);
+    btn.type = "button";
+    btn.dataset.key = key;
+    parts.append(btn);
+  });
   const info = el("div", "vc-info");
-  info.setAttribute("aria-live", "polite");
-  body.append(flow, info);
-  root.append(head, body);
+  root.append(head, status, flow, controls, parts, info, el("p", "vc-note", "Charging follows the measured run. Drain speed and the 14 V reconnect point are illustrative."));
 
-  const modeButtons = {};
-  let currentMode = "solar";
-  let selectedKey = "solar";
   const viewer = createVibrocapViewer(root);
-
-  const renderInfo = (key) => {
+  const select = (key) => {
     const n = NODES[key];
+    root.querySelectorAll("[data-key]").forEach((node) => {
+      const on = node.dataset.key === key;
+      node.classList.toggle("is-active", on);
+      node.setAttribute("aria-pressed", String(on));
+    });
     info.style.setProperty("--vc-tone", n.tone);
     const fig = el("div", "vc-figure");
-    const fallback = `<svg viewBox="0 0 64 64" aria-hidden="true">${ILLUS[key]}</svg>`;
     const main = el("div", "vc-info-main");
     main.append(el("span", "vc-info-tag", n.tag), el("strong", null, n.name), el("p", null, n.detail));
     const facts = el("div", "vc-facts");
     n.facts.forEach((f) => facts.append(el("span", "vc-fact", f)));
     info.replaceChildren(fig, main, facts);
-    viewer.attach(fig, key, n.name, fallback);
+    viewer.attach(fig, key, n.name, `<svg viewBox="0 0 64 64" aria-hidden="true">${ILLUS[key]}</svg>`);
   };
-
-  const paintNodes = () => {
-    flow.querySelectorAll(".vc-blk").forEach((g) => {
-      const on = g.dataset.key === selectedKey;
-      g.classList.toggle("is-active", on);
-      g.setAttribute("aria-pressed", String(on));
-    });
-    flow.querySelectorAll(".vc-wire-g").forEach((g) => {
-      g.classList.toggle("is-on", g.dataset.from === selectedKey || g.dataset.to === selectedKey);
-    });
-    renderInfo(selectedKey);
-  };
-
-  const bindDiagram = () => {
-    flow.querySelectorAll(".vc-blk").forEach((g) => {
-      const key = g.dataset.key;
-      const pick = () => { selectedKey = key; paintNodes(); };
-      g.addEventListener("click", pick);
-      g.addEventListener("focus", pick);
-      g.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); }
+  root.querySelectorAll("[data-key]").forEach((node) => {
+    node.addEventListener("click", () => select(node.dataset.key));
+    if (node.tagName !== "BUTTON") {
+      node.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); select(node.dataset.key); }
       });
-    });
-  };
-
-  const setMode = (mode) => {
-    currentMode = mode;
-    Object.entries(modeButtons).forEach(([k, b]) => b.setAttribute("aria-pressed", String(k === mode)));
-    flow.innerHTML = buildDiagram(mode);
-    bindDiagram();
-    selectedKey = MODES[mode].steps[0][0];
-    paintNodes();
-  };
-
-  Object.entries(MODES).forEach(([key, cfg]) => {
-    const btn = el("button", "vc-mode", cfg.label);
-    btn.type = "button";
-    btn.setAttribute("aria-pressed", String(key === currentMode));
-    btn.addEventListener("click", () => setMode(key));
-    modeButtons[key] = btn;
-    modes.append(btn);
+    }
   });
 
-  setMode("solar");
-  root._cleanup = () => viewer.dispose();
+  let volts = 11.5, connected = true, cleanerOn = true, raf = 0, last = 0, visible = false;
+  const values = {};
+  flow.querySelectorAll("[data-value]").forEach((node) => { values[node.dataset.value] = node; });
+  const fill = flow.querySelector(".vc-tank-fill");
+  const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+
+  const paint = () => {
+    const sun = Number(sunInput.value) / 100;
+    const charging = sun >= MIN_SUN && volts < V_MAX;
+    const active = {
+      charge: charging,
+      solar: cleanerOn && connected,
+      grid: cleanerOn && !connected,
+      load: cleanerOn
+    };
+    flow.querySelectorAll("[data-flow]").forEach((p) => p.classList.toggle("is-on", active[p.dataset.flow]));
+    fill.setAttribute("width", String(108 * (volts - V_MIN) / (V_MAX - V_MIN)));
+    fill.classList.toggle("is-low", !connected);
+    setText(values.solar, sun ? `${Math.round(sun * 100)}% sun` : "Dark");
+    setText(values.mppt, charging ? "Charging" : volts >= V_MAX ? "Full" : "Waiting");
+    setText(values.cap, `${volts.toFixed(1)} V`);
+    setText(values.lvd, connected ? "Connected" : "Cut off");
+    setText(values.inverter, active.solar ? "DC to AC" : "Idle");
+    setText(values.ats, connected ? "On stored" : "On PLN");
+    setText(values.cleaner, cleanerOn ? "Running" : "Off");
+    setText(values.grid, active.grid ? "Supplying" : "Standby");
+    setText(values.dashboard, `${volts.toFixed(1)} V live`);
+    setText(sunOut, `${sunInput.value}%`);
+    loadBtn.setAttribute("aria-pressed", String(cleanerOn));
+    setText(loadBtn, cleanerOn ? "Cleaner on" : "Cleaner off");
+    setText(status, !cleanerOn
+      ? (charging ? "The cleaner is off, so sunlight is filling the supercapacitors." : "The cleaner is off and nothing is flowing.")
+      : connected
+        ? "The cleaner is running on stored solar energy."
+        : charging
+          ? "The store ran low, so wall power took over while the sun refills it."
+          : "The store ran low, so wall power is keeping the cleaner running.");
+  };
+
+  const tick = (now) => {
+    raf = 0;
+    if (!visible) return;
+    const minutes = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    const sun = Number(sunInput.value) / 100;
+    if (sun >= MIN_SUN) volts += CHARGE_PER_MIN * sun * minutes;
+    if (cleanerOn && connected) volts -= DRAIN_PER_MIN * minutes;
+    volts = Math.max(V_MIN, Math.min(V_MAX, volts));
+    if (connected && volts <= V_CUT) connected = false;
+    else if (!connected && volts >= V_MAX) connected = true;
+    paint();
+    raf = requestAnimationFrame(tick);
+  };
+  const io = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible && !raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  });
+  io.observe(root);
+  sunInput.addEventListener("input", paint);
+  loadBtn.addEventListener("click", () => { cleanerOn = !cleanerOn; paint(); });
+
+  select("solar");
+  paint();
+  root._cleanup = () => {
+    visible = false;
+    cancelAnimationFrame(raf);
+    io.disconnect();
+    viewer.dispose();
+  };
+  return root;
+}
+
+/* ---------- 3-axis gimbal: interactive stabilisation demo ---------- */
+function buildGimbalSimulator() {
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const root = el("div", "vibro-sch gimbal-sim");
+  const head = el("div", "vc-head");
+  const buttons = el("div", "vc-modes");
+  const button = (label, pressed) => {
+    const b = el("button", "vc-mode", label);
+    b.type = "button";
+    if (pressed !== undefined) b.setAttribute("aria-pressed", String(pressed));
+    buttons.append(b);
+    return b;
+  };
+  const stabBtn = button("Stabiliser on", true);
+  const shakeBtn = button("Shaky hand", !calm);
+  const resetBtn = button("Reset");
+  head.append(el("div", "vc-title", "Can you make the ball roll?"), buttons);
+
+  const status = el("p", "vc-status");
+  status.setAttribute("aria-live", "polite");
+  const stage = el("div", "gimbal-stage");
+  const canvas = el("canvas");
+  canvas.setAttribute("aria-label", "3D gimbal. Drag to tilt the handle, or use the sliders below.");
+  const message = el("span", "gimbal-message", "Loading 3D");
+  stage.append(canvas, message);
+
+  const AXES = [["roll", "Roll", "side to side"], ["pitch", "Pitch", "forward and back"], ["yaw", "Yaw", "turn left and right"]];
+  const hand = { roll: 0, pitch: 0, yaw: 0 };
+  const sliders = {}, servoOut = {};
+  const controls = el("div", "sim-controls gimbal-controls");
+  AXES.forEach(([key, label, hint]) => {
+    const row = el("label", "sim-slider");
+    const name = el("span", null, label);
+    name.append(el("small", null, hint));
+    const input = el("input");
+    Object.assign(input, { type: "range", min: "-40", max: "40", step: "1", value: "0" });
+    const out = el("output", null, "0°");
+    row.append(name, input, out);
+    controls.append(row);
+    sliders[key] = { input, out };
+  });
+  const readout = el("div", "gimbal-readout");
+  AXES.forEach(([key, label]) => {
+    const cell = el("div");
+    servoOut[key] = el("strong", null, "90°");
+    cell.append(el("span", null, `${label} servo`), servoOut[key]);
+    readout.append(cell);
+  });
+  const tiltCell = el("div");
+  const tiltOut = el("strong", null, "0°");
+  tiltCell.append(el("span", null, "Platform tilt"), tiltOut);
+  readout.append(tiltCell);
+
+  const steps = el("ol", "gimbal-steps");
+  [["Feel", "The MPU6050 senses how the handle is tilted."], ["Think", "The Arduino Nano works out the opposite angle."], ["Correct", "Three servos turn the platform back to level."]]
+    .forEach(([title, text]) => {
+      const li = el("li");
+      li.append(el("strong", null, title), el("span", null, text));
+      steps.append(li);
+    });
+  root.append(head, status, stage, controls, readout, steps, el("p", "vc-note", "Simplified model. On the real prototype, roll tracked well while pitch still drifted."));
+
+  let stabilised = true, shaking = !calm, disposed = false, visible = false, loading = false;
+  let raf = 0, last = 0, time = 0, sim = null;
+  const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
+  const syncButtons = () => {
+    stabBtn.setAttribute("aria-pressed", String(stabilised));
+    stabBtn.textContent = stabilised ? "Stabiliser on" : "Stabiliser off";
+    shakeBtn.setAttribute("aria-pressed", String(shaking));
+    status.textContent = stabilised
+      ? "Tilt the handle. The servos turn the other way, so the ball stays put."
+      : "The servos are locked. The platform now copies every hand movement.";
+  };
+  const stopShaking = () => { if (shaking) { shaking = false; syncButtons(); } };
+  stabBtn.addEventListener("click", () => { stabilised = !stabilised; syncButtons(); });
+  shakeBtn.addEventListener("click", () => { shaking = !shaking; syncButtons(); });
+  resetBtn.addEventListener("click", () => {
+    Object.assign(hand, { roll: 0, pitch: 0, yaw: 0 });
+    stabilised = true;
+    shaking = false;
+    if (sim) { sim.ball.position.x = 0; sim.ball.position.z = 0; sim.velocity.set(0, 0, 0); }
+    syncButtons();
+  });
+  AXES.forEach(([key]) => sliders[key].input.addEventListener("input", (e) => {
+    stopShaking();
+    hand[key] = Number(e.target.value);
+  }));
+
+  let drag = null;
+  const limit = (v) => Math.max(-40, Math.min(40, v));
+  canvas.addEventListener("pointerdown", (e) => {
+    stopShaking();
+    drag = { x: e.clientX, y: e.clientY, roll: hand.roll, pitch: hand.pitch };
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    hand.roll = limit(drag.roll + (e.clientX - drag.x) * 0.3);
+    hand.pitch = limit(drag.pitch + (e.clientY - drag.y) * 0.3);
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach((type) => canvas.addEventListener(type, () => { drag = null; }));
+
+  const buildScene = (T) => {
+    const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.outputColorSpace = T.SRGBColorSpace;
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(34, 1.6, 0.1, 50);
+    scene.add(new T.HemisphereLight(0xffffff, 0x2a332c, 2));
+    const light = new T.DirectionalLight(0xffffff, 2.4);
+    light.position.set(2.5, 5, 3);
+    scene.add(light);
+
+    const mat = (color, roughness = 0.6) => new T.MeshStandardMaterial({ color, roughness });
+    const dark = mat(0x343c40), frame = mat(0xb9c0bb), servo = mat(0x2865b8, 0.45), gold = mat(0xd6a83e, 0.4);
+    const add = (parent, geometry, material, x = 0, y = 0, z = 0) => {
+      const mesh = new T.Mesh(geometry, material);
+      mesh.position.set(x, y, z);
+      parent.add(mesh);
+      return mesh;
+    };
+    const group = (parent, y) => { const g = new T.Group(); g.position.y = y; parent.add(g); return g; };
+
+    const handle = group(scene, 0);
+    add(handle, new T.CylinderGeometry(0.2, 0.23, 1, 24), dark, 0, -0.62);
+    add(handle, new T.BoxGeometry(1.1, 0.28, 0.8), frame);
+    add(handle, new T.BoxGeometry(0.5, 0.14, 0.02), dark, 0, 0, 0.41);
+    const yaw = group(handle, 0.2);
+    add(yaw, new T.CylinderGeometry(0.34, 0.34, 0.12, 32), gold);
+    add(yaw, new T.BoxGeometry(0.46, 0.3, 0.26), servo, 0, 0.2, -0.2);
+    const roll = group(yaw, 0.26);
+    add(roll, new T.CylinderGeometry(0.1, 0.1, 0.16, 20), gold).rotation.x = Math.PI / 2;
+    add(roll, new T.BoxGeometry(0.3, 0.44, 0.1), frame, 0, 0.18, 0.1);
+    const pitch = group(roll, 0.42);
+    add(pitch, new T.BoxGeometry(0.46, 0.24, 0.26), servo);
+    add(pitch, new T.CylinderGeometry(0.09, 0.09, 0.62, 20), gold).rotation.z = Math.PI / 2;
+    const tray = group(pitch, 0.24);
+    add(tray, new T.CylinderGeometry(0.72, 0.72, 0.06, 48), frame);
+    add(tray, new T.TorusGeometry(0.72, 0.035, 10, 56), gold, 0, 0.05).rotation.x = Math.PI / 2;
+    const ball = add(tray, new T.SphereGeometry(0.12, 28, 20), mat(0xe9532f, 0.3), 0, 0.15);
+    const floor = new T.GridHelper(5, 10, 0x6f8f78, 0x6f8f78);
+    floor.position.y = -1.25;
+    floor.material.transparent = true;
+    floor.material.opacity = 0.25;
+    scene.add(floor);
+
+    return {
+      T, renderer, scene, camera, handle, yaw, roll, pitch, tray, ball,
+      velocity: new T.Vector3(), quat: new T.Quaternion(), euler: new T.Euler(), vec: new T.Vector3(),
+      joints: { yaw: 0, roll: 0, pitch: 0 }
+    };
+  };
+
+  const resize = () => {
+    if (!sim || !stage.clientWidth || !stage.clientHeight) return;
+    const aspect = stage.clientWidth / stage.clientHeight;
+    sim.renderer.setSize(stage.clientWidth, stage.clientHeight, false);
+    sim.camera.aspect = aspect;
+    const pull = Math.max(1, 1.15 / aspect);
+    sim.camera.position.set(1.5 * pull, 2.1 * pull, 4.9 * pull);
+    sim.camera.lookAt(0, 0.1, 0);
+    sim.camera.updateProjectionMatrix();
+  };
+
+  const update = (dt) => {
+    const { T, joints, quat, euler, vec, ball, velocity } = sim;
+    const rad = T.MathUtils.degToRad, deg = T.MathUtils.radToDeg;
+    if (shaking) {
+      time += dt;
+      hand.roll = 20 * Math.sin(time * 1.5) + 5 * Math.sin(time * 4.1);
+      hand.pitch = 15 * Math.sin(time * 1.1 + 1) + 4 * Math.sin(time * 3.6);
+      hand.yaw = 16 * Math.sin(time * 0.7);
+    }
+    sim.handle.rotation.set(rad(hand.pitch), rad(hand.yaw), rad(-hand.roll), "YXZ");
+
+    // The joints, in yaw, roll, pitch order, must equal the inverse of the hand rotation
+    euler.setFromQuaternion(quat.copy(sim.handle.quaternion).invert(), "YZX");
+    const target = stabilised ? { yaw: euler.y, roll: euler.z, pitch: euler.x } : { yaw: 0, roll: 0, pitch: 0 };
+    const ease = 1 - Math.exp(-dt / 0.05);
+    Object.keys(joints).forEach((key) => {
+      const goal = Math.max(-Math.PI / 2, Math.min(Math.PI / 2, target[key]));
+      joints[key] += (goal - joints[key]) * ease;
+    });
+    sim.yaw.rotation.y = joints.yaw;
+    sim.roll.rotation.z = joints.roll;
+    sim.pitch.rotation.x = joints.pitch;
+    sim.scene.updateMatrixWorld(true);
+
+    sim.tray.getWorldQuaternion(quat);
+    vec.set(0, 1, 0).applyQuaternion(quat);
+    const tilt = deg(Math.acos(Math.min(1, vec.y)));
+    vec.set(0, -1, 0).applyQuaternion(quat.invert());
+    // Rolling friction holds the ball still on a nearly level platform
+    if (tilt > 4) { velocity.x += vec.x * 5 * dt; velocity.z += vec.z * 5 * dt; }
+    velocity.multiplyScalar(Math.exp(-dt * (tilt > 4 ? 0.8 : 5)));
+    ball.position.x += velocity.x * dt;
+    ball.position.z += velocity.z * dt;
+    const r = Math.hypot(ball.position.x, ball.position.z);
+    if (r > 0.56) {
+      const nx = ball.position.x / r, nz = ball.position.z / r;
+      ball.position.x = nx * 0.56;
+      ball.position.z = nz * 0.56;
+      const out = velocity.x * nx + velocity.z * nz;
+      if (out > 0) { velocity.x -= 1.3 * out * nx; velocity.z -= 1.3 * out * nz; }
+    }
+
+    AXES.forEach(([key]) => {
+      const value = String(Math.round(hand[key]));
+      if (sliders[key].input.value !== value) sliders[key].input.value = value;
+      setText(sliders[key].out, `${Number(value)}°`);
+      setText(servoOut[key], `${Math.round(90 + deg(joints[key]))}°`);
+    });
+    setText(tiltOut, `${Math.round(tilt)}°`);
+    tiltCell.classList.toggle("is-level", tilt < 4);
+  };
+
+  const tick = (now) => {
+    raf = 0;
+    if (disposed || !sim || !visible) return;
+    update(Math.min(0.04, Math.max(0, (now - last) / 1000)));
+    last = now;
+    sim.renderer.render(sim.scene, sim.camera);
+    raf = requestAnimationFrame(tick);
+  };
+  const start = () => {
+    if (disposed || !visible || !sim || raf) return;
+    last = performance.now();
+    raf = requestAnimationFrame(tick);
+  };
+  const load = () => {
+    if (sim || loading || disposed) return;
+    loading = true;
+    loadBirotorThree().then(([T]) => {
+      if (disposed) return;
+      sim = buildScene(T);
+      message.hidden = true;
+      root.classList.add("is-ready");
+      resize();
+      start();
+    }).catch((err) => {
+      console.warn("Gimbal simulation unavailable:", err);
+      message.textContent = "3D is not available in this browser";
+    });
+  };
+
+  const io = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) { load(); start(); }
+  });
+  io.observe(stage);
+  const ro = new ResizeObserver(resize);
+  ro.observe(stage);
+  syncButtons();
+
+  root._cleanup = () => {
+    if (disposed) return;
+    disposed = true;
+    cancelAnimationFrame(raf);
+    io.disconnect();
+    ro.disconnect();
+    if (!sim) return;
+    sim.scene.traverse((o) => {
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) o.material.dispose();
+    });
+    sim.renderer.dispose();
+    sim.renderer.forceContextLoss();
+  };
   return root;
 }
 
@@ -3485,7 +3726,9 @@ function mediaVisual(p) {
     let slideCleanup = null;
 
     if (m.type === "schematic") {
-      const schematic = m.schematic === "vibrocap" ? buildVibrocapSchematic() : buildBirotorSchematic();
+      const schematic = m.schematic === "vibrocap" ? buildVibrocapSchematic()
+        : m.schematic === "gimbal" ? buildGimbalSimulator()
+        : buildBirotorSchematic();
       slide.append(schematic);
       if (schematic._cleanup) slideCleanup = schematic._cleanup;
     } else if (m.type === "pcb3d") {

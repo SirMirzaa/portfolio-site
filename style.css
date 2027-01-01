@@ -2967,3 +2967,50 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   [data-theme="light"] .rail-link::before { opacity: .45; filter: none; }
   [data-theme="light"] .rail-link:hover::before { opacity: .85; }
 }
+
+/* ---------- Interactive demos: VIBROCAP energy flow + gimbal ---------- */
+.vc-title { font-size: 1rem; color: var(--text); }
+.vc-note { font-size: 0.72rem; line-height: 1.5; color: var(--text-3); }
+.vibro-sch > .vc-note { margin-top: 0.75rem; }
+.vc-status { min-height: 2.9em; margin-bottom: 0.6rem; font-size: 0.88rem; line-height: 1.45; color: var(--text-2); }
+.vc-pipe { fill: none; stroke: var(--border-hover); stroke-width: 5; stroke-linejoin: round; opacity: 0.5; }
+.vc-pulse { fill: none; stroke-width: 3; stroke-dasharray: 5 5; stroke-linejoin: round; opacity: 0; transition: opacity .3s var(--ease); }
+.vc-pulse.is-on { opacity: 1; animation: vc-pulse .7s linear infinite; }
+@keyframes vc-pulse { to { stroke-dashoffset: -10; } }
+.vibro-sch .vc-blk-name { font-size: 11px; }
+.vc-blk-value { font-family: var(--font); font-size: 10.5px; font-weight: 500; fill: var(--text-2); font-variant-numeric: tabular-nums; }
+.vc-tank { fill: var(--border); }
+.vc-tank-fill { fill: #6fa8ff; }
+.vc-tank-fill.is-low { fill: #ffb45e; }
+.vc-tank-cut { stroke: var(--text); stroke-width: 1.2; }
+.sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 0.9rem; }
+.sim-slider { display: flex; flex: 1 1 230px; align-items: center; gap: 0.7rem; font-size: 0.8rem; color: var(--text); }
+.sim-slider input { flex: 1; min-width: 0; height: 28px; accent-color: var(--accent); cursor: pointer; }
+.sim-slider output { min-width: 2.7rem; text-align: right; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.sim-slider small { display: block; font-size: 0.68rem; color: var(--text-3); }
+.vc-parts { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; margin: 0.9rem 0; font-size: 0.75rem; color: var(--text-3); }
+.gimbal-stage {
+  position: relative; height: clamp(260px, 32vw, 350px); overflow: hidden; border-radius: 0.85rem;
+  border: 1px solid var(--border); background: var(--surface);
+}
+.gimbal-stage canvas { touch-action: pan-y; }
+.gimbal-message { position: absolute; inset: 0; display: grid; place-items: center; font-size: 0.8rem; color: var(--text-3); pointer-events: none; }
+.gimbal-message[hidden] { display: none; }
+.gimbal-controls { display: grid; gap: 0.35rem; }
+.gimbal-controls .sim-slider > span { width: 7.4rem; }
+.gimbal-readout { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin-top: 0.9rem; padding-block: 0.7rem; border-block: 1px solid var(--border); }
+.gimbal-readout span { display: block; font-size: 0.7rem; color: var(--text-3); }
+.gimbal-readout strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; color: var(--text); }
+.gimbal-readout .is-level strong { color: var(--accent); }
+.gimbal-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.8rem; margin: 0.9rem 0 0; padding: 0; list-style: none; }
+.gimbal-steps strong { display: block; font-size: 0.85rem; }
+.gimbal-steps span { font-size: 0.76rem; line-height: 1.45; color: var(--text-2); }
+@media (max-width: 620px) {
+  .vc-flow { overflow: visible; padding-bottom: 0; }
+  .vc-svg { min-width: 0; }
+  .gimbal-readout { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gimbal-steps { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vc-pulse.is-on { animation: none; }
+}

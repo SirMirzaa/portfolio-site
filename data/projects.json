@@ -579,6 +579,11 @@
     "image": "assets/images/gimbal/pcb-3d.jpg",
     "media": [
       {
+        "type": "schematic",
+        "label": "Try it",
+        "schematic": "gimbal"
+      },
+      {
         "type": "video",
         "label": "Demo",
         "src": "assets/images/gimbal/DEMO GIMBAL.mp4",
