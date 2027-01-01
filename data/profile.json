@@ -60,7 +60,7 @@
       "category": "Electronics & Hardware",
       "items": [
         "PCB Design (KiCad)",
-        "PCB CNC Milling",
+        "PCB Fabrication (Etching)",
         "Circuit Wiring & Integration",
         "Embedded Systems (ESP32, Arduino)"
       ]

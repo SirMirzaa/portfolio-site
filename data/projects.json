@@ -573,7 +573,7 @@
     "points": [
       "Constructed a self-stabilising 3-axis gimbal comprising an Arduino Nano, MPU6050 IMU, three MG90S servos, an SSD1306 OLED, and two 18650 cells feeding a 5 V buck converter, housed within a 3D-printed frame conceived by a teammate in Autodesk Inventor.",
       "Authored the firmware (my remit: software and control): MPU6050 DMP quaternion conversion to yaw, pitch, and roll; yaw zeroing across the initial 300 samples; angle-to-servo mapping with clamping; and non-blocking OLED refresh. Having compared it against a complementary filter, I retained the DMP for its smoother output.",
-      "Designed a single-sided PCB in KiCad featuring generous tracks and a ground pour, milled it in-house on a CNC and soldered it, and constructed a 3D orientation visualiser in Processing.",
+      "Designed a single-sided PCB in KiCad featuring generous tracks and a ground pour, had it CNC-milled by a teammate, soldered it, and constructed a 3D orientation visualiser in Processing.",
       "Evaluated each axis individually: roll tracked faithfully, whereas pitch continued to drift. Per-axis PID control and an IMU equipped with a magnetometer were identified as the next avenues for improvement."
     ],
     "image": "assets/images/gimbal/pcb-3d.jpg",

@@ -2180,19 +2180,13 @@ html.cursor-on .cursor-arrow { opacity: 1; }
   background: var(--accent-soft); border: 1px solid var(--border);
   color: var(--text-2); transition: all .25s var(--ease);
 }
-.tag-btn:hover { border-color: var(--accent); color: var(--text); transform: translateY(-1px); }
-.tag-btn.is-on {
-  background: var(--accent); border-color: var(--accent); color: #06100a;
-  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 45%, transparent);
+.tag-btn:hover,
+.tag-btn[aria-expanded="true"] {
+  border-color: var(--accent); color: var(--text); transform: translateY(-1px);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 26%, transparent);
 }
-[data-theme="light"] .tag-btn.is-on { color: #1a1510; }
 .skill-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 1rem; }
 .skill-head h4 { margin-bottom: 0; }
-.skill-count {
-  font-family: var(--font); font-size: 0.72rem; font-weight: 500; color: var(--text-3);
-  font-variant-numeric: tabular-nums;
-}
-.skill-count.is-on { color: var(--accent); }
 
 /* skill detail popover: logo + project applications */
 .skill-pop {
@@ -2241,6 +2235,9 @@ html.cursor-on .cursor-arrow { opacity: 1; }
     0 0 20px color-mix(in srgb, var(--skill-color, var(--accent)) 22%, transparent);
 }
 .skill-pop-icon svg { width: 34px; height: 34px; display: block; }
+.skill-pop-icon img { width: 34px; height: 34px; display: block; object-fit: contain; border-radius: 5px; }
+.skill-pop-pair { display: flex; align-items: center; justify-content: center; gap: 4px; }
+.skill-pop-pair img { width: 21px; height: 21px; border-radius: 0; }
 .skill-pop-copy { display: grid; gap: 0.12rem; min-width: 0; }
 .skill-pop-kicker {
   font-family: var(--mono); font-size: 0.56rem; font-weight: 600;

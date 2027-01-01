@@ -56,31 +56,29 @@ function tagList(items, interactive = false) {
     if (!interactive) { wrap.append(el("span", "tag", t)); return; }
     const btn = el("button", "tag tag-btn", t);
     btn.type = "button";
-    btn.setAttribute("aria-pressed", "false");
-    btn.addEventListener("click", () => {
-      const on = btn.classList.toggle("is-on");
-      btn.setAttribute("aria-pressed", String(on));
-      wrap.dispatchEvent(new CustomEvent("tagtoggle", { bubbles: true }));
-    });
+    btn.setAttribute("aria-haspopup", "dialog");
+    btn.setAttribute("aria-expanded", "false");
     wrap.append(btn);
   });
   return wrap;
 }
 
+const SKILL_ICON_DIR = "assets/images/skill-icons/";
+const skillIcon = (name) => `<img src="${SKILL_ICON_DIR}${name}" alt="" aria-hidden="true" loading="lazy">`;
 const SKILL_ICONS = {
-  python: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3776ab" d="M11.9 1.6c-6.1 0-5.7 2.6-5.7 2.6l.1 1.8h5.8v.8H4S0 6.4 0 12.2s3.5 5.6 3.5 5.6h2.1v-2.7s-.1-3.5 3.4-3.5h5.8s3.2 0 3.2-3.1V3.3s.5-1.7-6.1-1.7zm-3.1 1.6a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/><path fill="#ffd43b" d="M12.1 22.4c6.1 0 5.7-2.6 5.7-2.6l-.1-1.8h-5.8V17H20s4-.2 4-6-3.5-5.6-3.5-5.6h-2.1v2.7s.1 3.5-3.4 3.5H9.2s-3.2 0-3.2 3.1v5.2s-.5 1.7 6.1 1.7zm3.1-1.6a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2z"/></svg>',
-  cpp: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4" fill="#00599c"/><text x="12" y="15.3" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.6" font-weight="800" fill="#fff">C++</text></svg>',
-  matlab: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4" fill="#e16737"/><path d="M5 15.2c2.3-1 3.3-5.4 4.5-7.7.5 3.2 1.1 5.6 2.2 6.6 1 .9 2.4.8 4.1.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7.4l1.8 1.7M17.4 6.1l.8 2.2" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>',
-  api: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4" fill="#5b6cf0"/><text x="12" y="15.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700" fill="#fff">{ }</text></svg>',
-  html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14l-1.2 14.2L12 21l-5.8-3.3z" fill="#e34f26"/><path d="M8.2 8.4l-2 2.1 2 2.1M15.8 8.4l2 2.1-2 2.1M13.1 7.6l-2.2 9" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  css: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14l-1.2 14.2L12 21l-5.8-3.3z" fill="#264de4"/><path d="M8.3 8h7.4M7.9 11.4h8.2M12 8v9.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>',
-  kicad: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2e9b50"/><path d="M8 6v12M8 12l6-6M8 12l6 6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.2" cy="6" r="1.2" fill="#fff"/><circle cx="16.2" cy="18" r="1.2" fill="#fff"/></svg>',
-  cnc: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#3b4a5e"/><path d="M8 5.5v6M12 5.5v8M16 5.5v6M7 15.5h10M9.5 19h5" fill="none" stroke="#d8e8ff" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  python: skillIcon("python.svg"),
+  cpp: skillIcon("cpp.svg"),
+  matlab: skillIcon("matlab.svg"),
+  api: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#5b6cf0"/><path d="M9.7 7.2c-1.4 0-1.9.8-1.9 2.1v1.2c0 .8-.4 1.2-1.3 1.2v.6c.9 0 1.3.4 1.3 1.2v1.2c0 1.3.5 2.1 1.9 2.1M14.3 7.2c1.4 0 1.9.8 1.9 2.1v1.2c0 .8.4 1.2 1.3 1.2v.6c-.9 0-1.3.4-1.3 1.2v1.2c0 1.3-.5 2.1-1.9 2.1" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="12" r="1.2" fill="#fff"/></svg>',
+  html: skillIcon("html5.svg"),
+  css: skillIcon("css3.svg"),
+  kicad: skillIcon("kicad.svg"),
+  etching: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#1d6b48"/><path d="M7 8h10M7 12h6M7 16h8M15 11h3M15 15h3" fill="none" stroke="#b8f5d4" stroke-width="1.5" stroke-linecap="round"/><path d="M18.5 3.8c1.1 1.6 1.8 2.7 1.8 3.6a1.8 1.8 0 0 1-3.6 0c0-.9.7-2 1.8-3.6z" fill="#ffd166"/><path d="M4 20l2.2-1.2" stroke="#b8f5d4" stroke-width="1.4" stroke-linecap="round"/></svg>',
   wiring: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#8a5a1c"/><path d="M6 8.5h4l3 4 5-4M6 16h4l3-4" fill="none" stroke="#ffd98a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="8.5" r="1.5" fill="#ffd98a"/><circle cx="6" cy="16" r="1.5" fill="#ffd98a"/><circle cx="18" cy="8.5" r="1.5" fill="#ffd98a"/></svg>',
-  embedded: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#0f766e"/><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="#ccfbf1" stroke-width="1.7"/><path d="M9.5 4v3M14.5 4v3M9.5 17v3M14.5 17v3M4 9.5h3M4 14.5h3M17 9.5h3M17 14.5h3" stroke="#ccfbf1" stroke-width="1.5" stroke-linecap="round"/><rect x="10.2" y="10.2" width="3.6" height="3.6" rx=".8" fill="#ccfbf1"/></svg>',
-  inventor: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#f08c00"/><path d="M12 5l6 3.5v7L12 19l-6-3.5v-7z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5v14M6 8.5l12 7M18 8.5l-12 7" stroke="#fff" stroke-width=".9" opacity=".65"/></svg>',
-  mission: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#1d7fb8"/><path d="M3.5 13.2L20.5 5.5l-4.7 13-4.4-5.3-4.1 2.5.6-4.1z" fill="#e8f6ff"/><path d="M16 5.8l-8.5 7.4" stroke="#1d7fb8" stroke-width="1"/></svg>',
-  proteus: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#1e8e6a"/><text x="12" y="16" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="800" fill="#fff">P</text><path d="M15 17c1.4.4 2.6-.2 3.6-1.2" fill="none" stroke="#b7f7de" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  embedded: `<span class="skill-pop-pair">${skillIcon("arduino.svg")}${skillIcon("espressif.svg")}</span>`,
+  inventor: skillIcon("inventor.svg"),
+  mission: skillIcon("mission-planner.png"),
+  proteus: skillIcon("proteus.svg"),
   indonesian: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#8a2a2a"/><circle cx="12" cy="12" r="7" fill="#fff"/><path d="M5 12a7 7 0 0 1 14 0z" fill="#d62828"/></svg>',
   english: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2a4d8f"/><text x="12" y="15.8" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="8.6" font-weight="800" fill="#fff">EN</text></svg>',
   generic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#4b5563"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
@@ -147,11 +145,12 @@ const SKILL_INFO = {
       { name: "Robotics Development", use: "Produced PCB layouts for the soccer robot system, covering circuit design and component integration." },
     ],
   },
-  "PCB CNC Milling": {
-    icon: "cnc", color: "#3b4a5e",
-    desc: "Rapid in-house PCB fabrication by milling copper traces and isolation paths.",
+  "PCB Fabrication (Etching)": {
+    icon: "etching", color: "#1d6b48",
+    desc: "Fabricating single-sided boards through wet etching with chemical etchant, followed by hand soldering and continuity testing.",
     uses: [
-      { name: "3-Axis Gimbal Stabilizer", use: "Milled the single-sided board in-house, then soldered and tested it." },
+      { name: "3-Axis Gimbal Stabilizer", use: "Soldered and tested the single-sided board after a teammate CNC-milled it." },
+      { name: "Personal prototypes", use: "Etched single-sided PCB layouts using etchant solution before assembly." },
     ],
   },
   "Circuit Wiring & Integration": {
@@ -221,8 +220,25 @@ const SKILL_INFO = {
 
 let skillPopover = null;
 let skillPopoverAnchor = null;
+let skillCloseTimer = 0;
+
+function cancelSkillClose() {
+  if (skillCloseTimer) {
+    clearTimeout(skillCloseTimer);
+    skillCloseTimer = 0;
+  }
+}
+
+function scheduleSkillClose() {
+  cancelSkillClose();
+  skillCloseTimer = setTimeout(() => {
+    skillCloseTimer = 0;
+    closeSkillPopover();
+  }, 160);
+}
 
 function closeSkillPopover(restoreFocus) {
+  cancelSkillClose();
   if (!skillPopover || skillPopover.hidden) return;
   const anchor = skillPopoverAnchor;
   skillPopover.hidden = true;
@@ -253,6 +269,10 @@ function ensureSkillPopover() {
     </div>`;
   document.body.append(pop);
   pop.querySelector(".skill-pop-close").addEventListener("click", () => closeSkillPopover(true));
+  pop.addEventListener("pointerenter", cancelSkillClose);
+  pop.addEventListener("pointerleave", (e) => {
+    if (e.pointerType !== "touch") scheduleSkillClose();
+  });
   document.addEventListener("pointerdown", (e) => {
     if (pop.hidden) return;
     if (pop.contains(e.target) || (e.target.closest && e.target.closest(".tag-btn"))) return;
@@ -289,12 +309,14 @@ function openSkillPopover(anchor, key) {
     uses: [],
   };
   const pop = ensureSkillPopover();
+  cancelSkillClose();
   if (skillPopoverAnchor && skillPopoverAnchor !== anchor) {
     skillPopoverAnchor.setAttribute("aria-expanded", "false");
   }
   skillPopoverAnchor = anchor;
   anchor.setAttribute("aria-controls", "skill-popover");
   anchor.setAttribute("aria-expanded", "true");
+  pop.setAttribute("aria-label", `Skill details: ${key}`);
   pop.style.setProperty("--skill-color", info.color || "var(--accent)");
   pop.querySelector(".skill-pop-icon").innerHTML = SKILL_ICONS[info.icon] || SKILL_ICONS.generic;
   pop.querySelector(".skill-pop-title").textContent = key;
@@ -492,19 +514,22 @@ function renderProfile(p, projectCount) {
   p.skills.forEach((s) => {
     const card = el("div", "skill-card glass reveal");
     const head = el("div", "skill-head");
-    const count = el("span", "skill-count", `0/${s.items.length}`);
-    head.append(el("h4", null, s.category), count);
+    head.append(el("h4", null, s.category));
     const tags = tagList(s.items, true);
-    tags.addEventListener("tagtoggle", () => {
-      const n = tags.querySelectorAll(".tag-btn.is-on").length;
-      count.textContent = `${n}/${s.items.length}`;
-      count.classList.toggle("is-on", n > 0);
-    });
-    tags.addEventListener("click", (e) => {
-      const btn = e.target.closest ? e.target.closest(".tag-btn") : null;
-      if (!btn) return;
-      if (btn.classList.contains("is-on")) openSkillPopover(btn, btn.textContent.trim());
-      else closeSkillPopover();
+    tags.querySelectorAll(".tag-btn").forEach((btn) => {
+      const key = btn.textContent.trim();
+      btn.addEventListener("pointerenter", (e) => {
+        if (e.pointerType === "touch") return;
+        openSkillPopover(btn, key);
+      });
+      btn.addEventListener("pointerleave", (e) => {
+        if (e.pointerType === "touch") return;
+        scheduleSkillClose();
+      });
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openSkillPopover(btn, key);
+      });
     });
     card.append(head, tags);
     skills.append(card);
