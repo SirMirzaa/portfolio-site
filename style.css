@@ -2194,6 +2194,122 @@ html.cursor-on .cursor-arrow { opacity: 1; }
 }
 .skill-count.is-on { color: var(--accent); }
 
+/* skill detail popover: logo + project applications */
+.skill-pop {
+  position: fixed;
+  z-index: 9990;
+  width: min(360px, calc(100vw - 24px));
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  gap: 0.85rem;
+  padding: 1rem 1.05rem 1.05rem;
+  border-radius: 1.1rem;
+  border: 1px solid rgba(255,255,255,0.22);
+  background:
+    linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04) 42%, rgba(255,255,255,0.09)),
+    rgba(8,18,12,0.8);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  backdrop-filter: blur(28px) saturate(185%);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.34),
+    inset 0 -1px 0 rgba(0,0,0,0.32),
+    0 22px 54px rgba(0,0,0,0.48),
+    0 0 0 1px color-mix(in srgb, var(--skill-color, var(--accent)) 22%, transparent),
+    0 0 30px color-mix(in srgb, var(--skill-color, var(--accent)) 16%, transparent);
+  color: var(--text);
+  animation: skill-pop-in .22s var(--ease);
+  will-change: transform, opacity;
+}
+.skill-pop[hidden] { display: none; }
+@keyframes skill-pop-in {
+  from { opacity: 0; transform: translateY(7px) scale(.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.skill-pop-head {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 0.85rem;
+  align-items: center; padding-right: 1.5rem;
+}
+.skill-pop-icon {
+  width: 56px; height: 56px; border-radius: 1rem; display: grid; place-items: center;
+  background: linear-gradient(145deg, rgba(255,255,255,0.16), rgba(255,255,255,0.04));
+  border: 1px solid color-mix(in srgb, var(--skill-color, var(--accent)) 45%, rgba(255,255,255,0.16));
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.36),
+    0 8px 18px rgba(0,0,0,0.3),
+    0 0 20px color-mix(in srgb, var(--skill-color, var(--accent)) 22%, transparent);
+}
+.skill-pop-icon svg { width: 34px; height: 34px; display: block; }
+.skill-pop-copy { display: grid; gap: 0.12rem; min-width: 0; }
+.skill-pop-kicker {
+  font-family: var(--mono); font-size: 0.56rem; font-weight: 600;
+  letter-spacing: 0.13em; text-transform: uppercase; color: var(--accent);
+}
+.skill-pop-title {
+  font-family: var(--font-display); font-size: 1.02rem; font-weight: 600;
+  line-height: 1.25; letter-spacing: -0.01em; color: var(--text);
+}
+.skill-pop-desc { font-size: 0.78rem; line-height: 1.45; color: var(--text-2); }
+.skill-pop-uses { display: grid; gap: 0.45rem; }
+.skill-pop-uses[hidden] { display: none; }
+.skill-pop-label {
+  font-family: var(--mono); font-size: 0.56rem; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-3);
+}
+.skill-pop-list { display: grid; gap: 0.4rem; }
+.skill-pop-list li {
+  display: grid; gap: 0.1rem; padding: 0.52rem 0.68rem;
+  border-radius: 0.68rem; border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04);
+}
+.skill-pop-list li strong {
+  font-family: var(--font-display); font-size: 0.76rem; font-weight: 600;
+  line-height: 1.3; color: var(--text);
+}
+.skill-pop-list li span { font-size: 0.72rem; line-height: 1.44; color: var(--text-2); }
+.skill-pop-close {
+  position: absolute; top: 0.6rem; right: 0.6rem;
+  width: 30px; height: 30px; padding: 0; border-radius: 50%;
+  display: grid; place-items: center; cursor: pointer;
+  border: 1px solid rgba(255,255,255,0.22);
+  background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.05));
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.38), 0 6px 16px rgba(0,0,0,0.3);
+  color: var(--text-2); transition: color .22s, border-color .22s, background .22s;
+}
+.skill-pop-close svg {
+  width: 13px; height: 13px; fill: none; stroke: currentColor;
+  stroke-width: 2.2; stroke-linecap: round;
+}
+.skill-pop-close:hover { color: var(--text); border-color: var(--accent); background: var(--accent-soft); }
+.skill-pop-close:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+[data-theme="light"] .skill-pop {
+  border-color: rgba(255,255,255,0.78);
+  background:
+    linear-gradient(145deg, rgba(255,255,255,0.88), rgba(255,248,232,0.66) 46%, rgba(244,231,199,0.8)),
+    rgba(255,250,240,0.84);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.96),
+    inset 0 -1px 0 rgba(120,90,30,0.08),
+    0 20px 50px rgba(90,66,20,0.22),
+    0 0 0 1px color-mix(in srgb, var(--skill-color, var(--accent)) 18%, transparent);
+}
+[data-theme="light"] .skill-pop-icon { background: linear-gradient(145deg, rgba(255,255,255,0.92), rgba(255,246,224,0.68)); }
+[data-theme="light"] .skill-pop-list li { background: rgba(255,255,255,0.46); border-color: rgba(120,90,30,0.16); }
+[data-theme="light"] .skill-pop-close {
+  color: #5c430f; border-color: rgba(120,90,30,0.26);
+  background: linear-gradient(180deg, rgba(255,255,255,0.78), rgba(255,255,255,0.4));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.96), 0 6px 16px rgba(90,66,20,0.16);
+}
+[data-theme="light"] .skill-pop-close:hover {
+  color: #3d2b08; border-color: rgba(154,112,25,0.62); background: rgba(255,248,226,0.88);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skill-pop { animation: none; }
+}
+
 /* postcard dots as buttons */
 .mac-dot-pc { appearance: none; border: 0; padding: 0; cursor: pointer; }
 .mac-img { cursor: pointer; }

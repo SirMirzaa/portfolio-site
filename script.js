@@ -67,6 +67,250 @@ function tagList(items, interactive = false) {
   return wrap;
 }
 
+const SKILL_ICONS = {
+  python: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3776ab" d="M11.9 1.6c-6.1 0-5.7 2.6-5.7 2.6l.1 1.8h5.8v.8H4S0 6.4 0 12.2s3.5 5.6 3.5 5.6h2.1v-2.7s-.1-3.5 3.4-3.5h5.8s3.2 0 3.2-3.1V3.3s.5-1.7-6.1-1.7zm-3.1 1.6a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2z"/><path fill="#ffd43b" d="M12.1 22.4c6.1 0 5.7-2.6 5.7-2.6l-.1-1.8h-5.8V17H20s4-.2 4-6-3.5-5.6-3.5-5.6h-2.1v2.7s.1 3.5-3.4 3.5H9.2s-3.2 0-3.2 3.1v5.2s-.5 1.7 6.1 1.7zm3.1-1.6a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2z"/></svg>',
+  cpp: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4" fill="#00599c"/><text x="12" y="15.3" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="7.6" font-weight="800" fill="#fff">C++</text></svg>',
+  matlab: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4" fill="#e16737"/><path d="M5 15.2c2.3-1 3.3-5.4 4.5-7.7.5 3.2 1.1 5.6 2.2 6.6 1 .9 2.4.8 4.1.4" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 7.4l1.8 1.7M17.4 6.1l.8 2.2" stroke="#fff" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  api: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="4" fill="#5b6cf0"/><text x="12" y="15.5" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="9" font-weight="700" fill="#fff">{ }</text></svg>',
+  html: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14l-1.2 14.2L12 21l-5.8-3.3z" fill="#e34f26"/><path d="M8.2 8.4l-2 2.1 2 2.1M15.8 8.4l2 2.1-2 2.1M13.1 7.6l-2.2 9" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  css: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5h14l-1.2 14.2L12 21l-5.8-3.3z" fill="#264de4"/><path d="M8.3 8h7.4M7.9 11.4h8.2M12 8v9.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  kicad: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2e9b50"/><path d="M8 6v12M8 12l6-6M8 12l6 6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16.2" cy="6" r="1.2" fill="#fff"/><circle cx="16.2" cy="18" r="1.2" fill="#fff"/></svg>',
+  cnc: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#3b4a5e"/><path d="M8 5.5v6M12 5.5v8M16 5.5v6M7 15.5h10M9.5 19h5" fill="none" stroke="#d8e8ff" stroke-width="1.5" stroke-linecap="round"/></svg>',
+  wiring: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#8a5a1c"/><path d="M6 8.5h4l3 4 5-4M6 16h4l3-4" fill="none" stroke="#ffd98a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6" cy="8.5" r="1.5" fill="#ffd98a"/><circle cx="6" cy="16" r="1.5" fill="#ffd98a"/><circle cx="18" cy="8.5" r="1.5" fill="#ffd98a"/></svg>',
+  embedded: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#0f766e"/><rect x="7" y="7" width="10" height="10" rx="2" fill="none" stroke="#ccfbf1" stroke-width="1.7"/><path d="M9.5 4v3M14.5 4v3M9.5 17v3M14.5 17v3M4 9.5h3M4 14.5h3M17 9.5h3M17 14.5h3" stroke="#ccfbf1" stroke-width="1.5" stroke-linecap="round"/><rect x="10.2" y="10.2" width="3.6" height="3.6" rx=".8" fill="#ccfbf1"/></svg>',
+  inventor: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#f08c00"/><path d="M12 5l6 3.5v7L12 19l-6-3.5v-7z" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 5v14M6 8.5l12 7M18 8.5l-12 7" stroke="#fff" stroke-width=".9" opacity=".65"/></svg>',
+  mission: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#1d7fb8"/><path d="M3.5 13.2L20.5 5.5l-4.7 13-4.4-5.3-4.1 2.5.6-4.1z" fill="#e8f6ff"/><path d="M16 5.8l-8.5 7.4" stroke="#1d7fb8" stroke-width="1"/></svg>',
+  proteus: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#1e8e6a"/><text x="12" y="16" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="10" font-weight="800" fill="#fff">P</text><path d="M15 17c1.4.4 2.6-.2 3.6-1.2" fill="none" stroke="#b7f7de" stroke-width="1.3" stroke-linecap="round"/></svg>',
+  indonesian: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#8a2a2a"/><circle cx="12" cy="12" r="7" fill="#fff"/><path d="M5 12a7 7 0 0 1 14 0z" fill="#d62828"/></svg>',
+  english: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#2a4d8f"/><text x="12" y="15.8" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="8.6" font-weight="800" fill="#fff">EN</text></svg>',
+  generic: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5" fill="#4b5563"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+};
+
+const SKILL_INFO = {
+  "Python": {
+    icon: "python", color: "#3776ab",
+    desc: "General-purpose scripting for automation, data processing, and web backends.",
+    uses: [
+      { name: "Balancing Birotor", use: "Supported data processing and controller analysis around the ground-station workflow." },
+      { name: "Climate Impact Calculator", use: "Built the Flask routes and data-driven impact calculations." },
+      { name: "Python & AI Projects", use: "Created Discord automation, Weather API integration, and image classification tools." },
+    ],
+  },
+  "C++ (Arduino IDE, VSCode)": {
+    icon: "cpp", color: "#00599c",
+    desc: "Embedded C++ for firmware, control loops, and hardware-facing tools in Arduino IDE and VS Code.",
+    uses: [
+      { name: "Balancing Birotor", use: "Wrote the ESP32 firmware with a 500 Hz PID loop and MPU6050 filter." },
+      { name: "3-Axis Gimbal Stabilizer", use: "Wrote Arduino Nano firmware for MPU6050 DMP quaternion control and servos." },
+      { name: "Smart Hydration Bottle", use: "Wrote ESP32-C3 firmware for LittleFS hosting, JSON endpoints, and LED feedback." },
+    ],
+  },
+  "MATLAB/Simulink": {
+    icon: "matlab", color: "#e16737",
+    desc: "Model-based design and simulation for control systems and signal analysis.",
+    uses: [
+      { name: "Boost Converter with Digital PID + Anti-Windup", use: "Simulated the 24 V to 48 V converter and tuned the digital PID controller." },
+      { name: "Balancing Birotor", use: "Identified the closed-loop plant with the System Identification Toolbox." },
+    ],
+  },
+  "API Integration": {
+    icon: "api", color: "#5b6cf0",
+    desc: "Connecting hardware, services, and dashboards through HTTP and JSON interfaces.",
+    uses: [
+      { name: "Smart Hydration Bottle", use: "Exposed ESP32-C3 JSON endpoints and polled them from the companion dashboard." },
+      { name: "VIBROCAP", use: "Connected the ESP32 monitoring node to an offline WiFi AP dashboard with CSV download." },
+      { name: "Python & AI Projects", use: "Integrated the Weather API into an automated Python application." },
+    ],
+  },
+  "HTML": {
+    icon: "html", color: "#e34f26",
+    desc: "Semantic structure for static sites, dashboards, and server-rendered pages.",
+    uses: [
+      { name: "Climate Impact Calculator", use: "Built Jinja templates and a semantic page structure for the quiz and consultation form." },
+      { name: "Python & AI Projects", use: "Built dynamic web application pages driven by Python." },
+    ],
+  },
+  "CSS": {
+    icon: "css", color: "#264de4",
+    desc: "Responsive layouts, visual polish, and theme systems for the web.",
+    uses: [
+      { name: "Climate Impact Calculator", use: "Styled the responsive layout and shared Jinja base template." },
+      { name: "Python & AI Projects", use: "Styled interactive web applications and responsive components." },
+    ],
+  },
+  "PCB Design (KiCad)": {
+    icon: "kicad", color: "#2e9b50",
+    desc: "Schematic capture and PCB layout for custom embedded and power hardware.",
+    uses: [
+      { name: "3-Axis Gimbal Stabilizer", use: "Designed a single-sided PCB with generous tracks and a ground pour." },
+      { name: "Smart Hydration Bottle", use: "Designed a ring-shaped PCB with a TP4056 charger, buzzer, and JST connectors." },
+      { name: "Robotics Development", use: "Produced PCB layouts for the soccer robot system, covering circuit design and component integration." },
+    ],
+  },
+  "PCB CNC Milling": {
+    icon: "cnc", color: "#3b4a5e",
+    desc: "Rapid in-house PCB fabrication by milling copper traces and isolation paths.",
+    uses: [
+      { name: "3-Axis Gimbal Stabilizer", use: "Milled the single-sided board in-house, then soldered and tested it." },
+    ],
+  },
+  "Circuit Wiring & Integration": {
+    icon: "wiring", color: "#8a5a1c",
+    desc: "Safe assembly, harness routing, and integration of power and signal circuits.",
+    uses: [
+      { name: "UAV Electronics Integration", use: "Wired and configured the flight controller, receiver, servo, and ESC." },
+      { name: "VIBROCAP", use: "Wired the DC solar and AC PLN switch panel, LVD, ATS, and inverter." },
+      { name: "3-Axis Gimbal Stabilizer", use: "Integrated the IMU, servos, OLED, and battery supply into one system." },
+    ],
+  },
+  "Embedded Systems (ESP32, Arduino)": {
+    icon: "embedded", color: "#0f766e",
+    desc: "Firmware and peripheral integration for ESP32 and Arduino platforms.",
+    uses: [
+      { name: "VIBROCAP", use: "Built the ESP32 and INA219 monitoring node with an offline dashboard." },
+      { name: "Smart Hydration Bottle", use: "Built the ESP32-C3 access point, sensor filtering, and LED ring control." },
+      { name: "Balancing Birotor", use: "Built the ESP32 500 Hz control loop with failsafe and anti-windup." },
+      { name: "3-Axis Gimbal Stabilizer", use: "Built Arduino Nano attitude control and non-blocking OLED refresh." },
+    ],
+  },
+  "Autodesk Inventor": {
+    icon: "inventor", color: "#f08c00",
+    desc: "Mechanical CAD for reviewing enclosures, frames, and printable hardware.",
+    uses: [
+      { name: "3-Axis Gimbal Stabilizer", use: "Worked within a 3D-printed frame modelled by a teammate in Autodesk Inventor." },
+    ],
+  },
+  "Mission Planner GCS": {
+    icon: "mission", color: "#1d7fb8",
+    desc: "Ground control configuration, calibration, and autonomous flight verification for UAVs.",
+    uses: [
+      { name: "UAV Electronics Integration", use: "Configured autonomous flight functions, calibrated the system, and verified operation." },
+    ],
+  },
+  "KiCad": {
+    icon: "kicad", color: "#2e9b50",
+    desc: "Open-source EDA suite for schematics, footprints, and manufacturable PCB layouts.",
+    uses: [
+      { name: "Smart Hydration Bottle", use: "Created the ring-shaped PCB with charger, buzzer, and connectors." },
+      { name: "3-Axis Gimbal Stabilizer", use: "Created the single-sided milled PCB with ground pour." },
+      { name: "Boost Converter with Digital PID + Anti-Windup", use: "Laid out the hardware pathway and power stage connections." },
+    ],
+  },
+  "Proteus": {
+    icon: "proteus", color: "#1e8e6a",
+    desc: "Circuit simulation and schematic verification before hardware assembly.",
+    uses: [
+      { name: "Coursework and prototyping", use: "Simulated mixed-signal circuits and checked schematics before building hardware." },
+    ],
+  },
+  "Indonesian: Native": {
+    icon: "indonesian", color: "#d62828",
+    desc: "Primary language for collaboration, documentation, and local fieldwork.",
+    uses: [
+      { name: "Team projects and organisations", use: "Coordinated with teammates and documented work across campus and community activities." },
+    ],
+  },
+  "English: Intermediate": {
+    icon: "english", color: "#2a4d8f",
+    desc: "Technical reading, project documentation, and international collaboration.",
+    uses: [
+      { name: "Project documentation", use: "Wrote English reports, project notes, and portfolio content for technical audiences." },
+    ],
+  },
+};
+
+let skillPopover = null;
+let skillPopoverAnchor = null;
+
+function closeSkillPopover(restoreFocus) {
+  if (!skillPopover || skillPopover.hidden) return;
+  const anchor = skillPopoverAnchor;
+  skillPopover.hidden = true;
+  if (anchor) anchor.setAttribute("aria-expanded", "false");
+  skillPopoverAnchor = null;
+  if (restoreFocus && anchor && anchor.isConnected) anchor.focus();
+}
+
+function ensureSkillPopover() {
+  if (skillPopover) return skillPopover;
+  const pop = el("div", "skill-pop");
+  pop.id = "skill-popover";
+  pop.hidden = true;
+  pop.setAttribute("role", "dialog");
+  pop.setAttribute("aria-label", "Skill details");
+  pop.innerHTML = `<button type="button" class="skill-pop-close" aria-label="Close skill details"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="skill-pop-head">
+      <span class="skill-pop-icon" aria-hidden="true"></span>
+      <div class="skill-pop-copy">
+        <span class="skill-pop-kicker">Skill</span>
+        <strong class="skill-pop-title"></strong>
+        <p class="skill-pop-desc"></p>
+      </div>
+    </div>
+    <div class="skill-pop-uses">
+      <span class="skill-pop-label">Where it shows up</span>
+      <ul class="skill-pop-list"></ul>
+    </div>`;
+  document.body.append(pop);
+  pop.querySelector(".skill-pop-close").addEventListener("click", () => closeSkillPopover(true));
+  document.addEventListener("pointerdown", (e) => {
+    if (pop.hidden) return;
+    if (pop.contains(e.target) || (e.target.closest && e.target.closest(".tag-btn"))) return;
+    closeSkillPopover();
+  }, { passive: true });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !pop.hidden) closeSkillPopover(true);
+  });
+  window.addEventListener("scroll", () => { if (!pop.hidden) positionSkillPopover(); }, { passive: true });
+  window.addEventListener("resize", () => { if (!pop.hidden) positionSkillPopover(); });
+  skillPopover = pop;
+  return pop;
+}
+
+function positionSkillPopover() {
+  if (!skillPopover || skillPopover.hidden || !skillPopoverAnchor) return;
+  const r = skillPopoverAnchor.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > window.innerHeight) { closeSkillPopover(); return; }
+  const pw = skillPopover.offsetWidth, ph = skillPopover.offsetHeight;
+  const gap = 10, pad = 12;
+  let left = r.left + r.width / 2 - pw / 2;
+  left = Math.max(pad, Math.min(left, window.innerWidth - pw - pad));
+  let top = r.bottom + gap;
+  if (top + ph > window.innerHeight - pad) top = r.top - ph - gap;
+  top = Math.max(pad, Math.min(top, window.innerHeight - ph - pad));
+  skillPopover.style.left = `${Math.round(left)}px`;
+  skillPopover.style.top = `${Math.round(top)}px`;
+}
+
+function openSkillPopover(anchor, key) {
+  const info = SKILL_INFO[key] || {
+    icon: "generic", color: "var(--accent)",
+    desc: "Practical skill applied across coursework, prototyping, and project work.",
+    uses: [],
+  };
+  const pop = ensureSkillPopover();
+  if (skillPopoverAnchor && skillPopoverAnchor !== anchor) {
+    skillPopoverAnchor.setAttribute("aria-expanded", "false");
+  }
+  skillPopoverAnchor = anchor;
+  anchor.setAttribute("aria-controls", "skill-popover");
+  anchor.setAttribute("aria-expanded", "true");
+  pop.style.setProperty("--skill-color", info.color || "var(--accent)");
+  pop.querySelector(".skill-pop-icon").innerHTML = SKILL_ICONS[info.icon] || SKILL_ICONS.generic;
+  pop.querySelector(".skill-pop-title").textContent = key;
+  pop.querySelector(".skill-pop-desc").textContent = info.desc;
+  const list = pop.querySelector(".skill-pop-list");
+  list.replaceChildren();
+  (info.uses || []).forEach((u) => {
+    const li = el("li");
+    li.append(el("strong", null, u.name), el("span", null, u.use));
+    list.append(li);
+  });
+  pop.querySelector(".skill-pop-uses").hidden = !(info.uses && info.uses.length);
+  pop.hidden = false;
+  positionSkillPopover();
+}
+
 function projectLinks(links) {
   if (!links || !Object.keys(links).length) return null;
   const wrap = el("div", "project-links");
@@ -256,6 +500,12 @@ function renderProfile(p, projectCount) {
       count.textContent = `${n}/${s.items.length}`;
       count.classList.toggle("is-on", n > 0);
     });
+    tags.addEventListener("click", (e) => {
+      const btn = e.target.closest ? e.target.closest(".tag-btn") : null;
+      if (!btn) return;
+      if (btn.classList.contains("is-on")) openSkillPopover(btn, btn.textContent.trim());
+      else closeSkillPopover();
+    });
     card.append(head, tags);
     skills.append(card);
   });
@@ -441,7 +691,7 @@ function setupCursor() {
 
 /* ---------- Interactive glass touch: light follows cursor, edge glints, body springs back ---------- */
 function setupGlassTouch() {
-  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .timeline-toggle, .mac-dot-pc, .earth-pill, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar, .hero-sound-toggle";
+  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .skill-pop-close, .timeline-toggle, .mac-dot-pc, .earth-pill, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar, .hero-sound-toggle";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const states = new Map();
   let px = 0, py = 0, active = [], pressed = false, raf = 0, last = 0;
@@ -2651,14 +2901,13 @@ function createVibrocapViewer(root) {
   canvas.setAttribute("aria-label", "3D component preview");
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  let THREE = null, renderer = null, scene = null, camera = null, holder = null;
+  let THREE = null, renderer = null, scene = null, camera = null, holder = null, controls = null;
   let factories = null;
   const models = {};
   let ready = false, failed = false, loading = false, disposed = false;
   let currentFig = null, currentKey = null, fallbackHtml = "";
-  let visible = false, raf = 0, lastFrame = 0, lastRender = 0;
-  let rotY = 0.55, targetRotY = 0.55, rotX = 0.08, targetRotX = 0.08;
-  let dragging = false, dragId = null, lastX = 0, lastY = 0, holdUntil = 0;
+  let visible = false, raf = 0, currentRadius = 1.6;
+  const viewDir = { x: 1.05, y: 0.82, z: 1.35 };
 
   const showFallback = () => {
     if (!currentFig) return;
@@ -2667,35 +2916,46 @@ function createVibrocapViewer(root) {
     currentFig.innerHTML = fallbackHtml;
   };
 
-  const resize = () => {
+  const renderOnce = () => {
+    if (!ready || !holder || disposed) return;
+    renderer.render(scene, camera);
+  };
+
+  const fitCamera = (resetDir) => {
+    if (!ready || !camera || !controls || !currentFig) return;
+    const w = currentFig.clientWidth || 1, h = currentFig.clientHeight || 1;
+    const aspect = w / Math.max(1, h);
+    camera.aspect = aspect;
+    const vHalf = (camera.fov * Math.PI) / 360;
+    const hHalf = Math.atan(Math.tan(vHalf) * aspect);
+    const half = Math.min(vHalf, hHalf);
+    const dist = (currentRadius / Math.sin(half)) * 1.08;
+    const dir = new THREE.Vector3(viewDir.x, viewDir.y, viewDir.z).normalize();
+    if (!resetDir) {
+      const cur = camera.position.clone().sub(controls.target);
+      if (cur.lengthSq() > 1e-6) dir.copy(cur.normalize());
+    }
+    controls.target.set(0, 0, 0);
+    camera.position.copy(dir.multiplyScalar(dist));
+    camera.near = Math.max(0.01, dist / 100);
+    camera.far = dist * 12;
+    camera.updateProjectionMatrix();
+    controls.update();
+  };
+
+  const resize = (resetDir) => {
     if (!ready || !currentFig) return;
     const w = currentFig.clientWidth, h = currentFig.clientHeight;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+    fitCamera(resetDir);
+    if (calm) renderOnce();
   };
 
-  const renderOnce = () => {
-    if (!ready || !holder || disposed) return;
-    holder.rotation.set(rotX, rotY, 0);
-    renderer.render(scene, camera);
-  };
-
-  function tick(now) {
+  function tick() {
     raf = 0;
     if (disposed || !ready || !visible || document.hidden) return;
-    if (now - lastRender < 33) {
-      raf = requestAnimationFrame(tick);
-      return;
-    }
-    const dt = lastFrame ? Math.min(0.05, (now - lastFrame) / 1000) : 1 / 60;
-    lastFrame = now;
-    lastRender = now;
-    if (!dragging && now > holdUntil) targetRotY += dt * 0.42;
-    const k = Math.min(1, dt * 7);
-    rotY += (targetRotY - rotY) * k;
-    rotX += (targetRotX - rotX) * k;
+    if (controls) controls.update();
     renderOnce();
     raf = requestAnimationFrame(tick);
   }
@@ -2703,10 +2963,7 @@ function createVibrocapViewer(root) {
   const start = () => {
     if (disposed || !ready || !visible || document.hidden) return;
     if (calm) { renderOnce(); return; }
-    if (!raf) {
-      lastFrame = 0;
-      raf = requestAnimationFrame(tick);
-    }
+    if (!raf) raf = requestAnimationFrame(tick);
   };
 
   const show = (key) => {
@@ -2721,50 +2978,63 @@ function createVibrocapViewer(root) {
       const size = box.getSize(new THREE.Vector3());
       model.position.set(-center.x, -center.y, -center.z);
       model.userData.vcScale = 2.45 / Math.max(size.x, size.y, size.z);
+      model.userData.vcRadius = (size.length() / 2) * model.userData.vcScale;
       models[key] = model;
     }
     holder.clear();
     holder.add(model);
     holder.scale.setScalar(model.userData.vcScale);
-    targetRotY = 0.55;
-    targetRotX = 0.08;
-    rotY = 0.55;
-    rotX = 0.08;
+    currentRadius = model.userData.vcRadius || 1.6;
+    if (controls) controls.reset();
     if (currentFig) currentFig.classList.add("is-ready");
-    resize();
+    resize(true);
+    renderOnce();
     start();
   };
 
   const init = () => {
-    if (THREE || loading || failed || disposed) return;
+    if (loading || failed || disposed) return;
+    if (ready) { if (currentKey) show(currentKey); return; }
     loading = true;
-    loadThreeCore()
-      .then((T) => {
+    loadBirotorThree()
+      .then(([T, { OrbitControls }]) => {
         loading = false;
         if (disposed) return;
         THREE = T;
         renderer = new THREE.WebGLRenderer({
           canvas,
-          antialias: false,
+          antialias: true,
           alpha: true,
-          powerPreference: "low-power",
         });
         renderer.setPixelRatio(1);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.04;
         scene = new THREE.Scene();
-        scene.add(new THREE.HemisphereLight(0xffffff, 0x181d22, 2.0));
-        const key = new THREE.DirectionalLight(0xffffff, 2.1);
+        scene.add(new THREE.HemisphereLight(0xffffff, 0x181d22, 1.7));
+        const key = new THREE.DirectionalLight(0xffffff, 2.35);
         key.position.set(2.5, 4, 3.5);
         scene.add(key);
-        const rim = new THREE.DirectionalLight(0x78cf6e, 1.0);
+        const fill = new THREE.DirectionalLight(0xa8dcff, 0.55);
+        fill.position.set(-2.5, 1.2, 2.8);
+        scene.add(fill);
+        const rim = new THREE.DirectionalLight(0x78cf6e, 0.95);
         rim.position.set(-3, 1.5, -2);
         scene.add(rim);
-        camera = new THREE.PerspectiveCamera(30, 1.45, 0.1, 50);
-        camera.position.set(0, 2.55, 4.4);
-        camera.lookAt(0, 0, 0);
+        camera = new THREE.PerspectiveCamera(32, 1.45, 0.1, 100);
+        camera.position.set(2.6, 2.1, 3.4);
         holder = new THREE.Group();
         scene.add(holder);
+        controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = !calm;
+        controls.dampingFactor = 0.08;
+        controls.rotateSpeed = 0.85;
+        controls.enableZoom = false;
+        controls.enablePan = false;
+        controls.autoRotate = !calm;
+        controls.autoRotateSpeed = 1.5;
+        canvas.style.touchAction = "pan-y";
+        controls.addEventListener("change", () => { if (calm) renderOnce(); });
         factories = createVibrocapModelFactories(THREE);
         ready = true;
         if (currentKey) show(currentKey);
@@ -2777,43 +3047,11 @@ function createVibrocapViewer(root) {
       });
   };
 
-  canvas.addEventListener("pointerdown", (e) => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
-    dragging = true;
-    dragId = e.pointerId;
-    lastX = e.clientX;
-    lastY = e.clientY;
-    canvas.classList.add("is-dragging");
-    try { canvas.setPointerCapture(e.pointerId); } catch {}
-  });
-  canvas.addEventListener("pointermove", (e) => {
-    if (!dragging || e.pointerId !== dragId) return;
-    targetRotY += (e.clientX - lastX) * 0.012;
-    targetRotX = Math.max(-0.55, Math.min(0.65, targetRotX + (e.clientY - lastY) * 0.008));
-    lastX = e.clientX;
-    lastY = e.clientY;
-    holdUntil = performance.now() + 2200;
-    if (calm) {
-      rotY = targetRotY;
-      rotX = targetRotX;
-      renderOnce();
-    } else start();
-  });
-  const endDrag = (e) => {
-    if (e && e.pointerId !== dragId) return;
-    dragging = false;
-    dragId = null;
-    canvas.classList.remove("is-dragging");
-  };
-  canvas.addEventListener("pointerup", endDrag);
-  canvas.addEventListener("pointercancel", endDrag);
-  canvas.addEventListener("lostpointercapture", endDrag);
-
   let ro = null;
   if (window.ResizeObserver) {
     ro = new ResizeObserver(() => {
       resize();
-      if (calm) renderOnce(); else start();
+      start();
     });
     ro.observe(root);
   }
@@ -2834,8 +3072,8 @@ function createVibrocapViewer(root) {
       fig.classList.remove("is-illus", "is-ready");
       if (failed) { showFallback(); return; }
       fig.append(canvas);
-      canvas.setAttribute("aria-label", `${label} 3D preview`);
-      canvas.title = "Drag to rotate";
+      canvas.setAttribute("aria-label", `${label} 3D orbit preview`);
+      canvas.title = "Drag to orbit";
       if (THREE) show(key);
       else if (visible) init();
     },
@@ -2843,7 +3081,7 @@ function createVibrocapViewer(root) {
       if (!ready) return;
       if (currentFig && canvas.parentNode !== currentFig) currentFig.append(canvas);
       resize();
-      if (calm) renderOnce(); else start();
+      start();
     },
     dispose() {
       if (disposed) return;
@@ -2851,6 +3089,7 @@ function createVibrocapViewer(root) {
       cancelAnimationFrame(raf);
       io.disconnect();
       if (ro) ro.disconnect();
+      if (controls) controls.dispose();
       Object.values(models).forEach((model) => {
         model.traverse((o) => {
           if (o.geometry) o.geometry.dispose();
