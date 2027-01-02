@@ -15,7 +15,7 @@
   <meta property="og:type" content="website">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&family=Great+Vibes&family=Playfair+Display:wght@600;700;800&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
   <link rel="icon" type="image/png" sizes="32x32" href="assets/icons/favicon-32x32.png?v=2">
   <link rel="icon" type="image/png" sizes="16x16" href="assets/icons/favicon-16x16.png?v=2">
   <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=3">
@@ -48,6 +48,7 @@
         <li><a href="#experience">Experience</a></li>
         <li><a href="#certificates">Certificates</a></li>
         <li><a href="#contact">Contact</a></li>
+        <li class="nav-pill" role="presentation" aria-hidden="true"></li>
       </ul>
       <div class="nav-tools">
         <button type="button" class="nav-avatar" id="page-refresh" aria-label="Refresh page" title="Refresh page">
@@ -85,15 +86,8 @@
           </div>
         </div>
         <figure class="hero-model" id="hero-model" data-src="assets/models/minsys.glb">
-          <button type="button" class="hero-sound-toggle" id="hero-sound-toggle" aria-pressed="false" aria-label="Mute relay click sound" title="Mute relay click sound">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 9.5v5h3.5l4.5 3.8V5.7L7.5 9.5H4z"/>
-              <path class="sound-on-icon" d="M15.2 9a4.3 4.3 0 0 1 0 6M17.8 6.6a7.8 7.8 0 0 1 0 10.8"/>
-              <path class="sound-off-icon" d="M15.5 9.5l5 5M20.5 9.5l-5 5"/>
-            </svg>
-          </button>
           <div class="hero-part-label" role="status" aria-live="polite"></div>
-          <figcaption class="hero-model-caption">ATmega328P minimum system · 4-ch relay · KiCad</figcaption>
+          <figcaption class="hero-model-caption">ATMega328p minimum system relay 4 channel</figcaption>
         </figure>
       </div>
       <a href="#about" class="scroll-hint" aria-label="Scroll down"><span></span></a>

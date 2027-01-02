@@ -699,7 +699,7 @@ function setupCursor() {
 
 /* ---------- Interactive glass touch: light follows cursor, edge glints, body springs back ---------- */
 function setupGlassTouch() {
-  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .skill-pop-close, .timeline-toggle, .mac-dot-pc, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar, .hero-sound-toggle, .stat-box, .skill-card, .hero-model-caption";
+  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .skill-pop-close, .timeline-toggle, .mac-dot-pc, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar, .stat-box, .skill-card, .hero-model-caption";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const states = new Map();
   let px = 0, py = 0, active = [], pressed = false, raf = 0, last = 0;
@@ -1066,43 +1066,12 @@ function restyleStudioModel(THREE, model) {
   upgraded.forEach((p, m) => m.dispose());
 }
 
-// Canvas silkscreen for the hero board: UGM crest, university line, 15 CHAMPION.
-function makeHeroDecalTexture(THREE, renderer) {
-  return new Promise((resolve) => {
-    const img = new Image();
-    const finish = () => {
-      const c = document.createElement("canvas");
-      c.width = 384; c.height = 512;
-      const ctx = c.getContext("2d");
-      const tint = "#eff8f2";
-      ctx.fillStyle = tint;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      // Tint the transparent UGM artwork into PCB silkscreen ink.
-      const off = document.createElement("canvas");
-      off.width = off.height = 256;
-      const octx = off.getContext("2d");
-      octx.drawImage(img, 0, 0, 256, 256);
-      octx.globalCompositeOperation = "source-in";
-      octx.fillStyle = tint;
-      octx.fillRect(0, 0, 256, 256);
-      if (img.naturalWidth) ctx.drawImage(off, 102, 8, 180, 180);
-      ctx.font = "700 17px Inter, Arial, sans-serif";
-      ctx.fillText("UNIVERSITAS GADJAH MADA", 192, 210);
-      ctx.font = "900 224px 'Arial Narrow', Arial, sans-serif";
-      ctx.fillText("15", 192, 350);
-      ctx.font = "700 28px Inter, Arial, sans-serif";
-      if ("letterSpacing" in ctx) ctx.letterSpacing = "4px";
-      ctx.fillText("CHAMPION", 192, 472);
-      const tex = new THREE.CanvasTexture(c);
-      tex.colorSpace = THREE.SRGBColorSpace;
-      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
-      resolve(tex);
-    };
-    img.onload = finish;
-    img.onerror = finish;
-    img.src = "assets/images/logos/ugm.png";
-  });
+// Silkscreen for the hero board: the UGM crest as a white line sketch.
+async function makeHeroDecalTexture(THREE, renderer) {
+  const tex = await new THREE.TextureLoader().loadAsync("assets/images/logos/ugm-sketch.webp");
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return tex;
 }
 
 // Hero: a floating PCB model (GLB exported from KiCad) that tilts with the cursor,
@@ -1113,62 +1082,6 @@ function mountHeroModel(container) {
   const hoverFine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const label = container.querySelector(".hero-part-label");
   const hero = container.closest(".hero");
-  const soundBtn = document.getElementById("hero-sound-toggle");
-
-  // Relay click sound: synthesised WebAudio, created only after a user gesture.
-  let soundOn = true;
-  try { soundOn = localStorage.getItem("heroRelaySound") !== "off"; } catch {}
-  let audioCtx = null;
-  let lastHoverSound = 0;
-  const syncSoundBtn = () => {
-    if (!soundBtn) return;
-    soundBtn.setAttribute("aria-pressed", String(!soundOn));
-    const text = soundOn ? "Mute relay click sound" : "Unmute relay click sound";
-    soundBtn.setAttribute("aria-label", text);
-    soundBtn.title = text;
-  };
-  syncSoundBtn();
-  const ensureAudio = () => {
-    if (!soundOn) return null;
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return null;
-      try { audioCtx = new AC(); } catch { return null; }
-    }
-    if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
-    return audioCtx;
-  };
-  const playRelayClick = () => {
-    if (!soundOn) return false;
-    const ctx = audioCtx;
-    if (!ctx || ctx.state !== "running") return false;
-    const t = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = "square";
-    osc.frequency.setValueAtTime(1500, t);
-    osc.frequency.exponentialRampToValueAtTime(520, t + 0.035);
-    gain.gain.setValueAtTime(0.0001, t);
-    gain.gain.exponentialRampToValueAtTime(0.055, t + 0.004);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(t);
-    osc.stop(t + 0.07);
-    return true;
-  };
-  const clickWithGesture = () => {
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    if (ctx.state === "running") { playRelayClick(); return; }
-    ctx.resume().then(() => playRelayClick()).catch(() => {});
-  };
-  soundBtn?.addEventListener("click", () => {
-    soundOn = !soundOn;
-    try { localStorage.setItem("heroRelaySound", soundOn ? "on" : "off"); } catch {}
-    syncSoundBtn();
-    if (soundOn) clickWithGesture();
-  });
-  window.addEventListener("pointerdown", () => { if (soundOn) ensureAudio(); }, { passive: true });
 
   loadHeroThree()
     .then(([THREE, { GLTFLoader }, { RoomEnvironment }]) =>
@@ -1236,7 +1149,7 @@ function mountHeroModel(container) {
       // Silkscreen crest on the empty lower-right corner of the board.
       const decalTex = await makeHeroDecalTexture(THREE, renderer);
       const decal = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.0155, 0.0205),
+        new THREE.PlaneGeometry(0.0165, 0.0165),
         new THREE.MeshPhysicalMaterial({
           map: decalTex,
           transparent: true,
@@ -1250,7 +1163,7 @@ function mountHeroModel(container) {
         })
       );
       decal.rotation.x = -Math.PI / 2;
-      decal.position.set(0.1603, 0.00185, 0.0972);
+      decal.position.set(0.1612, 0.00185, 0.0875);
       decal.renderOrder = 2;
       model.add(decal);
       scene.add(pivot);
@@ -1261,7 +1174,7 @@ function mountHeroModel(container) {
       camera.updateMatrixWorld(true);
 
       const resize = () => {
-        const { clientWidth: w, clientHeight: h } = container;
+        const { clientWidth: w, clientHeight: h } = canvas;
         if (!w || !h) return;
         renderer.setSize(w, h, false);
         camera.aspect = w / h;
@@ -1298,7 +1211,6 @@ function mountHeroModel(container) {
       }
       container.addEventListener("pointermove", (e) => {
         if (e.pointerType === "touch") return;
-        if (soundBtn && soundBtn.contains(e.target)) { hoverClient = null; return; }
         setCursorTilt(e);
         hoverClient = { x: e.clientX, y: e.clientY };
       }, { passive: true });
@@ -1315,10 +1227,6 @@ function mountHeroModel(container) {
         drag = { id: e.pointerId, sx: e.clientX, sy: e.clientY, rx: spin.x, ry: spin.y };
         container.classList.add("is-dragging");
         hoverClient = null;
-        if (soundOn) {
-          if (hovered && hovered.type === "relay") clickWithGesture();
-          else ensureAudio();
-        }
         try { canvas.setPointerCapture(e.pointerId); } catch {}
         kick();
       };
@@ -1353,6 +1261,7 @@ function mountHeroModel(container) {
       const raycaster = new THREE.Raycaster();
       const ndc = new THREE.Vector2();
       const hitPoint = new THREE.Vector3();
+      const corner = new THREE.Vector3();
       const classifyPart = (p) => {
         // Relay bank (four blue cubes) on the left half of the board.
         if (p.x >= -0.036 && p.x <= 0.018 && p.z >= -0.043 && p.z <= 0.043 && p.y > 0.001) {
@@ -1391,6 +1300,15 @@ function mountHeroModel(container) {
         pivot.position.y = reduceMotion ? 0 : Math.sin(t * 1.1) * 0.04;
         scene.updateMatrixWorld(true);
 
+        // Zoom out just enough that no corner of the board leaves the canvas
+        let reach = 0;
+        for (let i = 0; i < 8; i++) {
+          corner.set(i & 1 ? 0.5 : -0.5, i & 2 ? 0.5 : -0.5, i & 4 ? 0.5 : -0.5).multiply(size).applyMatrix4(pivot.matrixWorld).project(camera);
+          reach = Math.max(reach, Math.abs(corner.x), Math.abs(corner.y));
+        }
+        camera.zoom = Math.min(1, 0.96 / (reach / camera.zoom));
+        camera.updateProjectionMatrix();
+
         // Hover picking for component labels (mouse/pen hover only, never touch).
         let nextHover = null;
         if (hoverClient && !drag && hoverFine) {
@@ -1421,13 +1339,6 @@ function mountHeroModel(container) {
               label.classList.add("is-visible");
             } else {
               label.classList.remove("is-visible");
-            }
-          }
-          if (hovered && hovered.type === "relay") {
-            const nowMs = performance.now();
-            if (nowMs - lastHoverSound > 120) {
-              playRelayClick();
-              lastHoverSound = nowMs;
             }
           }
         }
@@ -2550,15 +2461,16 @@ function buildBirotorSchematic() {
       meta: [["Link", "USB serial"], ["View", "Live plot + PID controls"]]
     }
   ];
+  // Orthogonal bus layout: every signal has its own lane, so wires never cut through a card.
   const wires = [
-    { signal: "i2c", from: "mpu", to: "esp32", d: "M500 98 V190", label: "I2C", lx: 512, ly: 148 },
-    { signal: "pwm", from: "esp32", to: "escL", d: "M395 224 H381 V245 H362", label: "PWM", lx: 378, ly: 214, anchor: "middle" },
-    { signal: "pwm", from: "esp32", to: "escR", d: "M605 224 H619 V245 H638", label: "PWM", lx: 622, ly: 214, anchor: "middle" },
+    { signal: "i2c", from: "mpu", to: "esp32", d: "M500 98 V150 H470 V190", label: "I2C", lx: 508, ly: 145 },
+    { signal: "pwm", from: "esp32", to: "escL", d: "M395 224 H374 V260 H362", label: "PWM", lx: 374, ly: 253, anchor: "middle" },
+    { signal: "pwm", from: "esp32", to: "escR", d: "M605 224 H626 V260 H638", label: "PWM", lx: 626, ly: 253, anchor: "middle" },
     { signal: "pwm", from: "escL", to: "motorL", d: "M218 245 H184" },
     { signal: "pwm", from: "escR", to: "motorR", d: "M782 245 H816" },
-    { signal: "gpio", from: "limL", to: "esp32", d: "M246 388 V346 H448 V292", label: "GPIO", lx: 347, ly: 337, anchor: "middle" },
-    { signal: "gpio", from: "limR", to: "esp32", d: "M754 388 V346 H552 V292", label: "GPIO", lx: 653, ly: 337, anchor: "middle" },
-    { signal: "serial", from: "esp32", to: "gui", d: "M500 292 V500", label: "USB SERIAL", lx: 512, ly: 412 }
+    { signal: "gpio", from: "limL", to: "esp32", d: "M246 388 V352 H430 V292", label: "GPIO", lx: 336, ly: 344, anchor: "middle" },
+    { signal: "gpio", from: "limR", to: "esp32", d: "M754 388 V352 H570 V292", label: "GPIO", lx: 664, ly: 344, anchor: "middle" },
+    { signal: "serial", from: "esp32", to: "gui", d: "M500 292 V500", label: "USB SERIAL", lx: 516, ly: 412 }
   ];
 
   const root = el("div", "schematic");
@@ -4458,7 +4370,7 @@ function buildGimbalSimulator() {
       li.append(el("strong", null, title), el("span", null, text));
       steps.append(li);
     });
-  root.append(head, status, stage, controls, readout, steps, el("p", "vc-note", "The frame is built from the real printed parts, with MG90S servos drawn to scale; the adapter plates and camera are illustrative. This is an ideal model: on the real prototype, roll tracked well while pitch still drifted."));
+  root.append(head, status, stage, controls, readout, steps, el("p", "vc-note", "The frame is built from the real printed parts, with MG90S servos drawn to scale and the OLED, MPU6050 and power switch in their cut-outs; the adapter plates and camera are illustrative. This is an ideal model: on the real prototype, roll tracked well while pitch still drifted."));
 
   let stabilised = true, shaking = !calm, apart = false, time = 0;
   const setText = (node, text) => { if (node.textContent !== text) node.textContent = text; };
@@ -4542,6 +4454,57 @@ function buildGimbalSimulator() {
     servo(yaw, [0, -1, 0], [0, 0, 1], ...ROLL_AT);
     servo(roll, [0, 0, -1], [1, 0, 0], ...PITCH_AT);
 
+    // OLED, power switch and IMU sit in the cut-outs of the printed box
+    const oled = group(base, 5, -38.5, 43.4);
+    const screen = document.createElement("canvas");
+    screen.width = 256;
+    screen.height = 128;
+    const ink = screen.getContext("2d");
+    const screenMap = new T.CanvasTexture(screen);
+    screenMap.colorSpace = T.SRGBColorSpace;
+    add(oled, new T.BoxGeometry(27.3, 27.8, 1.2), mat(0x17467e, 0.55), 0, -1, -2.2);
+    add(oled, new T.BoxGeometry(26.7, 16, 1.5), mat(0x050607, 0.15), 0, 0, -0.8);
+    add(oled, new T.PlaneGeometry(21.7, 10.9), new T.MeshBasicMaterial({ map: screenMap, toneMapped: false }), 0, 0, 0.1);
+    const drawScreen = () => {
+      ink.fillStyle = "#020406";
+      ink.fillRect(0, 0, 256, 128);
+      ink.fillStyle = "#9fe8ff";
+      ink.font = "700 34px monospace";
+      AXES.forEach(([key, label], i) => {
+        ink.textAlign = "left";
+        ink.fillText(label, 8, 36 + i * 40);
+        ink.textAlign = "right";
+        ink.fillText(hand[key].toFixed(1), 248, 36 + i * 40);
+      });
+      screenMap.needsUpdate = true;
+    };
+    drawScreen();
+
+    const power = group(base, 5, -110.5, 45.5);
+    add(power, new T.BoxGeometry(24, 15.5, 1.8), mat(0x0d0f11, 0.4), 0, 0, 0.9);
+    add(power, new T.BoxGeometry(18.5, 11.5, 12), mat(0x0d0f11, 0.5), 0, 0, -6);
+    const rocker = add(power, new T.BoxGeometry(16.5, 10, 4), mat(0xc22a24, 0.35), 0, 0, 1.6);
+    rocker.rotation.y = 0.2;
+    add(rocker, new T.BoxGeometry(0.9, 5, 0.2), mat(0xf4f4f0, 0.5), -4.6, 0, 2.05);
+    add(rocker, new T.TorusGeometry(2, 0.4, 8, 24), mat(0xf4f4f0, 0.5), 4.4, 0, 2.05);
+
+    const imu = group(base, 8.4, -14, 29.7);
+    add(imu, new T.BoxGeometry(21.2, 1.6, 16.4), mat(0x1f4fa3, 0.5));
+    add(imu, new T.BoxGeometry(4, 1, 4), mat(0x101214, 0.35), 0, 1.3, -0.5);
+    for (const [x, z] of [[-7, 0], [-6, 3], [6, 1], [7, -2]]) add(imu, new T.BoxGeometry(2, 0.8, 1.2), mat(0xb9a27a, 0.5), x, 1.2, z);
+    for (const x of [-7.5, 7.5]) {
+      add(imu, new T.CylinderGeometry(1.4, 1.4, 4, 16), mat(0xc5cbd0, 0.3, 0.8), x, -0.6, -5.7);
+      add(imu, new T.CylinderGeometry(2.6, 2.6, 1, 20), mat(0xc5cbd0, 0.3, 0.8), x, 1.3, -5.7);
+    }
+    add(imu, new T.BoxGeometry(20.3, 2.4, 2.5), mat(0x101214, 0.5), 0, 2, 6.6);
+    [0xd9452f, 0x2b2f33, 0xe0b93a, 0x3f8f5a].forEach((color, i) => {
+      const x = -8.9 + i * 2.54;
+      // Each lead runs from the header into the cable slot beside the board
+      const lead = new T.CatmullRomCurve3([[x, 3, 6.6], [x - 1, 7, 5], [-15 - i, 6, -1 - i], [-18 - i, -2, -5 - i], [-18 - i, -30, -5 - i]].map((p) => new T.Vector3(...p)));
+      add(imu, new T.TubeGeometry(lead, 32, 0.6, 8), mat(color, 0.55));
+    });
+    let screenAge = 0;
+
     const cam = group(pitch, 38, -18, -1);
     const body = mat(0x1a1d20, 0.55), chrome = mat(0xc5cbd0, 0.25, 0.85);
     add(cam, new T.BoxGeometry(62, 34, 24), body, 0, 17);
@@ -4556,77 +4519,35 @@ function buildGimbalSimulator() {
     barrel(14.6, 5, 28, mat(0x33383c, 0.8));
     barrel(11.5, 0.6, 35.2, new T.MeshPhysicalMaterial({ color: 0x23406e, roughness: 0.05, metalness: 0.3, clearcoat: 1 }));
 
-    // What the camera films: two worlds on a collision course, Doomsday in the dark and God Emperor in the light
-    const isLight = () => (document.documentElement.dataset.theme || document.body.dataset.theme) === "light";
+    // What the camera films: Loki holding the world tree, seen through the window of a TVA control room
     const view = new T.Scene();
-    view.add(new T.HemisphereLight(0xffffff, 0x3a3f35, 1.6));
-    const sun = new T.DirectionalLight(0xffffff, 2.2);
-    sun.position.set(3, 6, -5);
-    view.add(sun);
-    const gradient = (w, h, paint) => {
-      const c = document.createElement("canvas");
-      c.width = w;
-      c.height = h;
-      const g = c.getContext("2d");
-      g.fillStyle = paint(g);
-      g.fillRect(0, 0, w, h);
-      const map = new T.CanvasTexture(c);
+    view.background = new T.Color(0x2a1a0e);
+    const VIEW_H = 72, VIEW_W = 168.03;
+    const room = new T.MeshBasicMaterial({ toneMapped: false });
+    const wall = add(view, new T.PlaneGeometry(VIEW_W * 7, VIEW_H * 7), room, 0, 0, -60);
+    wall.visible = false;
+    new T.TextureLoader().load("assets/images/section-bg/tva-view.webp", (map) => {
       map.colorSpace = T.SRGBColorSpace;
-      return map;
-    };
-    const drifting = [];
-    const makeWorld = ({ sky, ground, rock, glow, planets }) => {
-      const world = group(view);
-      const skyMap = gradient(4, 256, (g) => {
-        const fill = g.createLinearGradient(0, 0, 0, 256);
-        sky.forEach(([stop, color]) => fill.addColorStop(stop, color));
-        return fill;
-      });
-      add(world, new T.SphereGeometry(150, 32, 24), new T.MeshBasicMaterial({ map: skyMap, side: T.BackSide, toneMapped: false }));
-      const glowMap = gradient(128, 128, (g) => {
-        const fill = g.createRadialGradient(64, 64, 0, 64, 64, 64);
-        fill.addColorStop(0, glow);
-        fill.addColorStop(1, "rgba(0,0,0,0)");
-        return fill;
-      });
-      const flat = (map) => new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false, toneMapped: false });
-      add(world, new T.PlaneGeometry(64, 64), flat(glowMap), 1, 15, -76);
-      planets.forEach(([src, size, x, y], i) => {
-        const planet = add(world, new T.PlaneGeometry(size, size), flat(null), x, y, -72 + i);
-        planet.visible = false;
-        drifting.push({ planet, x, pull: -Math.sign(x) });
-        new T.TextureLoader().load(src, (map) => {
-          map.colorSpace = T.SRGBColorSpace;
-          planet.material.map = map;
-          planet.material.needsUpdate = true;
-          const ratio = map.image.width / map.image.height;
-          planet.scale.set(Math.min(1, ratio), Math.min(1, 1 / ratio), 1);
-          planet.visible = true;
-        });
-      });
-      add(world, new T.CircleGeometry(140, 64), mat(ground, 1), 0, -1.6).rotation.x = -Math.PI / 2;
-      const stone = mat(rock, 0.9);
-      stone.flatShading = true;
-      // Boulders on the plain give the eye a level to judge by, the smaller ones hang in the air
-      for (const [x, y, z, r] of [[-7, -1.4, -15, 1.6], [6, -1.5, -13, 1.2], [13, -1, -24, 2.6], [-17, -0.8, -30, 3.4], [1, -1.4, -28, 1.7], [-3.4, 3.4, -18, 0.5], [4.6, 4.6, -20, 0.7], [0.6, 6.6, -26, 0.6], [9, 7.5, -30, 0.9], [-10, 6.4, -28, 0.8]]) {
-        add(world, new T.DodecahedronGeometry(r, 0), stone, x, y, z).rotation.set(x, z, r);
-      }
-      return world;
-    };
-    const films = {
-      dark: makeWorld({
-        sky: [[0, "#000000"], [0.3, "#000000"], [0.5, "#000000"], [0.52, "#000000"], [1, "#000000"]],
-        ground: 0x0a0a0a, rock: 0x1a1a1a, glow: "rgba(110,255,160,0.75)",
-        planets: [["assets/images/contact-bg/dark-planet-a.webp", 46, -21, 15], ["assets/images/contact-bg/dark-planet-b.webp", 38, 21, 17]]
-      }),
-      light: makeWorld({
-        sky: [[0, "#000000"], [0.3, "#000000"], [0.5, "#000000"], [0.52, "#000000"], [1, "#000000"]],
-        ground: 0x1a1a1a, rock: 0x2a2a2a, glow: "rgba(255,244,205,0.9)",
-        planets: [["assets/images/battleworld/planet-left.webp", 46, -21, 15], ["assets/images/battleworld/planet-right.webp", 38, 21, 17]]
-      })
-    };
+      // The room continues, mirrored on every side, so a shaking camera never films an empty edge
+      map.wrapS = map.wrapT = T.MirroredRepeatWrapping;
+      map.repeat.set(7, 7);
+      map.offset.set(-3, -3);
+      room.map = map;
+      room.needsUpdate = true;
+      wall.visible = true;
+    });
+    const haloCanvas = document.createElement("canvas");
+    haloCanvas.width = haloCanvas.height = 128;
+    const haloPen = haloCanvas.getContext("2d");
+    const haloFill = haloPen.createRadialGradient(64, 64, 0, 64, 64, 64);
+    [[0, "rgba(255,236,178,1)"], [0.16, "rgba(255,214,120,.5)"], [0.45, "rgba(150,230,120,.14)"], [1, "rgba(60,160,80,0)"]].forEach(([stop, color]) => haloFill.addColorStop(stop, color));
+    haloPen.fillStyle = haloFill;
+    haloPen.fillRect(0, 0, 128, 128);
+    const haloMap = new T.CanvasTexture(haloCanvas);
+    haloMap.colorSpace = T.SRGBColorSpace;
+    const halo = add(view, new T.PlaneGeometry(30, 30), new T.MeshBasicMaterial({ map: haloMap, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false }), 1.01, 1.00, -59.5);
     let filmTime = 0;
-    const lens = new T.PerspectiveCamera(42, 1.6, 0.1, 200);
+    const lens = new T.PerspectiveCamera(55, 1.6, 0.1, 200);
     const turn = new T.Quaternion().setFromAxisAngle(new T.Vector3(0, 1, 0), Math.PI);
     stage.append(feed);
     ctx.afterRender = () => {
@@ -4668,6 +4589,11 @@ function buildGimbalSimulator() {
       pitch.position.set(PITCH_AT[0] + 35 * explode, PITCH_AT[1] + 40 * explode, PITCH_AT[2]);
       cam.position.y = -18 + 50 * explode;
       cover.position.y = -40 * explode;
+      oled.position.z = 43.4 + 34 * explode;
+      power.position.z = 45.5 + 30 * explode;
+      imu.position.y = -14 + 24 * explode;
+      screenAge += dt;
+      if (screenAge > 0.12) { screenAge = 0; drawScreen(); }
 
       handle.rotation.set(rad(hand.pitch), rad(hand.yaw), rad(-hand.roll), "YXZ");
       // The joints, in yaw, roll, pitch order, must equal the inverse of the hand rotation
@@ -4687,10 +4613,10 @@ function buildGimbalSimulator() {
       vec.set(0, 1, 0).applyQuaternion(quat);
       const tilt = deg(Math.acos(Math.min(1, vec.y)));
       lens.quaternion.copy(quat).multiply(turn);
-      films.light.visible = isLight();
-      films.dark.visible = !films.light.visible;
       if (!calm) filmTime += dt;
-      drifting.forEach(({ planet, x, pull }) => { planet.position.x = x + pull * 1.5 * (1 - Math.cos(filmTime * 0.35)); });
+      const beat = 0.5 + 0.5 * Math.sin(filmTime * 1.7);
+      halo.material.opacity = 0.25 + 0.4 * beat;
+      halo.scale.setScalar(0.85 + 0.25 * beat);
 
       AXES.forEach(([key]) => {
         const value = String(Math.round(hand[key]));
@@ -5414,6 +5340,28 @@ function setupChrome() {
   const bar = document.getElementById("scroll-progress");
   const links = [...document.querySelectorAll(".nav-links a[href^='#']")];
   const targets = links.map((a) => document.querySelector(a.getAttribute("href"))).filter(Boolean);
+  const pill = document.querySelector(".nav-pill");
+  let pointed = null;
+  const movePill = () => {
+    if (!pill) return;
+    const a = pointed || links.find((n) => n.classList.contains("is-active"));
+    const shown = Boolean(a && a.offsetWidth);
+    pill.classList.toggle("is-on", shown);
+    pill.classList.toggle("is-hover", Boolean(pointed));
+    if (!shown) return;
+    pill.style.width = a.offsetWidth + "px";
+    pill.style.height = a.offsetHeight + "px";
+    pill.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+  };
+  links.forEach((a) => {
+    const point = (e) => { if (e.pointerType !== "touch") { pointed = a; movePill(); } };
+    a.addEventListener("pointerenter", point);
+    a.addEventListener("focus", () => { if (a.matches(":focus-visible")) { pointed = a; movePill(); } });
+    a.addEventListener("blur", () => { pointed = null; movePill(); });
+  });
+  const list = document.querySelector(".nav-links");
+  list?.addEventListener("pointerleave", () => { pointed = null; movePill(); });
+  if (list) new ResizeObserver(movePill).observe(list);
   const update = () => {
     if (header) header.classList.toggle("is-scrolled", window.scrollY > 24);
     if (bar) {
@@ -5427,6 +5375,7 @@ function setupChrome() {
     });
     if (links.length && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = links.length - 1;
     links.forEach((a, i) => a.classList.toggle("is-active", i === current));
+    movePill();
   };
   window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update);
@@ -5892,10 +5841,172 @@ function setupContactBackdrop() {
   }
 }
 
+/* ---------- Canvas scene for Projects: layered PCB ---------- */
+// Each scene has build(env) for cached artwork and draw(g, env) per frame.
+// env: W, H, light, now, dt, scroll, px/py (pointer in px), tx/ty (eased tilt, -1..1)
+function makeSectionScenes() {
+  const TAU = Math.PI * 2;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const pick = (list) => list[Math.floor(Math.random() * list.length)];
+  const sheet = (w, h) => {
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(w));
+    c.height = Math.max(1, Math.round(h));
+    return c;
+  };
+  const glowSprite = (rgb) => {
+    const c = sheet(128, 128), g = c.getContext("2d");
+    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, `rgba(${rgb},1)`);
+    grad.addColorStop(0.35, `rgba(${rgb},.38)`);
+    grad.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = grad;
+    g.fillRect(0, 0, 128, 128);
+    return c;
+  };
+  const stamp = (g, sprite, x, y, r, alpha) => {
+    g.globalAlpha = Math.max(0, Math.min(1, alpha));
+    g.drawImage(sprite, x - r, y - r, r * 2, r * 2);
+  };
+
+  /* Projects: three copper layers at different depths, data pulses, cursor spotlight */
+  const pcb = (() => {
+    const TILE = 1200, PAD = 80, SPOT = 560;
+    let layers = [], glow = null, spot = null;
+    const route = (w, step) => {
+      const snap = (v) => Math.round(v / step) * step;
+      const dir = pick([-1, 1]), turn = pick([-1, 1]), flat = Math.random() < 0.6;
+      const a = snap(rand(60, 200)), d = snap(rand(30, 110)), b = snap(rand(50, 220));
+      let x = snap(rand(0, w)), y = snap(rand(200, TILE - 200));
+      const pts = [[x, y]];
+      const go = (dx, dy) => { x += dx; y += dy; pts.push([x, y]); };
+      if (flat) { go(a * dir, 0); go(d * dir, d * turn); go(b * dir, 0); }
+      else { go(0, a * turn * 0.6); go(d * dir, d * turn * 0.6); go(0, b * turn * 0.3); }
+      const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+      return { pts, seg, len: seg.reduce((m, n) => m + n, 0) };
+    };
+    const at = (t, d) => {
+      let i = 0;
+      while (i < t.seg.length - 1 && d > t.seg[i]) d -= t.seg[i++];
+      const k = Math.max(0, Math.min(1, d / (t.seg[i] || 1))), a = t.pts[i], b = t.pts[i + 1];
+      return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    };
+    const chip = (g, x, y, w, h, line, body) => {
+      const pitch = 14;
+      g.fillStyle = line;
+      for (let i = pitch; i < w - 4; i += pitch) { g.fillRect(x + i - 3, y - 9, 6, 9); g.fillRect(x + i - 3, y + h, 6, 9); }
+      for (let i = pitch; i < h - 4; i += pitch) { g.fillRect(x - 9, y + i - 3, 9, 6); g.fillRect(x + w, y + i - 3, 9, 6); }
+      // Offset shadow and a lit top edge give the package some height
+      g.fillStyle = "rgba(0,0,0,.35)";
+      g.fillRect(x + 7, y + 9, w, h);
+      g.fillStyle = body;
+      g.fillRect(x, y, w, h);
+      g.strokeStyle = line;
+      g.lineWidth = 1.4;
+      g.strokeRect(x, y, w, h);
+      g.strokeRect(x + 7, y + 7, w - 14, h - 14);
+      g.beginPath(); g.arc(x + 16, y + 16, 3.5, 0, TAU); g.stroke();
+    };
+    const build = ({ W, light }) => {
+      const line = light ? "#8a5c10" : "#7dffa0";
+      const body = light ? "#e3cf9f" : "#0d1a13";
+      glow = glowSprite(light ? "190,120,10" : "125,255,160");
+      spot = sheet(SPOT, SPOT);
+      const w = W + PAD * 2;
+      const density = Math.max(0.35, w / 1500);
+      layers = [
+        { depth: 0.05, tilt: 8, alpha: light ? 0.16 : 0.12, width: 1.2, step: 15, traces: 60, chips: 4, size: 0.7, pulses: 8 },
+        { depth: 0.13, tilt: 20, alpha: light ? 0.28 : 0.2, width: 2, step: 20, traces: 42, chips: 4, size: 1, pulses: 14 },
+        { depth: 0.26, tilt: 42, alpha: light ? 0.36 : 0.27, width: 3.4, step: 30, traces: 16, chips: 2, size: 1.5, pulses: 8 },
+      ].map((cfg) => {
+        const art = sheet(w, TILE), g = art.getContext("2d");
+        g.strokeStyle = g.fillStyle = line;
+        g.lineJoin = g.lineCap = "round";
+        const traces = Array.from({ length: Math.round(cfg.traces * density) }, () => route(w, cfg.step));
+        for (const t of traces) {
+          // A bus: the same route repeated once or twice beside itself
+          const lanes = pick([1, 1, 2, 3]);
+          for (let n = 0; n < lanes; n++) {
+            const off = n * cfg.width * 4.5;
+            g.lineWidth = cfg.width;
+            g.beginPath();
+            t.pts.forEach((p, i) => (i ? g.lineTo(p[0], p[1] + off) : g.moveTo(p[0], p[1] + off)));
+            g.stroke();
+            for (const p of [t.pts[0], t.pts[t.pts.length - 1]]) {
+              g.globalCompositeOperation = "destination-out";
+              g.beginPath(); g.arc(p[0], p[1] + off, cfg.width * 2, 0, TAU); g.fill();
+              g.globalCompositeOperation = "source-over";
+              g.beginPath(); g.arc(p[0], p[1] + off, cfg.width * 2, 0, TAU); g.stroke();
+            }
+          }
+        }
+        for (let i = 0; i < Math.round(cfg.chips * Math.max(1, density)); i++) {
+          const cw = rand(80, 150) * cfg.size, ch = rand(70, 120) * cfg.size;
+          chip(g, rand(0, Math.max(1, w - cw)), rand(30, TILE - ch - 30), cw, ch, line, body);
+        }
+        const pulses = Array.from({ length: Math.round(cfg.pulses * Math.max(0.6, density)) }, () => ({ t: pick(traces), d: -rand(0, 300), v: rand(70, 170) }));
+        return { ...cfg, art, traces, pulses };
+      });
+    };
+    const draw = (g, env) => {
+      const { W, H, dt, light } = env;
+      const sg = spot.getContext("2d");
+      for (const l of layers) {
+        const ox = -PAD - env.tx * l.tilt;
+        const shift = env.scroll * l.depth + env.ty * l.tilt + env.now * 0.004 * (1 + l.depth * 6);
+        const oy = -(((shift % TILE) + TILE) % TILE);
+        g.globalAlpha = l.alpha;
+        for (let y = oy; y < H; y += TILE) g.drawImage(l.art, ox, y);
+        if (env.px > -SPOT) {
+          // Copper under the cursor lights up
+          sg.globalCompositeOperation = "source-over";
+          sg.clearRect(0, 0, SPOT, SPOT);
+          const sx = env.px - SPOT / 2, sy = env.py - SPOT / 2;
+          for (let y = oy; y < H; y += TILE) sg.drawImage(l.art, ox - sx, y - sy);
+          sg.globalCompositeOperation = "destination-in";
+          const fade = sg.createRadialGradient(SPOT / 2, SPOT / 2, 0, SPOT / 2, SPOT / 2, SPOT / 2);
+          fade.addColorStop(0, "#000");
+          fade.addColorStop(1, "rgba(0,0,0,0)");
+          sg.fillStyle = fade;
+          sg.fillRect(0, 0, SPOT, SPOT);
+          g.globalAlpha = 0.55;
+          g.drawImage(spot, sx, sy);
+        }
+
+        g.strokeStyle = light ? "#a8650a" : "#b6ffc9";
+        g.lineCap = "round";
+        for (const p of l.pulses) {
+          p.d += p.v * dt;
+          if (p.d > p.t.len + 60) { p.t = pick(l.traces); p.d = -rand(0, 120); p.v = rand(70, 170); }
+          if (p.d < 0) continue;
+          const head = at(p.t, Math.min(p.d, p.t.len));
+          const landed = Math.max(0, p.d - p.t.len) / 60;
+          for (let y = oy; y < H; y += TILE) {
+            const hx = ox + head[0], hy = y + head[1];
+            if (hx < -80 || hx > W + 80 || hy < -80 || hy > H + 80) continue;
+            for (let k = 0; k < 7; k++) {
+              const a = Math.min(p.t.len, p.d - k * 9), b = Math.min(p.t.len, p.d - (k + 1) * 9);
+              if (a <= 0 || a === b) continue;
+              const A = at(p.t, a), B = at(p.t, Math.max(0, b));
+              g.globalAlpha = (1 - k / 7) * 0.85;
+              g.lineWidth = l.width * 1.3;
+              g.beginPath(); g.moveTo(ox + A[0], y + A[1]); g.lineTo(ox + B[0], y + B[1]); g.stroke();
+            }
+            stamp(g, glow, hx, hy, (10 + l.width * 5) * (1 + landed * 1.6), 0.7 * (1 - landed));
+          }
+        }
+      }
+    };
+    return { build, draw };
+  })();
+
+  return { projects: pcb };
+}
+
 /* ---------- Animated section backgrounds: one fixed stage, one motif per section ---------- */
 function setupSectionBackgrounds() {
   const DIR = "assets/images/section-bg/";
-  const sections = [[".hero", "home"], ["#about", "about"], ["#projects", "projects"], ["#experience", "experience"], ["#certificates", "certificates"], ["#contact", ""]]
+  const sections = [[".hero", "home"], ["#about", "about"], ["#projects", "projects"], ["#experience", "experience"], ["#certificates", "experience"], ["#contact", ""]]
     .map(([sel, name]) => ({ node: document.querySelector(sel), name }))
     .filter((s) => s.node);
   if (!sections.length) return;
@@ -5916,10 +6027,8 @@ function setupSectionBackgrounds() {
         <i class="sbg-gem"></i><i class="sbg-scan"></i>
       </div></div>
     </div>
-    <div class="sbg-layer sbg-projects">${lit.replace("<i></i><i></i>", "")}</div>
-    <div class="sbg-layer sbg-experience">${lit}</div>
-    <div class="sbg-layer sbg-certificates">${lit}</div>
-    <canvas class="sbg-canvas"></canvas>`;
+    <div class="sbg-layer sbg-experience"><div class="sbg-tree"><div class="sbg-loki"><i></i><i></i><i></i><b></b></div></div></div>
+    <canvas class="sbg-canvas"></canvas><canvas class="sbg-canvas"></canvas>`;
   const rune = document.querySelector("body > .darkhold-overlay");
   if (rune) rune.after(stage); else document.body.append(stage);
 
@@ -5929,82 +6038,67 @@ function setupSectionBackgrounds() {
     img.removeAttribute("data-src");
   });
   setTimeout(loadAvatar, 2500);
+  const tree = stage.querySelector(".sbg-tree"), experience = document.getElementById("experience");
+  const loadTree = () => stage.classList.add("has-tree");
+  setTimeout(loadTree, 3000);
 
-  const canvas = stage.querySelector("canvas"), g = canvas.getContext("2d");
+  const canvases = [...stage.querySelectorAll("canvas")];
+  let canvas = canvases[0], g = canvas.getContext("2d");
   let W = 0, H = 0, mode = null, parts = [], raf = 0, last = 0;
 
-  // Circuit traces, same coordinates as the 480 px tile in motif-projects.svg
-  const TILE = 480;
-  const TRACES = [
-    [20, 40, 60, 40, 80, 60, 80, 80], [160, 20, 200, 20, 230, 50, 230, 80], [340, 40, 400, 40, 430, 70, 430, 100],
-    [20, 200, 80, 200, 100, 220, 100, 240], [200, 220, 220, 220, 250, 250, 250, 280], [340, 200, 380, 200, 410, 230, 410, 260],
-    [0, 360, 40, 360, 70, 390, 70, 420], [200, 400, 260, 400, 280, 420, 280, 440], [320, 380, 360, 380, 380, 400, 380, 420],
-  ].map((c) => {
-    const pts = [];
-    for (let i = 0; i < c.length; i += 2) pts.push([c[i], c[i + 1]]);
-    const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
-    return { pts, seg, len: seg.reduce((a, b) => a + b, 0) };
-  });
-  const pointAt = (t, d) => {
-    let i = 0;
-    while (i < t.seg.length - 1 && d > t.seg[i]) d -= t.seg[i++];
-    const k = Math.max(0, Math.min(1, d / t.seg[i])), a = t.pts[i], b = t.pts[i + 1];
-    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  const scenes = makeSectionScenes();
+  const env = { W: 0, H: 0, light: false, now: 0, dt: 0, scroll: 0, px: -2000, py: -2000, tx: 0, ty: 0 };
+  let goalX = 0, goalY = 0, builtH = 0;
+  const built = {};
+  const build = (name = mode) => {
+    if (!scenes[name] || !W || !H) return;
+    const key = [W, builtH, isLight()].join();
+    if (built[name] === key) return;
+    built[name] = key;
+    scenes[name].build({ ...env, W, H, light: isLight(), scroll: window.scrollY });
   };
+  // Prepare the scenes while the page is idle, so scrolling into a section does not stutter
+  const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 200));
+  const prepare = () => Object.keys(scenes).forEach((name, i) => setTimeout(() => idle(() => build(name)), 3000 + i * 500));
+  prepare();
 
   const rand = (a, b) => a + Math.random() * (b - a);
   const spawn = (p, first) => {
     p.x = Math.random() * W;
     p.y = first ? Math.random() * H : H + 8;
     p.p = Math.random() * 6.28;
-    if (mode === "projects") {
-      p.t = TRACES[Math.floor(Math.random() * TRACES.length)];
-      p.x = Math.floor(Math.random() * Math.ceil(W / TILE)) * TILE;
-      p.y = Math.floor(Math.random() * Math.ceil(H / TILE)) * TILE;
-      p.d = first ? -rand(0, 160) : -rand(0, 60);
-      p.v = rand(38, 75);
-    } else if (mode === "experience") {
-      p.v = rand(35, 110); p.s = rand(1, 2.6);
-    } else {
-      p.v = rand(6, 22); p.s = mode === "about" ? 3 : rand(1, 2.2);
-    }
+    p.v = rand(6, 22); p.s = mode === "about" ? 3 : rand(1, 2.2);
     return p;
   };
   const fill = () => {
-    const n = mode === "projects" ? W * H / 50000 : mode === "about" ? 34 : W * H / 26000;
-    parts = mode ? Array.from({ length: Math.round(Math.max(12, Math.min(60, n))) }, () => spawn({}, true)) : [];
+    const n = mode === "about" ? 34 : W * H / 26000;
+    parts = mode && mode !== "experience" && !scenes[mode] ? Array.from({ length: Math.round(Math.max(12, Math.min(60, n))) }, () => spawn({}, true)) : [];
   };
   const draw = (now, dt) => {
     const light = isLight();
     g.clearRect(0, 0, W, H);
-    g.fillStyle = g.strokeStyle = light ? "#b57a12" : mode === "experience" ? "#a8ffb9" : "#7dffa0";
-    g.lineCap = "round";
+    if (mode === "experience") {
+      // The tree slides slowly against the scroll and leans with the cursor
+      const r = experience.getBoundingClientRect();
+      const k = Math.max(0, Math.min(1, (H / 2 - r.top) / r.height));
+      env.tx += (goalX - env.tx) * Math.min(1, dt * 4);
+      tree.style.transform = `translate3d(${(-env.tx * 8).toFixed(2)}px, ${((0.5 - k) * H * 0.1).toFixed(2)}px, 0)`;
+      return;
+    }
+    if (scenes[mode]) {
+      env.tx += (goalX - env.tx) * Math.min(1, dt * 4);
+      env.ty += (goalY - env.ty) * Math.min(1, dt * 4);
+      Object.assign(env, { light, now, dt, scroll: window.scrollY });
+      scenes[mode].draw(g, env);
+      g.globalAlpha = 1;
+      return;
+    }
+    g.fillStyle = light ? "#b57a12" : "#7dffa0";
     for (const p of parts) {
-      if (mode === "projects") {
-        p.d += p.v * dt;
-        if (p.d > p.t.len + 34) { spawn(p); continue; }
-        if (p.d < 0) continue;
-        for (let k = 0; k < 6; k++) {
-          const from = p.d - k * 5.5, a = Math.max(0, Math.min(p.t.len, from)), b = Math.max(0, Math.min(p.t.len, from - 5.5));
-          if (a === b) continue;
-          const A = pointAt(p.t, a), B = pointAt(p.t, b);
-          g.globalAlpha = 0.8 * (1 - k / 6);
-          g.lineWidth = 2.2;
-          g.beginPath(); g.moveTo(p.x + A[0], p.y + A[1]); g.lineTo(p.x + B[0], p.y + B[1]); g.stroke();
-        }
-        // The end pad lights up when a pulse lands
-        if (p.d > p.t.len) {
-          const e = p.t.pts[p.t.pts.length - 1];
-          g.globalAlpha = 0.7 * (1 - (p.d - p.t.len) / 34);
-          g.beginPath(); g.arc(p.x + e[0], p.y + e[1], 4.5, 0, 6.28); g.fill();
-        }
-        continue;
-      }
       p.y -= p.v * dt;
       if (p.y < -8) spawn(p);
       const up = p.y / H, x = p.x + Math.sin(now / 1400 + p.p) * 14;
-      if (mode === "experience") g.globalAlpha = 0.75 * Math.max(0, up) * (0.6 + 0.4 * Math.sin(now / 130 + p.p));
-      else g.globalAlpha = Math.max(0, 0.5 * Math.sin(Math.PI * up)) * (0.6 + 0.4 * Math.sin(now / 900 + p.p));
+      g.globalAlpha = Math.max(0, 0.5 * Math.sin(Math.PI * up)) * (0.6 + 0.4 * Math.sin(now / 900 + p.p));
       g.fillRect(Math.round(x), Math.round(p.y), p.s, p.s);
     }
     g.globalAlpha = 1;
@@ -6018,13 +6112,19 @@ function setupSectionBackgrounds() {
     last = now;
     draw(now, dt);
   };
+  // Reduced motion gets a single still frame
+  const still = () => { if (calm && scenes[mode]) draw(4000, 0); };
   const wake = () => { if (!calm && mode && !raf && !document.hidden) raf = requestAnimationFrame(tick); };
   const resize = () => {
     // Mobile toolbars change only the height; keep the particles then
     const wide = W !== window.innerWidth;
-    W = canvas.width = window.innerWidth;
-    H = canvas.height = window.innerHeight;
+    W = window.innerWidth;
+    H = window.innerHeight;
+    for (const c of canvases) { c.width = W; c.height = H; }
     if (wide) fill();
+    if (wide || Math.abs(H - builtH) > 120) { builtH = H; build(); }
+    env.W = W; env.H = H;
+    still();
   };
 
   const setMode = (next) => {
@@ -6034,8 +6134,16 @@ function setupSectionBackgrounds() {
     stage.querySelectorAll(".sbg-layer").forEach((n) => n.classList.toggle("is-active", Boolean(next) && n.classList.contains("sbg-" + next)));
     avatar.classList.remove("is-on");
     if (next === "about") loadAvatar();
-    g.clearRect(0, 0, W, H);
+    if (next === "experience") loadTree();
+    if (next) {
+      canvas = canvases[canvas === canvases[0] ? 1 : 0];
+      g = canvas.getContext("2d");
+      g.clearRect(0, 0, W, H);
+      canvases.forEach((c) => c.classList.toggle("is-front", c === canvas));
+    }
     fill();
+    build();
+    still();
     wake();
   };
   let queued = false;
@@ -6058,6 +6166,8 @@ function setupSectionBackgrounds() {
     if (e.pointerType === "touch" || !mode) return;
     stage.style.setProperty("--cx", e.clientX + "px");
     stage.style.setProperty("--cy", e.clientY + "px");
+    env.px = e.clientX; env.py = e.clientY;
+    goalX = (e.clientX / W) * 2 - 1; goalY = (e.clientY / H) * 2 - 1;
     if (mode === "about") avatar.classList.toggle("is-on", overAvatar(e) && !reading(e));
   }, { passive: true });
   let touch = false;
@@ -6074,7 +6184,7 @@ function setupSectionBackgrounds() {
     }, rand(2500, 6000));
   })();
 
-  new MutationObserver(() => { if (mode === "about") loadAvatar(); })
+  new MutationObserver(() => { if (mode === "about") loadAvatar(); build(); still(); })
     .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   document.addEventListener("visibilitychange", wake);
   window.addEventListener("scroll", queue, { passive: true });
