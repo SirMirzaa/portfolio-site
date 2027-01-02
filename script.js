@@ -699,7 +699,7 @@ function setupCursor() {
 
 /* ---------- Interactive glass touch: light follows cursor, edge glints, body springs back ---------- */
 function setupGlassTouch() {
-  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .skill-pop-close, .timeline-toggle, .mac-dot-pc, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar, .hero-sound-toggle, .stat-box, .skill-card";
+  const SELECTOR = ".btn, .mac-arrow, .media-tab, .part-chip, .media-download, .project-link, .biro-preset, .biro-btn, .biro-seg-btn, .vc-mode, .tag-btn, .skill-pop-close, .timeline-toggle, .mac-dot-pc, .lightbox-btn, .contact-email, .social-btn, .rail-link, .scroll-hint, .timeline-photo, .cert-card, .cert-open, .viewer-status a, .theme-toggle, .nav-avatar, .hero-sound-toggle, .stat-box, .skill-card, .hero-model-caption";
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
   const states = new Map();
   let px = 0, py = 0, active = [], pressed = false, raf = 0, last = 0;
@@ -4873,7 +4873,7 @@ function renderProjects(projects, birotorPresets) {
       info.append(el("h5", null, "Parameters & test data"));
       const grid = el("div", "param-grid");
       p.specs.forEach((g) => {
-        const panel = el("div", "param-panel");
+        const panel = el("div", "param-panel glass");
         panel.append(el("div", "param-head", g.title));
         const rows = el("div", "spec-rows");
         g.rows.forEach((r) => {

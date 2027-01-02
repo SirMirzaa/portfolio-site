@@ -249,12 +249,32 @@ img { display: block; max-width: 100%; }
 .hero-model canvas { display: block; width: 100%; height: 100%; contain: strict; cursor: inherit; touch-action: pan-y; }
 .hero-model-caption {
   position: absolute; left: 50%; bottom: 0.6rem; transform: translateX(-50%); white-space: nowrap;
+  padding: 0.38rem 0.95rem; border-radius: 999px;
   font-family: var(--font); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.01em; text-transform: none;
   color: var(--accent);
-  text-shadow: 0 1px 10px rgba(0,0,0,.55);
-  pointer-events: none;
+  background:
+    repeating-linear-gradient(118deg, rgba(255,255,255,.10) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(28deg, rgba(255,255,255,.06) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,.035) 0 1px, transparent 1px 14px),
+    rgba(7,18,13,.72);
+  border: 1px solid rgba(190,250,170,.28);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 10px 24px rgba(0,0,0,.35);
+  pointer-events: auto; cursor: default; user-select: none; -webkit-user-select: none;
 }
-[data-theme="light"] .hero-model-caption { text-shadow: none; }
+.hero-model-caption.glass-touch { --kx-ga: 0.28; --kx-gs: 0.16; }
+.hero-model-caption.glass-touch::before { background: var(--kx-light); }
+[data-theme="light"] .hero-model-caption {
+  color: #5a3d08;
+  background:
+    repeating-linear-gradient(118deg, rgba(120,90,30,.14) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(28deg, rgba(120,90,30,.08) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, rgba(120,90,30,.055) 0 1px, transparent 1px 14px),
+    rgba(255,250,236,.86);
+  border-color: rgba(196,151,47,.45);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 10px 22px rgba(90,66,20,.16);
+}
 .hero-sound-toggle {
   position: absolute; top: 0.55rem; right: 0.55rem; z-index: 4;
   width: 36px; height: 36px; padding: 0; border-radius: 50%;
