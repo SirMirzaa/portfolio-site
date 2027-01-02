@@ -4866,9 +4866,9 @@ function renderProjects(projects, birotorPresets) {
       });
       info.append(hl);
     }
-    const ul = el("ul", "project-points");
-    p.points.forEach((pt) => ul.append(el("li", null, pt)));
-    info.append(ul);
+    const para = el("p", "project-points");
+    para.textContent = p.points.join(" ");
+    info.append(para);
     if (p.specs && p.specs.length) {
       info.append(el("h5", null, "Parameters & test data"));
       const grid = el("div", "param-grid");
@@ -4913,9 +4913,9 @@ function renderProjects(projects, birotorPresets) {
     toggle.append(titleRow);
     const body = el("div", "other-body");
     const inner = el("div");
-    const ul = el("ul");
-    p.points.forEach((pt) => ul.append(el("li", null, pt)));
-    inner.append(ul, tagList(p.tags));
+    const para = el("p", "project-points");
+    para.textContent = p.points.join(" ");
+    inner.append(para, tagList(p.tags));
     body.append(inner);
     toggle.addEventListener("click", () => {
       const open = card.classList.toggle("is-open");

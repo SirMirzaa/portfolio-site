@@ -499,7 +499,7 @@ img { display: block; max-width: 100%; }
 .mac-dot-pc.is-active { background: var(--accent-2); transform: scale(1.15); }
 
 .about-summary {
-  font-size: clamp(1.05rem, 1.6vw, 1.3rem); color: var(--text-2); line-height: 1.75;
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem); font-weight: 600; color: var(--text); line-height: 1.75;
   position: relative; z-index: 1;
   text-shadow: 0 1px 2px var(--bg), 0 0 18px var(--bg), 0 0 34px var(--bg);
 }
@@ -633,12 +633,7 @@ img { display: block; max-width: 100%; }
 .project-info h3 { font-family: var(--font-display); font-size: clamp(1.75rem, 3vw, 2.4rem); font-weight: 700; line-height: 1.15; margin-bottom: 0.75rem; }
 .project-context { color: var(--accent); font-weight: 500; margin-bottom: 0.25rem; }
 .project-info .meta { margin-bottom: 1.5rem; }
-.project-points { color: var(--text-2); font-size: 0.92rem; display: grid; gap: 0.6rem; margin-bottom: 1.75rem; }
-.project-points li { padding-left: 1.25rem; position: relative; }
-.project-points li::before {
-  content: ""; position: absolute; left: 0; top: 0.65em;
-  width: 6px; height: 6px; border-radius: 50%; background: var(--accent);
-}
+.project-points { color: var(--text-2); font-size: 0.92rem; line-height: 1.7; margin-bottom: 1.75rem; }
 .project-info h5 {
   font-family: var(--font-display); font-size: 0.95rem; text-transform: none; letter-spacing: 0;
   color: var(--text-2); margin-bottom: 0.65rem; font-weight: 600;

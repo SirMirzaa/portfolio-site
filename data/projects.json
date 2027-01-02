@@ -31,11 +31,7 @@
       }
     ],
     "points": [
-      "Constructed a 1-DOF balancing birotor comprising two brushless motors mounted on a 54 cm seesaw beam (±33° travel, 453.9 g), and derived its physical model empirically: J = 0.0140 kg·m², b = 0.033 N·m·s/rad, unstable stiffness k = -0.05 N·m/rad, arm L = 0.25 m, thrust F(u) = 0.1241u - 0.316 N, motor lag τ = 0.17 s, and transport delay 0.07 s.",
-      "Authored ESP32 firmware operating a 500 Hz PID loop, an MPU6050 complementary filter (DLPF 21 Hz, τ 0.7 s, ≈0.23 Hz crossover), a 6° I-zone, anti-windup, 40 %/s throttle slew, soft-start, and failsafe. The D term draws upon gyro rate rather than differentiated error, while the loop evaluates gains in dependent form (Kp, Ti, Td → Ki, Kd).",
-      "Developed a PySide6 ground-station GUI supporting simulation and hardware modes, live angle and setpoint plots, 100 Hz CSV logging, scheduled setpoint tests, and a Processing 3D telemetry viewer endowed with transient metrics (overshoot, rise and settling time, steady-state error), dependent PID tuning, stored presets, and automated test scenarios.",
-      "Identified the closed-loop plant using MLPPS setpoint sequences in the System Identification Toolbox: eight candidate models (two and three poles, with and without zeros), the foremost being tf33 with validation fits of 79.4% (V1) and 78.4% (V2), from which the open-loop plant was derived algebraically by means of the closed-loop transfer function.",
-      "Benchmarked PID-F (tuned from the physics model), PID-C, and PID-S (tuned from the identified plant) within a single hardware session: PID-S curtailed median overshoot from 56% to 32%, attenuated steady-state angle standard deviation at 0° by 38% (1.00° to 0.62°), and reduced total IAE by 10% (279 to 251 °·s), registering RMSE of 2.21° versus 2.34° on V1 alongside a more leisurely median rise time (0.93 s versus 0.39 s)."
+      "Built a 1-DOF balancing birotor on a 54 cm seesaw with two brushless motors, derived its physical model empirically, and authored 500 Hz ESP32 PID firmware with an MPU6050 complementary filter, anti-windup, and failsafe. Paired it with a PySide6 ground station for live plots, CSV logging, and automated tests, identified closed-loop models in MATLAB, then benchmarked three controllers on hardware: PID-S cut median overshoot from 56% to 32%, reduced steady-state angle deviation at 0° by 38%, and lowered total IAE by 10%."
     ],
     "specs": [
       {
@@ -259,10 +255,7 @@
       }
     ],
     "points": [
-      "Constructed a hybrid power system for an ultrasonic cleaner (40 kHz, targeting mosquito larvae) combining a 20 Wp solar panel (22.2 V / 1.1 A peak) via an MPPT controller configured to 14 V and 0.5 A into a 310 F / 6 = 51.6 F supercapacitor bank, which charged from 6 V to 14 V within 28 minutes under peak sunlight.",
-      "Incorporated a Low Voltage Disconnect (LVD) module set at 9.5 V to shield the inverter from oscillating between 14 V and 9.5 V, alongside an Automatic Transfer Switch (ATS) that transfers seamlessly between inverter and PLN AC once the capacitor bank is depleted.",
-      "Designed the manual switch panel with three switches for isolation and protection, together with an ESP32 and INA219 monitoring node providing an offline WiFi AP dashboard, LittleFS CSV logging, and CSV download.",
-      "Documented the DC solar and AC PLN operating procedures, polarity and arc-fault hazards, and appraised the ESP32 role alongside current-sensor options for monitoring cleaner activity."
+      "Built a hybrid power system for a 40 kHz ultrasonic cleaner targeting mosquito larvae, combining a 20 Wp solar panel through an MPPT controller with a 51.6 F supercapacitor bank that charged from 6 V to 14 V in 28 minutes under peak sunlight. Added a 9.5 V low-voltage disconnect, an automatic transfer switch to PLN AC, a three-switch isolation panel, and an ESP32 with INA219 monitoring that serves an offline WiFi dashboard and LittleFS CSV logging."
     ],
     "image": "assets/images/vibrocap/unit.jpg",
     "media": [
@@ -342,10 +335,7 @@
       }
     ],
     "points": [
-      "Designed and simulated the PBL-B boost converter in MATLAB/Simulink: 24 V to 48 V, 72 W, 20 kHz switching, a 680 µH inductor, and a 220 µF output capacitor, evaluated across 20 to 28 V input and 16 to 64 Ω loads.",
-      "Tuned a digital PID voltage controller incorporating conditional anti-windup. The preliminary PID set (Kp 0.0014, Ki 6.1, Kd 6.6×10⁻⁶) attained a 47.92 V steady state with 0.37% overshoot, 7.88 ms settling time, and 0.20 Vpp ripple in the 24 V → 48 V simulation.",
-      "Devised the hardware pathway as a reverse-engineered MT3608 replacement: RP2040 control at 10 kHz, 300 kHz PWM, a 22 µH CD54 inductor, IR2113S gate driver, STP65NF06 MOSFET, MBR2045CT Schottky diode, and INA226 current monitoring.",
-      "Incorporated soft-start, over-voltage, under-voltage, over-current, feedback-loss, and watchdog protection, complemented by UART telemetry from the RP2040 to an ESP32-C3 OLED/Wi-Fi dashboard."
+      "Designed and simulated a 24 V to 48 V, 72 W boost converter in MATLAB/Simulink with a 680 µH inductor, 220 µF output capacitor, and 20 kHz switching. Tuned a digital PID controller with conditional anti-windup to 47.92 V steady state, 0.37% overshoot, 7.88 ms settling time, and 0.20 Vpp ripple, then mapped a reverse-engineered MT3608 hardware path using an RP2040 at 300 kHz PWM with gate driver, MOSFET, Schottky diode, INA226 monitoring, soft-start, and full fault protection."
     ],
     "image": "",
     "media": [
@@ -450,9 +440,7 @@
       }
     ],
     "points": [
-      "Engineered a 4-digit stopwatch with start, stop, and reset controls through hierarchical Verilog modules: clock dividers (1 Hz, 50 Hz, 200 Hz), BCD counters with ripple carry, BCD-to-7-segment decoders, and a time-multiplexed 7-segment display driver.",
-      "Constructed an 8×8 LED dot matrix driver featuring 1 kHz row scanning, a pattern generator for static and scrolling text, and a font ROM for character rendering.",
-      "Synthesised and verified the design on an Altera DE0-Nano FPGA (Cyclone IV EP4CE22F17C6N) employing Quartus Prime Lite."
+      "Engineered a 4-digit stopwatch with start, stop, and reset controls in hierarchical Verilog, covering clock dividers, BCD counters, 7-segment decoders, and a time-multiplexed display driver. Added an 8×8 LED dot matrix driver with 1 kHz row scanning and a font ROM, then synthesised and verified the design on an Altera DE0-Nano FPGA using Quartus Prime Lite."
     ],
     "image": "assets/images/fpga/fpga-board-v2.jpg",
     "media": [
@@ -511,10 +499,7 @@
       }
     ],
     "points": [
-      "Constructed a self-stabilising 3-axis gimbal comprising an Arduino Nano, MPU6050 IMU, three MG90S servos, an SSD1306 OLED, and two 18650 cells feeding a 5 V buck converter, housed within a 3D-printed frame conceived by a teammate in Autodesk Inventor.",
-      "Authored the firmware (my remit: software and control): MPU6050 DMP quaternion conversion to yaw, pitch, and roll; yaw zeroing across the initial 300 samples; angle-to-servo mapping with clamping; and non-blocking OLED refresh. Having compared it against a complementary filter, I retained the DMP for its smoother output.",
-      "Designed a single-sided PCB in KiCad featuring generous tracks and a ground pour, had it CNC-milled by a teammate, soldered it, and constructed a 3D orientation visualiser in Processing.",
-      "Evaluated each axis individually: roll tracked faithfully, whereas pitch continued to drift. Per-axis PID control and an IMU equipped with a magnetometer were identified as the next avenues for improvement."
+      "Constructed a self-stabilising 3-axis gimbal with an Arduino Nano, MPU6050 IMU, three MG90S servos, an SSD1306 OLED, and two 18650 cells, housed in a 3D-printed frame. Authored the firmware using DMP quaternion conversion, yaw zeroing, clamped angle-to-servo mapping, and non-blocking OLED refresh, designed and milled a single-sided KiCad PCB, and built a Processing orientation viewer; roll tracked faithfully while pitch drift pointed to per-axis PID and magnetometer fusion as the next step."
     ],
     "image": "assets/images/gimbal/pcb-3d.jpg",
     "media": [
@@ -620,10 +605,7 @@
       }
     ],
     "points": [
-      "Built an IoT water bottle that gauges water level by means of a VL53L0X time-of-flight sensor (7-sample median filter, calibrated empty and full distances mapped to 0 to 700 mL) and conveys fill status upon a 12-LED WS2812B ring.",
-      "Authored ESP32-C3 firmware that hosts a dedicated WiFi access point and serves a gzipped Expo web application from LittleFS, exposing a JSON API (/data, /buzzer, /kalibrasi), non-blocking buzzer and LED find-my-bottle feedback, and a captive-portal DNS so that phones (iPhones included) remain connected without internet connectivity.",
-      "Developed the companion dashboard as an installable Expo React Native PWA in TypeScript, featuring four tabs: a live hydration gauge polling the ESP32-C3 JSON API; +150/+250/+350 mL manual entries; a daily water target calculator derived from body weight, age, and activity level; 7-day streak and badge tracking; reminder settings; device IP configuration; connection diagnostics; and a Find My Bottle trigger. Profile, intake, and 30-day history persist locally in AsyncStorage.",
-      "Designed a ring-shaped PCB in KiCad incorporating a TP4056 LiPo charger, buzzer, and JST connectors, and modelled the bottle body alongside the electronics lid for 3D printing. Tuned firmware parameters (80 MHz CPU, 8.5 dBm TX, capped LED brightness, 1 KB chunked transfers) to avert brownouts on battery power."
+      "Built an IoT water bottle that measures fill level with a VL53L0X time-of-flight sensor and 7-sample median filter, showing status on a 12-LED WS2812B ring. The ESP32-C3 firmware hosts a WiFi access point, serves a gzipped Expo web app from LittleFS, exposes a JSON API, and runs Find My Bottle feedback, while the companion TypeScript PWA adds live hydration tracking, intake logging, targets, streaks, reminders, and diagnostics; a ring-shaped KiCad PCB and 3D-printed bottle body complete the build."
     ],
     "image": "assets/images/h2o-halo-pcb-top.png",
     "media": [
@@ -691,9 +673,7 @@
       }
     ],
     "points": [
-      "Built my Python PRO certification capstone: an interactive Flask web application that enables users to examine the environmental impact of everyday AC usage, motor vehicles, and household chemicals.",
-      "Implemented a two-step quiz spanning 3 categories and 24 outcome combinations, underpinned by data-driven Python definitions for usage duration, device type, and impact factors; each outcome calculates estimated kWh/day and CO2 emissions or an eco-friendliness score, then offers tailored advice.",
-      "Incorporated a validated consultation form, a shared Jinja base layout, responsive CSS, semantic templates, a custom 404 page, and an orderly route structure, while preserving the original 2024 project concept and climate visuals."
+      "Built a Python PRO certification capstone: a Flask web application that lets users assess the environmental impact of everyday AC usage, vehicles, and household chemicals. It runs a two-step quiz across 3 categories and 24 outcome combinations, calculates kWh/day and CO2 emissions or an eco-friendliness score with tailored advice, and includes a validated consultation form, shared Jinja layout, responsive CSS, and a custom 404 page."
     ],
     "image": "assets/images/calculator/overview.jpg",
     "media": [
@@ -739,8 +719,7 @@
     ],
     "highlights": [],
     "points": [
-      "Designed and developed an analogue line follower robot.",
-      "Produced PCB layouts for a soccer robot system, encompassing circuit design, component integration, and hardware verification to ensure dependable and efficient performance."
+      "Designed and developed an analogue line follower robot and produced PCB layouts for a soccer robot system, covering circuit design, component integration, and hardware verification for dependable performance."
     ],
     "image": "",
     "links": {}
@@ -758,8 +737,7 @@
     ],
     "highlights": [],
     "points": [
-      "Contributed to UAV electronic system integration by wiring and configuring the flight controller (FC), receiver, servo, and ESC.",
-      "Employed Mission Planner Ground Control Station (GCS) to facilitate autonomous flight configuration, calibration, and system verification."
+      "Contributed to UAV electronic system integration by wiring and configuring the flight controller, receiver, servo, and ESC, and used Mission Planner Ground Control Station for autonomous flight configuration, calibration, and system verification."
     ],
     "image": "",
     "links": {}
@@ -778,9 +756,7 @@
     ],
     "highlights": [],
     "points": [
-      "Developed an array of Python projects, encompassing Discord bot automation and Weather API integration.",
-      "Constructed dynamic web applications leveraging Python and HTML.",
-      "Devised an AI-powered image classification system by means of Teachable Machine."
+      "Developed an array of Python projects including Discord bot automation and Weather API integration, built dynamic web applications with Python and HTML, and created an AI-powered image classification system with Teachable Machine."
     ],
     "image": "",
     "links": {}
