@@ -5257,7 +5257,7 @@ function setupClickFX() {
   }, { passive: true });
 
   const hero = document.querySelector(".hero");
-  document.querySelectorAll(".logo, .nav-avatar").forEach((node) => {
+  document.querySelectorAll(".logo").forEach((node) => {
     node.addEventListener("click", () => {
       if (!hero) return;
       hero.classList.remove("is-spell-boost");
@@ -5863,6 +5863,7 @@ async function init() {
   setupSectionBackgrounds();
   setupContactBackdrop();
   document.getElementById("year").textContent = new Date().getFullYear();
+  document.getElementById("page-refresh")?.addEventListener("click", () => window.location.reload());
   const heroModel = document.getElementById("hero-model");
   setupLightbox();
 

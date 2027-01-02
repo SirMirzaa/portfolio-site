@@ -498,7 +498,11 @@ img { display: block; max-width: 100%; }
 }
 .mac-dot-pc.is-active { background: var(--accent-2); transform: scale(1.15); }
 
-.about-summary { font-size: clamp(1.05rem, 1.6vw, 1.3rem); color: var(--text-2); line-height: 1.75; }
+.about-summary {
+  font-size: clamp(1.05rem, 1.6vw, 1.3rem); color: var(--text-2); line-height: 1.75;
+  position: relative; z-index: 1;
+  text-shadow: 0 1px 2px var(--bg), 0 0 18px var(--bg), 0 0 34px var(--bg);
+}
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 920px; }
 .stat-box {
   --a: #8fe09b; --fg: #eef7f0;
@@ -3309,10 +3313,10 @@ body > .section-stage.is-on { opacity: 1; }
 /* About avatar: behind the content, centered; the ID card stays untouched */
 .sbg-avatar {
   position: absolute; left: 50%; top: 54%; width: min(92vw, 82vh, 680px); aspect-ratio: 1;
-  translate: -50% -50%; opacity: .38; transition: opacity .6s;
+  translate: -50% -50%; opacity: .24; transition: opacity .6s;
 }
 .sbg-avatar.is-on { opacity: .8; }
-[data-theme="light"] .sbg-avatar { opacity: .55; }
+[data-theme="light"] .sbg-avatar { opacity: .36; }
 [data-theme="light"] .sbg-avatar.is-on { opacity: .95; }
 .sbg-breath {
   position: absolute; inset: 0; transform-origin: 50% 100%; animation: sbg-breath 5s ease-in-out infinite;

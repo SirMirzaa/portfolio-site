@@ -38,18 +38,14 @@
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
-.avatar-img {
-  position: absolute;
-  inset: 2px;
-  width: calc(100% - 4px);
-  height: calc(100% - 4px);
-  object-fit: cover;
-  object-position: 50% 35%;
-  transition: opacity 0.3s;
+.refresh-icon {
+  position: relative;
+  width: 20px;
+  height: 20px;
+  color: var(--text);
+  transition: transform 0.45s var(--ease), color 0.3s;
 }
-.avatar-light { opacity: 0; }
-[data-theme="light"] .avatar-dark { opacity: 0; }
-[data-theme="light"] .avatar-light { opacity: 1; }
+.nav-avatar:hover .refresh-icon { color: var(--accent); transform: rotate(180deg); }
 
 .theme-toggle {
   position: relative;
