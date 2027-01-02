@@ -259,7 +259,7 @@
       }
     ],
     "points": [
-      "Constructed a hybrid power system for an ultrasonic cleaner combining a 20 Wp solar panel (22.2 V / 1.1 A peak) via an MPPT controller configured to 14 V and 0.5 A into a 310 F / 6 = 51.6 F supercapacitor bank, which charged from 6 V to 14 V within 28 minutes under peak sunlight.",
+      "Constructed a hybrid power system for an ultrasonic cleaner (40 kHz, targeting mosquito larvae) combining a 20 Wp solar panel (22.2 V / 1.1 A peak) via an MPPT controller configured to 14 V and 0.5 A into a 310 F / 6 = 51.6 F supercapacitor bank, which charged from 6 V to 14 V within 28 minutes under peak sunlight.",
       "Incorporated a Low Voltage Disconnect (LVD) module set at 9.5 V to shield the inverter from oscillating between 14 V and 9.5 V, alongside an Automatic Transfer Switch (ATS) that transfers seamlessly between inverter and PLN AC once the capacitor bank is depleted.",
       "Designed the manual switch panel with three switches for isolation and protection, together with an ESP32 and INA219 monitoring node providing an offline WiFi AP dashboard, LittleFS CSV logging, and CSV download.",
       "Documented the DC solar and AC PLN operating procedures, polarity and arc-fault hazards, and appraised the ESP32 role alongside current-sensor options for monitoring cleaner activity."
@@ -394,18 +394,6 @@
             "src": "assets/models/boost/iot.glb"
           }
         ]
-      },
-      {
-        "type": "image",
-        "label": "Boost top",
-        "src": "assets/images/boost/BOOST TOP.png",
-        "fit": "contain"
-      },
-      {
-        "type": "image",
-        "label": "IoT top",
-        "src": "assets/images/boost/TOP IOT.png",
-        "fit": "contain"
       },
       {
         "type": "image",
