@@ -513,10 +513,10 @@ img { display: block; max-width: 100%; }
     repeating-linear-gradient(118deg, rgba(210,255,225,.13) 0 1px, transparent 1px 6px),
     repeating-linear-gradient(28deg, rgba(210,255,225,.075) 0 1px, transparent 1px 8px),
     repeating-linear-gradient(90deg, rgba(210,255,225,.05) 0 1px, transparent 1px 14px),
-    linear-gradient(150deg, rgba(25,58,41,.94), rgba(8,24,17,.96));
+    linear-gradient(150deg, rgba(25,58,41,.34), rgba(8,24,17,.44));
   clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
-  -webkit-backdrop-filter: blur(3px);
-  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
   transition: transform .3s var(--ease);
 }
 /* Cut edge of the laminate, following the chamfered corners */
@@ -562,7 +562,7 @@ img { display: block; max-width: 100%; }
     repeating-linear-gradient(118deg, rgba(120,90,30,.14) 0 1px, transparent 1px 6px),
     repeating-linear-gradient(28deg, rgba(120,90,30,.08) 0 1px, transparent 1px 8px),
     repeating-linear-gradient(90deg, rgba(120,90,30,.055) 0 1px, transparent 1px 14px),
-    linear-gradient(150deg, rgba(255,250,236,.94), rgba(236,217,172,.9));
+    linear-gradient(150deg, rgba(255,250,236,.44), rgba(236,217,172,.38));
 }
 @media (max-width: 560px) {
   .stats { grid-template-columns: 1fr; }

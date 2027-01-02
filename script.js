@@ -4012,8 +4012,8 @@ function buildBottleSimulator() {
     };
     const group = (parent) => { const g = new T.Group(); parent.add(g); return g; };
 
-    const shellMat = mat(0x6fa387, 0.42, 0.1, { transparent: true, side: T.DoubleSide });
-    const lidMat = mat(0x2f7a53, 0.4, 0.1, { transparent: true, side: T.DoubleSide });
+    const shellMat = mat(0xf2f4f2, 0.5, 0.05, { transparent: true, side: T.DoubleSide });
+    const lidMat = mat(0xe4e9e5, 0.46, 0.05, { transparent: true, side: T.DoubleSide });
     const steelMat = mat(0xd5dde0, 0.24, 0.9, { transparent: true, side: T.DoubleSide });
     const capMat = mat(0x1f2a24, 0.5, 0.2, { transparent: true, side: T.DoubleSide });
     add(world, caseGeo, shellMat).renderOrder = 4;
@@ -4860,7 +4860,7 @@ function renderProjects(projects, birotorPresets) {
     if (interactive && p.highlights && p.highlights.length) {
       const hl = el("div", "project-highlights");
       p.highlights.forEach((h) => {
-        const item = el("div", "project-highlight");
+        const item = el("div", "project-highlight glass");
         item.append(el("span", null, h.label), el("strong", null, h.value));
         hl.append(item);
       });
