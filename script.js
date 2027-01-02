@@ -959,6 +959,152 @@ function tuneHeroModel(THREE, model) {
   upgraded.forEach((p, m) => m.dispose());
 }
 
+// Generic KiCad GLB restyle for the Boost and IoT boards: clearcoat soldermask,
+// saturated blue relays, metallic pins and connectors, studio plastic finishes.
+function restyleStudioModel(THREE, model) {
+  const upgrade = (m) => {
+    const p = new THREE.MeshPhysicalMaterial({
+      name: m.name,
+      color: m.color.clone(),
+      roughness: m.roughness,
+      metalness: m.metalness,
+      emissive: m.emissive.clone(),
+      emissiveIntensity: m.emissiveIntensity,
+      transparent: m.transparent,
+      opacity: m.opacity,
+      alphaTest: m.alphaTest,
+      side: m.side,
+      depthWrite: m.depthWrite,
+      vertexColors: m.vertexColors,
+      flatShading: m.flatShading,
+      polygonOffset: m.polygonOffset,
+      polygonOffsetFactor: m.polygonOffsetFactor,
+      polygonOffsetUnits: m.polygonOffsetUnits,
+      envMapIntensity: 1.15,
+    });
+    // Note: Color stores linear components here (GLTFLoader linearizes base colors,
+    // setHex below converts sRGB back to linear), so rules below work in linear light.
+    const { r, g, b } = p.color;
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const finish = (hex, props) => {
+      p.color.setHex(hex);
+      Object.assign(p, { roughness: 0.4, metalness: 0.05, clearcoat: 0.2 }, props);
+      return p;
+    };
+    // These two GLBs export the soldermask as a translucent near-white overlay;
+    // turn it into the same opaque glossy green mask used by the hero board.
+    if (p.transparent && p.opacity < 1 && max - min < 0.12 && max > 0.6) {
+      p.transparent = false;
+      p.opacity = 1;
+      p.depthWrite = true;
+      p.polygonOffset = true;
+      p.polygonOffsetFactor = -1;
+      p.polygonOffsetUnits = -1;
+      return finish(0x0c5a32, { roughness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.12 });
+    }
+    // FR4 board body already retinted by tuneKiCadMaterials to 0x0b4026 (linear).
+    if (!p.transparent && r < 0.01 && g > 0.03 && g < 0.09 && b < 0.035) {
+      return finish(0x0a3a22, { roughness: 0.42, metalness: 0.04, clearcoat: 0.3 });
+    }
+    // Gold / copper: pins, pads, antenna traces, metallic cans.
+    if (r > 0.55 && g > 0.3 && g < 0.72 && b < 0.45 && r > g * 1.15 && g > b * 1.5) {
+      return finish(0xe0aa45, { roughness: 0.18, metalness: 0.95, clearcoat: 0.1 });
+    }
+    // Black / charcoal plastics and IC packages.
+    if (max < 0.075) {
+      if (max > 0.03) return finish(0x262a2e, { roughness: 0.36, metalness: 0.2, clearcoat: 0.25 });
+      if (g > r * 1.5 && g > b * 1.3) return finish(0x17402a, { roughness: 0.36, metalness: 0.05, clearcoat: 0.2 });
+      return finish(0x17191c, { roughness: 0.33, metalness: 0.08, clearcoat: 0.3 });
+    }
+    // Neutral greys: whites, silver, mid greys.
+    if (max - min < 0.075) {
+      if (max > 0.85) return finish(0xf4f4ef, { roughness: 0.32, clearcoat: 0.3 });
+      if (max > 0.5) return finish(0xb6bcc2, { roughness: 0.2, metalness: 0.9, clearcoat: 0.2 });
+      if (max > 0.28) return finish(0x8f979d, { roughness: 0.26, metalness: 0.75, clearcoat: 0.15 });
+      return finish(0x666e75, { roughness: 0.34, metalness: 0.5 });
+    }
+    // Blue: LEDs, relays, electrolytic sleeves, display modules.
+    if (b > r * 1.2 && b > g * 1.1) {
+      if (b > 0.7 && r > 0.3) return finish(0x1c64b6, { roughness: 0.3, clearcoat: 0.55, clearcoatRoughness: 0.18 });
+      if (b > 0.3) return finish(0x0f54a4, { roughness: 0.28, clearcoat: 0.58, clearcoatRoughness: 0.16 });
+      return finish(0x0b3f7d, { roughness: 0.3, clearcoat: 0.5 });
+    }
+    // Green: screw terminals, connectors, green housings.
+    if (g > r * 1.4 && g > b * 1.2) {
+      return finish(0x258a52, { roughness: 0.4, clearcoat: 0.25 });
+    }
+    // Red LEDs / red lenses.
+    if (g < 0.06 && r > 0.3 && b < 0.08) {
+      return finish(0xe01c12, { roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08 });
+    }
+    // Orange / copper windings and brown inductor cores.
+    if (r > g * 1.6 && b < g && g < 0.3) {
+      if (r > 0.4) return finish(0xd06a1c, { roughness: 0.28, metalness: 0.35, clearcoat: 0.45 });
+      if (r > 0.15) return finish(0x8a4a24, { roughness: 0.34, metalness: 0.4, clearcoat: 0.25 });
+      return finish(0x5a3a24, { roughness: 0.42, metalness: 0.1, clearcoat: 0.2 });
+    }
+    // Cream / ceramic capacitors and light plastic bodies.
+    if (r > 0.55 && g > 0.5 && b > 0.4 && r - b > 0.035) {
+      return finish(0xe8e2d2, { roughness: 0.42, metalness: 0.04, clearcoat: 0.25 });
+    }
+    // Warm tan: ferrite beads and ceramic parts.
+    if (r > 0.3 && g > 0.25 && b > 0.18 && r >= g && g > b && max < 0.5) {
+      return finish(0xcdbf9d, { roughness: 0.45, metalness: 0.04, clearcoat: 0.2 });
+    }
+    return finish(0x8a8f94, { roughness: 0.4, clearcoat: 0.15 });
+  };
+  const upgraded = new Map();
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    const wasArray = Array.isArray(o.material);
+    const list = (wasArray ? o.material : [o.material]).map((m) => {
+      if (!upgraded.has(m)) upgraded.set(m, upgrade(m));
+      return upgraded.get(m);
+    });
+    o.material = wasArray ? list : list[0];
+  });
+  upgraded.forEach((p, m) => m.dispose());
+}
+
+// Canvas silkscreen for the hero board: UGM crest, university line, 15 CHAMPION.
+function makeHeroDecalTexture(THREE, renderer) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    const finish = () => {
+      const c = document.createElement("canvas");
+      c.width = 384; c.height = 512;
+      const ctx = c.getContext("2d");
+      const tint = "#eff8f2";
+      ctx.fillStyle = tint;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      // Tint the transparent UGM artwork into PCB silkscreen ink.
+      const off = document.createElement("canvas");
+      off.width = off.height = 256;
+      const octx = off.getContext("2d");
+      octx.drawImage(img, 0, 0, 256, 256);
+      octx.globalCompositeOperation = "source-in";
+      octx.fillStyle = tint;
+      octx.fillRect(0, 0, 256, 256);
+      if (img.naturalWidth) ctx.drawImage(off, 102, 8, 180, 180);
+      ctx.font = "700 17px Inter, Arial, sans-serif";
+      ctx.fillText("UNIVERSITAS GADJAH MADA", 192, 210);
+      ctx.font = "900 224px 'Arial Narrow', Arial, sans-serif";
+      ctx.fillText("15", 192, 350);
+      ctx.font = "700 28px Inter, Arial, sans-serif";
+      if ("letterSpacing" in ctx) ctx.letterSpacing = "4px";
+      ctx.fillText("CHAMPION", 192, 472);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      resolve(tex);
+    };
+    img.onload = finish;
+    img.onerror = finish;
+    img.src = "assets/images/logos/ugm.png";
+  });
+}
+
 // Hero: a floating PCB model (GLB exported from KiCad) that tilts with the cursor,
 // rotates on drag, and reveals component functions on hover.
 function mountHeroModel(container) {
@@ -1028,7 +1174,7 @@ function mountHeroModel(container) {
     .then(([THREE, { GLTFLoader }, { RoomEnvironment }]) =>
       new GLTFLoader().loadAsync(src).then((gltf) => ({ THREE, RoomEnvironment, model: gltf.scene }))
     )
-    .then(({ THREE, RoomEnvironment, model }) => {
+    .then(async ({ THREE, RoomEnvironment, model }) => {
       tuneKiCadMaterials(model);
       tuneHeroModel(THREE, model);
 
@@ -1066,8 +1212,6 @@ function mountHeroModel(container) {
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.12;
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       const canvas = renderer.domElement;
       container.prepend(canvas);
 
@@ -1078,15 +1222,6 @@ function mountHeroModel(container) {
       scene.environmentIntensity = 1.3;
       const key = new THREE.DirectionalLight(0xfff6e8, 2.4);
       key.position.set(3, 5, 4);
-      key.castShadow = true;
-      key.shadow.mapSize.set(1024, 1024);
-      key.shadow.camera.left = key.shadow.camera.bottom = -2.6;
-      key.shadow.camera.right = key.shadow.camera.top = 2.6;
-      key.shadow.camera.near = 0.5;
-      key.shadow.camera.far = 16;
-      key.shadow.bias = -0.0006;
-      key.shadow.normalBias = 0.015;
-      key.shadow.radius = 4;
       scene.add(key);
       const fill = new THREE.DirectionalLight(0xbfe4ff, 0.9);
       fill.position.set(-3.5, 2.4, 3);
@@ -1098,19 +1233,26 @@ function mountHeroModel(container) {
       bounce.position.set(1, -2, 2);
       scene.add(bounce);
 
-      model.traverse((o) => {
-        if (!o.isMesh) return;
-        o.castShadow = o.receiveShadow = true;
-      });
-      // Shadow catcher inherits the transparent page background, adding product-shot depth.
-      const shadowPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(5, 5),
-        new THREE.ShadowMaterial({ opacity: 0.32 })
+      // Silkscreen crest on the empty lower-right corner of the board.
+      const decalTex = await makeHeroDecalTexture(THREE, renderer);
+      const decal = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.0155, 0.0205),
+        new THREE.MeshPhysicalMaterial({
+          map: decalTex,
+          transparent: true,
+          roughness: 0.48,
+          metalness: 0,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -3,
+          polygonOffsetUnits: -3,
+          envMapIntensity: 0.8,
+        })
       );
-      shadowPlane.rotation.x = -Math.PI / 2;
-      shadowPlane.position.y = -0.62;
-      shadowPlane.receiveShadow = true;
-      scene.add(shadowPlane);
+      decal.rotation.x = -Math.PI / 2;
+      decal.position.set(0.1603, 0.00185, 0.0972);
+      decal.renderOrder = 2;
+      model.add(decal);
       scene.add(pivot);
 
       const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
@@ -1470,35 +1612,40 @@ function mountPCBViewer(frame, boards) {
         alpha: true,
         powerPreference: "high-performance",
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, single ? 1.5 : 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
       frame.append(renderer.domElement);
 
       const scene = new THREE.Scene();
       const pmrem = new THREE.PMREMGenerator(renderer);
       const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
       scene.environment = envRT.texture;
-      scene.environmentIntensity = 0.82;
+      scene.environmentIntensity = 1.3;
       pmrem.dispose();
 
-      const key = new THREE.DirectionalLight(0xffffff, 1.35);
-      key.position.set(2, 4, 3);
+      const key = new THREE.DirectionalLight(0xfff6e8, 2.4);
+      key.position.set(2.6, 5, 4);
       scene.add(key);
-      const rim = new THREE.DirectionalLight(0x78cf6e, 1.25);
-      rim.position.set(-3, 1, -2);
+      const rim = new THREE.DirectionalLight(0xa8ffb9, 1.35);
+      rim.position.set(-3, 2, -3);
       scene.add(rim);
-      const fill = new THREE.DirectionalLight(0xffffff, 0.45);
-      fill.position.set(0, -2, 3);
+      const fill = new THREE.DirectionalLight(0xbfe4ff, 0.9);
+      fill.position.set(-3, 2.4, 3);
       scene.add(fill);
+      const bounce = new THREE.DirectionalLight(0xffe6c0, 0.45);
+      bounce.position.set(1, -2, 2);
+      scene.add(bounce);
 
       const root = new THREE.Group();
       scene.add(root);
-      const scale = single ? 1.95 : 1.85;
+      const scale = single ? 2.2 : 1.85;
       const gap = 0.14;
       const prepared = loaded.map((b) => {
         const model = b.model;
         tuneKiCadMaterials(model);
+        restyleStudioModel(THREE, model);
         const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
         model.position.sub(box.getCenter(new THREE.Vector3()));
@@ -1515,7 +1662,7 @@ function mountPCBViewer(frame, boards) {
       root.rotation.y = single ? -0.12 : 0.08;
 
       const camera = new THREE.PerspectiveCamera(32, 4 / 3, 0.1, 100);
-      if (single) camera.position.set(0, 2.35, 4.55);
+      if (single) camera.position.set(0, 2.5, 3.5);
       else camera.position.set(0, 2.9, 5.2);
       camera.lookAt(0, 0, 0);
 
