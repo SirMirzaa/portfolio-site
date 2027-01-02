@@ -889,6 +889,76 @@ function tuneKiCadMaterials(model) {
   });
 }
 
+// Hero: restyle the KiCad GLB into a glossy studio product render.
+// MeshPhysicalMaterial adds clearcoat to the soldermask, relay housings, and LEDs,
+// while the material names come from the exported GLB so each part stays predictable.
+function tuneHeroModel(THREE, model) {
+  const styles = {
+    mat_0: [0xe01c12, { roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08 }],
+    mat_1: [0xd9d2bd, { roughness: 0.48, clearcoat: 0.15 }],
+    mat_2: [0x1b1e21, { roughness: 0.34, clearcoat: 0.3 }],
+    mat_3: [0x3d2a1a, { roughness: 0.45, clearcoat: 0.15 }],
+    mat_4: [0xff4a1a, { roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.1 }],
+    mat_5: [0xb6bcc2, { roughness: 0.2, metalness: 0.9, clearcoat: 0.2 }],
+    mat_6: [0xe8e4d6, { roughness: 0.4, clearcoat: 0.25 }],
+    mat_7: [0x258a52, { roughness: 0.4, clearcoat: 0.25 }],
+    mat_8: [0xd9d2bd, { roughness: 0.48, clearcoat: 0.15 }],
+    mat_9: [0xe0aa45, { roughness: 0.18, metalness: 0.95, clearcoat: 0.1 }],
+    mat_10: [0x17191c, { roughness: 0.28, clearcoat: 0.5 }],
+    mat_11: [0x1c64b6, { roughness: 0.3, clearcoat: 0.55, clearcoatRoughness: 0.18 }],
+    mat_12: [0x1256a4, { roughness: 0.27, clearcoat: 0.6, clearcoatRoughness: 0.16 }],
+    mat_13: [0x1b1e21, { roughness: 0.34, clearcoat: 0.3 }],
+    mat_14: [0xb6bcc2, { roughness: 0.2, metalness: 0.9, clearcoat: 0.2 }],
+    mat_15: [0x0b3f7d, { roughness: 0.3, clearcoat: 0.5 }],
+    mat_16: [0xf2f2ed, { roughness: 0.3, clearcoat: 0.3 }],
+    mat_17: [0x1b1e21, { roughness: 0.34, clearcoat: 0.3 }],
+    mat_18: [0x1b1e21, { roughness: 0.34, clearcoat: 0.3 }],
+    mat_19: [0x0c5a32, { roughness: 0.24, clearcoat: 0.8, clearcoatRoughness: 0.14 }],
+    mat_20: [0x0c5a32, { roughness: 0.24, clearcoat: 0.8, clearcoatRoughness: 0.14 }],
+    mat_23: [0x0c5a32, { roughness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.12 }],
+    mat_24: [0x0c5a32, { roughness: 0.22, clearcoat: 0.85, clearcoatRoughness: 0.12 }],
+    mat_25: [0x0a3a22, { roughness: 0.45, clearcoat: 0.3 }],
+  };
+  const upgraded = new Map();
+  const upgrade = (m) => {
+    if (upgraded.has(m)) return upgraded.get(m);
+    const p = new THREE.MeshPhysicalMaterial({
+      name: m.name,
+      color: m.color.clone(),
+      roughness: m.roughness,
+      metalness: m.metalness,
+      emissive: m.emissive.clone(),
+      emissiveIntensity: m.emissiveIntensity,
+      transparent: m.transparent,
+      opacity: m.opacity,
+      alphaTest: m.alphaTest,
+      side: m.side,
+      depthWrite: m.depthWrite,
+      vertexColors: m.vertexColors,
+      flatShading: m.flatShading,
+      polygonOffset: m.polygonOffset,
+      polygonOffsetFactor: m.polygonOffsetFactor,
+      polygonOffsetUnits: m.polygonOffsetUnits,
+      envMapIntensity: 1.15,
+    });
+    upgraded.set(m, p);
+    return p;
+  };
+  model.traverse((o) => {
+    if (!o.isMesh) return;
+    const wasArray = Array.isArray(o.material);
+    const list = (wasArray ? o.material : [o.material]).map(upgrade);
+    list.forEach((p) => {
+      const style = styles[p.name];
+      if (!style) return;
+      p.color.setHex(style[0]);
+      Object.assign(p, style[1]);
+    });
+    o.material = wasArray ? list : list[0];
+  });
+  upgraded.forEach((p, m) => m.dispose());
+}
+
 // Hero: a floating PCB model (GLB exported from KiCad) that tilts with the cursor,
 // rotates on drag, and reveals component functions on hover.
 function mountHeroModel(container) {
@@ -960,6 +1030,7 @@ function mountHeroModel(container) {
     )
     .then(({ THREE, RoomEnvironment, model }) => {
       tuneKiCadMaterials(model);
+      tuneHeroModel(THREE, model);
 
       // Center the board and scale its longest side to 2 units
       const box = new THREE.Box3().setFromObject(model);
@@ -994,6 +1065,9 @@ function mountHeroModel(container) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       const canvas = renderer.domElement;
       container.prepend(canvas);
 
@@ -1001,16 +1075,42 @@ function mountHeroModel(container) {
       const pmrem = new THREE.PMREMGenerator(renderer);
       scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
       pmrem.dispose();
-      scene.environmentIntensity = 1.05;
-      const key = new THREE.DirectionalLight(0xffffff, 2.0);
+      scene.environmentIntensity = 1.3;
+      const key = new THREE.DirectionalLight(0xfff6e8, 2.4);
       key.position.set(3, 5, 4);
+      key.castShadow = true;
+      key.shadow.mapSize.set(1024, 1024);
+      key.shadow.camera.left = key.shadow.camera.bottom = -2.6;
+      key.shadow.camera.right = key.shadow.camera.top = 2.6;
+      key.shadow.camera.near = 0.5;
+      key.shadow.camera.far = 16;
+      key.shadow.bias = -0.0006;
+      key.shadow.normalBias = 0.015;
+      key.shadow.radius = 4;
       scene.add(key);
-      const fill = new THREE.DirectionalLight(0xffffff, 0.75);
-      fill.position.set(-3, 2, 4);
+      const fill = new THREE.DirectionalLight(0xbfe4ff, 0.9);
+      fill.position.set(-3.5, 2.4, 3);
       scene.add(fill);
-      const rim = new THREE.DirectionalLight(0xffffff, 0.55);
-      rim.position.set(-3, 1, -2);
+      const rim = new THREE.DirectionalLight(0xa8ffb9, 1.35);
+      rim.position.set(-3, 2, -3);
       scene.add(rim);
+      const bounce = new THREE.DirectionalLight(0xffe6c0, 0.45);
+      bounce.position.set(1, -2, 2);
+      scene.add(bounce);
+
+      model.traverse((o) => {
+        if (!o.isMesh) return;
+        o.castShadow = o.receiveShadow = true;
+      });
+      // Shadow catcher inherits the transparent page background, adding product-shot depth.
+      const shadowPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(5, 5),
+        new THREE.ShadowMaterial({ opacity: 0.32 })
+      );
+      shadowPlane.rotation.x = -Math.PI / 2;
+      shadowPlane.position.y = -0.62;
+      shadowPlane.receiveShadow = true;
+      scene.add(shadowPlane);
       scene.add(pivot);
 
       const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
