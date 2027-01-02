@@ -5645,6 +5645,197 @@ function setupContactBackdrop() {
   }
 }
 
+/* ---------- Animated section backgrounds: one fixed stage, one motif per section ---------- */
+function setupSectionBackgrounds() {
+  const DIR = "assets/images/section-bg/";
+  const sections = [[".hero", "home"], ["#about", "about"], ["#projects", "projects"], ["#experience", "experience"], ["#certificates", "certificates"], ["#contact", ""]]
+    .map(([sel, name]) => ({ node: document.querySelector(sel), name }))
+    .filter((s) => s.node);
+  if (!sections.length) return;
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isLight = () => document.documentElement.dataset.theme === "light";
+
+  const lit = '<div class="sbg-motif"></div><div class="sbg-lit"><i></i><i></i><i class="sbg-cursor"></i></div>';
+  const face = (theme, kind, extra) => `<div class="sbg-face is-${kind} for-${theme}"><img data-src="${DIR}avatar-${theme}-${kind}.webp" alt="">${extra}</div>`;
+  const eyes = '<i class="sbg-eye" style="left:40.23%"></i><i class="sbg-eye" style="left:58.59%"></i>';
+  const lids = '<i class="sbg-lid" style="left:35.74%;width:9.77%"></i><i class="sbg-lid" style="left:54.69%;width:8.59%"></i>';
+  const stage = el("div", "section-stage");
+  stage.setAttribute("aria-hidden", "true");
+  stage.innerHTML = `
+    <div class="sbg-layer sbg-home"><div class="sbg-tilt"><div class="sbg-motif"></div></div><i class="sbg-cursor"></i></div>
+    <div class="sbg-layer sbg-about">${lit}
+      <div class="sbg-avatar"><div class="sbg-breath">
+        ${face("dark", "shadow", eyes)}${face("dark", "color", lids)}${face("light", "shadow", eyes)}${face("light", "color", lids)}
+        <i class="sbg-gem"></i><i class="sbg-scan"></i>
+      </div></div>
+    </div>
+    <div class="sbg-layer sbg-projects">${lit.replace("<i></i><i></i>", "")}</div>
+    <div class="sbg-layer sbg-experience">${lit}</div>
+    <div class="sbg-layer sbg-certificates">${lit}</div>
+    <canvas class="sbg-canvas"></canvas>`;
+  const rune = document.querySelector("body > .darkhold-overlay");
+  if (rune) rune.after(stage); else document.body.append(stage);
+
+  const avatar = stage.querySelector(".sbg-avatar");
+  const loadAvatar = () => avatar.querySelectorAll(`.for-${isLight() ? "light" : "dark"} img[data-src]`).forEach((img) => {
+    img.src = img.dataset.src;
+    img.removeAttribute("data-src");
+  });
+  setTimeout(loadAvatar, 2500);
+
+  const canvas = stage.querySelector("canvas"), g = canvas.getContext("2d");
+  let W = 0, H = 0, mode = null, parts = [], raf = 0, last = 0;
+
+  // Circuit traces, same coordinates as the 480 px tile in motif-projects.svg
+  const TILE = 480;
+  const TRACES = [
+    [20, 40, 60, 40, 80, 60, 80, 80], [160, 20, 200, 20, 230, 50, 230, 80], [340, 40, 400, 40, 430, 70, 430, 100],
+    [20, 200, 80, 200, 100, 220, 100, 240], [200, 220, 220, 220, 250, 250, 250, 280], [340, 200, 380, 200, 410, 230, 410, 260],
+    [0, 360, 40, 360, 70, 390, 70, 420], [200, 400, 260, 400, 280, 420, 280, 440], [320, 380, 360, 380, 380, 400, 380, 420],
+  ].map((c) => {
+    const pts = [];
+    for (let i = 0; i < c.length; i += 2) pts.push([c[i], c[i + 1]]);
+    const seg = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
+    return { pts, seg, len: seg.reduce((a, b) => a + b, 0) };
+  });
+  const pointAt = (t, d) => {
+    let i = 0;
+    while (i < t.seg.length - 1 && d > t.seg[i]) d -= t.seg[i++];
+    const k = Math.max(0, Math.min(1, d / t.seg[i])), a = t.pts[i], b = t.pts[i + 1];
+    return [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+  };
+
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const spawn = (p, first) => {
+    p.x = Math.random() * W;
+    p.y = first ? Math.random() * H : H + 8;
+    p.p = Math.random() * 6.28;
+    if (mode === "projects") {
+      p.t = TRACES[Math.floor(Math.random() * TRACES.length)];
+      p.x = Math.floor(Math.random() * Math.ceil(W / TILE)) * TILE;
+      p.y = Math.floor(Math.random() * Math.ceil(H / TILE)) * TILE;
+      p.d = first ? -rand(0, 160) : -rand(0, 60);
+      p.v = rand(38, 75);
+    } else if (mode === "experience") {
+      p.v = rand(35, 110); p.s = rand(1, 2.6);
+    } else {
+      p.v = rand(6, 22); p.s = mode === "about" ? 3 : rand(1, 2.2);
+    }
+    return p;
+  };
+  const fill = () => {
+    const n = mode === "projects" ? W * H / 50000 : mode === "about" ? 34 : W * H / 26000;
+    parts = mode ? Array.from({ length: Math.round(Math.max(12, Math.min(60, n))) }, () => spawn({}, true)) : [];
+  };
+  const draw = (now, dt) => {
+    const light = isLight();
+    g.clearRect(0, 0, W, H);
+    g.fillStyle = g.strokeStyle = light ? "#b57a12" : mode === "experience" ? "#a8ffb9" : "#7dffa0";
+    g.lineCap = "round";
+    for (const p of parts) {
+      if (mode === "projects") {
+        p.d += p.v * dt;
+        if (p.d > p.t.len + 34) { spawn(p); continue; }
+        if (p.d < 0) continue;
+        for (let k = 0; k < 6; k++) {
+          const from = p.d - k * 5.5, a = Math.max(0, Math.min(p.t.len, from)), b = Math.max(0, Math.min(p.t.len, from - 5.5));
+          if (a === b) continue;
+          const A = pointAt(p.t, a), B = pointAt(p.t, b);
+          g.globalAlpha = 0.8 * (1 - k / 6);
+          g.lineWidth = 2.2;
+          g.beginPath(); g.moveTo(p.x + A[0], p.y + A[1]); g.lineTo(p.x + B[0], p.y + B[1]); g.stroke();
+        }
+        // The end pad lights up when a pulse lands
+        if (p.d > p.t.len) {
+          const e = p.t.pts[p.t.pts.length - 1];
+          g.globalAlpha = 0.7 * (1 - (p.d - p.t.len) / 34);
+          g.beginPath(); g.arc(p.x + e[0], p.y + e[1], 4.5, 0, 6.28); g.fill();
+        }
+        continue;
+      }
+      p.y -= p.v * dt;
+      if (p.y < -8) spawn(p);
+      const up = p.y / H, x = p.x + Math.sin(now / 1400 + p.p) * 14;
+      if (mode === "experience") g.globalAlpha = 0.75 * Math.max(0, up) * (0.6 + 0.4 * Math.sin(now / 130 + p.p));
+      else g.globalAlpha = Math.max(0, 0.5 * Math.sin(Math.PI * up)) * (0.6 + 0.4 * Math.sin(now / 900 + p.p));
+      g.fillRect(Math.round(x), Math.round(p.y), p.s, p.s);
+    }
+    g.globalAlpha = 1;
+  };
+  const tick = (now) => {
+    raf = 0;
+    if (!mode || document.hidden) return;
+    raf = requestAnimationFrame(tick);
+    if (now - last < 32) return;
+    const dt = Math.min(0.06, (now - last) / 1000);
+    last = now;
+    draw(now, dt);
+  };
+  const wake = () => { if (!calm && mode && !raf && !document.hidden) raf = requestAnimationFrame(tick); };
+  const resize = () => {
+    // Mobile toolbars change only the height; keep the particles then
+    const wide = W !== window.innerWidth;
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+    if (wide) fill();
+  };
+
+  const setMode = (next) => {
+    if (next === mode) return;
+    mode = next;
+    stage.classList.toggle("is-on", Boolean(next));
+    stage.querySelectorAll(".sbg-layer").forEach((n) => n.classList.toggle("is-active", Boolean(next) && n.classList.contains("sbg-" + next)));
+    avatar.classList.remove("is-on");
+    if (next === "about") loadAvatar();
+    g.clearRect(0, 0, W, H);
+    fill();
+    wake();
+  };
+  let queued = false;
+  const locate = () => {
+    queued = false;
+    const mid = window.innerHeight * 0.55;
+    let current = sections[0];
+    for (const s of sections) if (s.node.getBoundingClientRect().top <= mid) current = s;
+    setMode(current.name);
+  };
+  const queue = () => { if (!queued) { queued = true; requestAnimationFrame(locate); } };
+
+  const overAvatar = (e) => {
+    const r = avatar.getBoundingClientRect();
+    return Math.hypot(e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height / 2) < r.width * 0.42;
+  };
+  // The summary has no card behind it, so the avatar stays dim while it is being read
+  const reading = (e) => e.target instanceof Element && e.target.closest(".about-summary");
+  window.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || !mode) return;
+    stage.style.setProperty("--cx", e.clientX + "px");
+    stage.style.setProperty("--cy", e.clientY + "px");
+    if (mode === "about") avatar.classList.toggle("is-on", overAvatar(e) && !reading(e));
+  }, { passive: true });
+  let touch = false;
+  window.addEventListener("pointerdown", (e) => { touch = e.pointerType === "touch"; }, { passive: true });
+  document.getElementById("about")?.addEventListener("click", (e) => {
+    if (!touch || mode !== "about" || !overAvatar(e) || e.target.closest("a, button, .tag-btn, .stat-box, .earth-rig")) return;
+    avatar.classList.toggle("is-on");
+  });
+
+  if (!calm) (function blink() {
+    setTimeout(() => {
+      avatar.classList.add("is-blink");
+      setTimeout(() => { avatar.classList.remove("is-blink"); blink(); }, 130);
+    }, rand(2500, 6000));
+  })();
+
+  new MutationObserver(() => { if (mode === "about") loadAvatar(); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  document.addEventListener("visibilitychange", wake);
+  window.addEventListener("scroll", queue, { passive: true });
+  window.addEventListener("resize", () => { resize(); queue(); });
+  resize();
+  locate();
+}
+
 function deferHeroModel(container) {
   if (!container) return;
   const start = () => {
@@ -5669,6 +5860,7 @@ async function init() {
   setupChrome();
   setupClickFX();
   setupHeroSpell();
+  setupSectionBackgrounds();
   setupContactBackdrop();
   document.getElementById("year").textContent = new Date().getFullYear();
   const heroModel = document.getElementById("hero-model");
