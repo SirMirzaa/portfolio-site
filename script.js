@@ -987,11 +987,11 @@ function mountHeroModel(container) {
       });
 
       const renderer = new THREE.WebGLRenderer({
-        antialias: window.devicePixelRatio <= 1.5,
+        antialias: true,
         alpha: true,
         powerPreference: "high-performance",
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       const canvas = renderer.domElement;
@@ -1012,27 +1012,6 @@ function mountHeroModel(container) {
       rim.position.set(-3, 1, -2);
       scene.add(rim);
       scene.add(pivot);
-
-      // Soft contact shadow on the studio floor under the board
-      const shadowCanvas = document.createElement("canvas");
-      shadowCanvas.width = shadowCanvas.height = 256;
-      const sg = shadowCanvas.getContext("2d");
-      sg.translate(128, 128);
-      sg.scale(1, 0.62);
-      const sgrad = sg.createRadialGradient(0, 0, 8, 0, 0, 124);
-      sgrad.addColorStop(0, "rgba(24,34,30,0.42)");
-      sgrad.addColorStop(0.45, "rgba(24,34,30,0.20)");
-      sgrad.addColorStop(1, "rgba(24,34,30,0)");
-      sg.fillStyle = sgrad;
-      sg.fillRect(-128, -206, 256, 412);
-      const shadowMap = new THREE.CanvasTexture(shadowCanvas);
-      const shadow = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.6, 3.6),
-        new THREE.MeshBasicMaterial({ map: shadowMap, transparent: true, depthWrite: false })
-      );
-      shadow.rotation.x = -Math.PI / 2;
-      shadow.position.y = -0.82;
-      scene.add(shadow);
 
       const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
       camera.position.set(0, 2.6, 3.4);
@@ -3427,6 +3406,112 @@ function buildVibrocapSchematic() {
       return s;
     };
 
+    // Floor: cracked slabs that dissolve at the rim, with two rune circles turning above them
+    const texSize = small ? 512 : 1024;
+    const disc = (radius, y) => {
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = texSize;
+      const map = new T.CanvasTexture(canvas);
+      map.colorSpace = T.SRGBColorSpace;
+      map.anisotropy = 4;
+      const geometry = new T.CircleGeometry(radius, 64);
+      geometry.rotateX(-Math.PI / 2);
+      return { canvas, map, geometry, y };
+    };
+    const slab = disc(11, FLOOR);
+    const floor = add(scene, slab.geometry, new T.MeshStandardMaterial({ map: slab.map, transparent: true, roughness: 0.7, metalness: 0.2 }), 0, FLOOR, 0);
+    floor.renderOrder = -2;
+    const runeDiscs = [[8.6, 0.96, 46], [5.6, 0.95, 30]].map(([radius, edge, count], i) => {
+      const d = disc(radius, 0);
+      const mesh = add(scene, d.geometry, glowMat({ map: d.map, opacity: 0.6 }), 0, FLOOR + 0.02 + i * 0.01, 0);
+      mesh.renderOrder = -1;
+      return { ...d, mesh, edge, count };
+    });
+    const drawFloor = (light) => {
+      const S = texSize, c = S / 2, g = slab.canvas.getContext("2d");
+      let seed = 77;
+      const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      g.clearRect(0, 0, S, S);
+      const rings = [0, 0.16, 0.34, 0.54, 0.76, 1];
+      for (let r = 0; r < 5; r++) {
+        const n = [6, 10, 16, 22, 28][r], off = rand();
+        for (let k = 0; k < n; k++) {
+          const a0 = (k + off) / n * Math.PI * 2, a1 = (k + 1 + off) / n * Math.PI * 2, v = rand();
+          g.beginPath();
+          g.arc(c, c, rings[r + 1] * c, a0, a1);
+          g.arc(c, c, rings[r] * c, a1, a0, true);
+          g.closePath();
+          g.fillStyle = light ? `hsl(40 ${34 + v * 14}% ${74 + v * 12}%)` : `hsl(150 ${18 + v * 12}% ${7 + v * 7}%)`;
+          g.fill();
+          g.strokeStyle = light ? "rgba(120,86,26,0.5)" : "rgba(0,0,0,0.9)";
+          g.lineWidth = S / 300;
+          g.stroke();
+        }
+      }
+      g.strokeStyle = light ? "rgba(196,140,34,0.75)" : "rgba(84,255,140,0.5)";
+      g.lineWidth = S / 620;
+      for (let k = 0; k < 15; k++) {
+        let a = rand() * Math.PI * 2, r = (0.12 + rand() * 0.5) * c;
+        g.beginPath();
+        g.moveTo(c + Math.cos(a) * r, c + Math.sin(a) * r);
+        for (let j = 0; j < 7; j++) {
+          a += (rand() - 0.5) * 0.22;
+          r += rand() * 0.07 * c;
+          g.lineTo(c + Math.cos(a) * r, c + Math.sin(a) * r);
+        }
+        g.stroke();
+      }
+      const rim = g.createRadialGradient(c, c, c * 0.55, c, c, c);
+      rim.addColorStop(0, "rgba(0,0,0,1)");
+      rim.addColorStop(1, "rgba(0,0,0,0)");
+      g.globalCompositeOperation = "destination-in";
+      g.fillStyle = rim;
+      g.fillRect(0, 0, S, S);
+      g.globalCompositeOperation = "source-over";
+      slab.map.needsUpdate = true;
+
+      runeDiscs.forEach(({ canvas, map, edge, count }, i) => {
+        const q = canvas.getContext("2d");
+        q.clearRect(0, 0, S, S);
+        q.strokeStyle = light ? "#a8741a" : "#63ff98";
+        q.lineCap = "round";
+        const ring = (r, w) => { q.lineWidth = w * S / 1024; q.beginPath(); q.arc(c, c, r * c, 0, Math.PI * 2); q.stroke(); };
+        ring(edge, 4);
+        ring(edge - 0.12, 2);
+        ring(edge - 0.15, 1.5);
+        for (let k = 0; k < count; k++) {
+          q.save();
+          q.translate(c, c);
+          q.rotate(k / count * Math.PI * 2);
+          q.translate(0, -(edge - 0.06) * c);
+          const h = 0.034 * c;
+          q.lineWidth = 3.4 * S / 1024;
+          q.beginPath();
+          q.moveTo(0, -h);
+          q.lineTo(0, h);
+          for (let b = 0; b < 2; b++) {
+            const y = (rand() * 1.6 - 1) * h, side = rand() > 0.5 ? 1 : -1;
+            q.moveTo(0, y);
+            q.lineTo(side * h * 0.75, y + h * (rand() > 0.5 ? 0.6 : -0.6));
+          }
+          q.stroke();
+          q.restore();
+        }
+        // Interlocking polygons inside each circle
+        const sides = i ? 4 : 3, r = (edge - 0.15) * c;
+        q.lineWidth = 2 * S / 1024;
+        for (let p = 0; p < 2; p++) {
+          q.beginPath();
+          for (let k = 0; k <= sides; k++) {
+            const a = (k + p / 2) / sides * Math.PI * 2;
+            q[k ? "lineTo" : "moveTo"](c + Math.cos(a) * r, c + Math.sin(a) * r);
+          }
+          q.stroke();
+        }
+        map.needsUpdate = true;
+      });
+    };
+
     const rimLight = new T.PointLight(0x54ff90, 60, 22, 1.7);
     rimLight.position.set(0, 4.5, -6.5);
     scene.add(rimLight);
@@ -3550,6 +3635,7 @@ function buildVibrocapSchematic() {
       rimLight.intensity = light ? 24 : 60;
       embers.material.color.setHex(light ? 0xb8801f : 0x7dffab);
       glows.forEach((m) => { m.blending = light ? T.NormalBlending : T.AdditiveBlending; m.needsUpdate = true; });
+      drawFloor(light);
     };
     applyTheme();
     if (themeObserver) themeObserver.disconnect();
@@ -3594,6 +3680,9 @@ function buildVibrocapSchematic() {
           if (live) along(cable, time * 1.3 + i * cable.total / cable.pulses.length, p.position);
         });
       });
+      runeDiscs[0].mesh.rotation.y = time * 0.045;
+      runeDiscs[1].mesh.rotation.y = -time * 0.07;
+      runeDiscs.forEach(({ mesh }) => { mesh.material.opacity = (light ? 0.6 : 0.42) * breathe; });
       sunBall.scale.setScalar(0.5 + sun * 0.6);
       sunBall.material.opacity = 0.2 + sun * 0.8;
       sunHalo.material.opacity = sun * 0.85;

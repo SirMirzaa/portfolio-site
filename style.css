@@ -240,14 +240,6 @@ img { display: block; max-width: 100%; }
 .hero-inner .hero-actions { justify-content: flex-start; }
 .hero-model {
   position: relative; aspect-ratio: 1 / 1; width: 100%; min-height: 320px;
-  border-radius: 26px;
-  border: 1px solid rgba(255,255,255,.55);
-  background:
-    radial-gradient(circle at 50% 34%, #ffffff 0%, #f0f3f5 42%, #d8dfe4 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255,255,255,.95),
-    inset 0 -1px 0 rgba(0,0,0,.08),
-    0 26px 54px rgba(0,0,0,.5);
   opacity: 0; transition: opacity 1.2s var(--ease);
   touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none;
 }
@@ -256,14 +248,13 @@ img { display: block; max-width: 100%; }
 .hero-model.is-dragging { cursor: grabbing; }
 .hero-model canvas { display: block; width: 100%; height: 100%; contain: strict; cursor: inherit; touch-action: pan-y; }
 .hero-model-caption {
-  position: absolute; left: 50%; bottom: 0.85rem; transform: translateX(-50%); white-space: nowrap;
-  padding: 0.32rem 0.85rem; border-radius: 999px;
-  font-family: var(--font); font-size: 0.92rem; font-weight: 700; letter-spacing: 0.01em; text-transform: none;
-  color: #145c36; background: rgba(255,255,255,.72);
-  border: 1px solid rgba(20,92,54,.22);
-  box-shadow: 0 6px 16px rgba(30,60,44,.12);
+  position: absolute; left: 50%; bottom: 0.6rem; transform: translateX(-50%); white-space: nowrap;
+  font-family: var(--font); font-size: 0.95rem; font-weight: 700; letter-spacing: 0.01em; text-transform: none;
+  color: var(--accent);
+  text-shadow: 0 1px 10px rgba(0,0,0,.55);
   pointer-events: none;
 }
+[data-theme="light"] .hero-model-caption { text-shadow: none; }
 .hero-sound-toggle {
   position: absolute; top: 0.55rem; right: 0.55rem; z-index: 4;
   width: 36px; height: 36px; padding: 0; border-radius: 50%;
@@ -323,7 +314,7 @@ img { display: block; max-width: 100%; }
   .hero-inner .hero-tagline { margin-left: auto; }
   .hero-inner .hero-actions { justify-content: center; }
   .hero-model { order: -1; max-width: 420px; min-height: 260px; margin: 0 auto 1.5rem; }
-  .hero-model-caption { bottom: 0.55rem; font-size: 0.72rem; padding: 0.26rem 0.65rem; }
+  .hero-model-caption { bottom: 0.45rem; font-size: 0.76rem; }
 }
 .eyebrow {
   font-family: var(--font-display); color: var(--accent);
@@ -495,8 +486,10 @@ img { display: block; max-width: 100%; }
   position: relative; padding: 18px 24px 20px; color: var(--fg); cursor: pointer;
   background:
     linear-gradient(112deg, rgba(235,255,241,.15), transparent 20% 52%, rgba(235,255,241,.25) 62%, rgba(235,255,241,.08) 71%, transparent 71.5%),
-    url("assets/images/fiberglass-dark.png") 0 0 / 90px,
-    linear-gradient(150deg, rgba(74,140,98,.72), rgba(22,62,42,.6) 52%, rgba(46,104,72,.68));
+    repeating-linear-gradient(118deg, rgba(210,255,225,.13) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(28deg, rgba(210,255,225,.075) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, rgba(210,255,225,.05) 0 1px, transparent 1px 14px),
+    linear-gradient(150deg, rgba(25,58,41,.94), rgba(8,24,17,.96));
   clip-path: polygon(16px 0, 100% 0, 100% calc(100% - 16px), calc(100% - 16px) 100%, 0 100%, 0 16px);
   -webkit-backdrop-filter: blur(3px);
   backdrop-filter: blur(3px);
@@ -542,8 +535,10 @@ img { display: block; max-width: 100%; }
   --edge: linear-gradient(135deg, #fffef8, rgba(176,132,52,.58) 35%, rgba(176,132,52,.35) 65%, rgba(255,250,232,1));
   background:
     linear-gradient(112deg, transparent 54%, rgba(255,255,255,.7) 62%, rgba(255,255,255,.25) 71%, transparent 71.5%),
-    url("assets/images/fiberglass-light.png") 0 0 / 90px,
-    linear-gradient(150deg, rgba(255,250,236,.88), rgba(236,217,172,.78));
+    repeating-linear-gradient(118deg, rgba(120,90,30,.14) 0 1px, transparent 1px 6px),
+    repeating-linear-gradient(28deg, rgba(120,90,30,.08) 0 1px, transparent 1px 8px),
+    repeating-linear-gradient(90deg, rgba(120,90,30,.055) 0 1px, transparent 1px 14px),
+    linear-gradient(150deg, rgba(255,250,236,.94), rgba(236,217,172,.9));
 }
 @media (max-width: 560px) {
   .stats { grid-template-columns: 1fr; }
